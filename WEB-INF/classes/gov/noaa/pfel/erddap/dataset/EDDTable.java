@@ -244,6 +244,8 @@ public abstract class EDDTable extends EDD {
 
   protected Table minMaxTable;
   private volatile boolean processingSubset;
+  private final ThreadLocal<Boolean> buildingSubsetVariablesDataTable =
+      ThreadLocal.withInitial(() -> false);
 
   /**
    * When inactive, these will be null. addVariablesWhereAttValues parallels
@@ -12343,7 +12345,13 @@ public abstract class EDDTable extends EDD {
     TableWriterDistinct twd =
         new TableWriterDistinct(
             language, this, tNewHistory, cacheDirectory(), subsetFileName, twawm);
-    getDataForDapQuery(language, loggedInAs, "", svDapQuery, twd);
+    buildingSubsetVariablesDataTable.set(true);
+    try {
+      getDataForDapQuery(language, loggedInAs, "", svDapQuery, twd);
+    } finally {
+      buildingSubsetVariablesDataTable.remove();
+    }
+
     table = twawm.cumulativeTable();
     table.convertToStandardMissingValues();
 
@@ -12736,6 +12744,12 @@ public abstract class EDDTable extends EDD {
                   + ".handleViaFixedOrSubsetVariables got the data from fixedValue variables.");
         return true;
       }
+    }
+
+    if (subsetVariables == null
+        || subsetVariables.length == 0
+        || buildingSubsetVariablesDataTable.get()) {
+      return false;
     }
 
     // *** Handle request via subsetVariables?
