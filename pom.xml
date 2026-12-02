@@ -50,11 +50,11 @@
         <erddapreffiles.download.version>1.0.0</erddapreffiles.download.version>
         <netcdfJavaVersion>5.11.0</netcdfJavaVersion>
         <test.resources.version>test1.06</test.resources.version>
-        <jettyVersion>12.1.14</jettyVersion>
-        <error-prone.version>2.51.0</error-prone.version>
+        <jettyVersion>12.1.15</jettyVersion>
+        <error-prone.version>2.53.0</error-prone.version>
         <prometheusVersion>1.10.0</prometheusVersion>
-        <parquetVersion>1.18.1</parquetVersion>
-        <awssdkVersion>2.57.1</awssdkVersion>
+        <parquetVersion>1.18.2</parquetVersion>
+        <awssdkVersion>2.58.0</awssdkVersion>
         <luceneVersion>10.6.0</luceneVersion>
         <nettyVersion>4.2.20.Final</nettyVersion>
         <mavenTestPluginVersion>3.6.1</mavenTestPluginVersion>
@@ -612,7 +612,7 @@
                 <plugin>
                     <groupId>org.codehaus.plexus</groupId>
                     <artifactId>plexus-utils</artifactId>
-                    <version>4.1.0</version>
+                    <version>4.2.0</version>
                 </plugin>
                 <plugin>
                     <artifactId>maven-compiler-plugin</artifactId>
@@ -770,7 +770,7 @@
             <dependency>
                 <groupId>org.bouncycastle</groupId>
                 <artifactId>bcpkix-jdk18on</artifactId>
-                <version>1.86</version>
+                <version>1.87</version>
             </dependency>
             <!-- https://mvnrepository.com/artifact/ch.qos.logback/logback-core -->
             <dependency>
@@ -794,7 +794,7 @@
             <dependency>
                 <groupId>dnsjava</groupId>
                 <artifactId>dnsjava</artifactId>
-                <version>3.6.5</version>
+                <version>3.7.1</version>
             </dependency>
             <!-- https://mvnrepository.com/artifact/org.bouncycastle/bcprov-jdk18on -->
             <dependency>
@@ -904,7 +904,7 @@
         <dependency>
             <groupId>com.github.librepdf</groupId>
             <artifactId>openpdf</artifactId>
-            <version>3.0.5</version>
+            <version>3.0.6</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/org.apache.lucene/lucene-core 
@@ -1132,7 +1132,7 @@
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <version>42.7.14</version>
+            <version>42.7.15</version>
         </dependency>
 
         <!-- CASSANDRA 
