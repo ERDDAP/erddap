@@ -5973,6 +5973,13 @@ public abstract class EDDTable extends EDD {
             + fullTimeExampleHE
             + "</kbd></a>\n"
             + "\n"
+            + "   <p><strong>Download history.</strong> ERDDAP adds request history by default to"
+            + " generated downloads in formats that carry a <kbd>history</kbd> attribute, such as NetCDF."
+            + " Append <kbd>&amp;.modifyhistory=false</kbd> to omit the new entries and retain"
+            + " the dataset's loaded <kbd>history</kbd>, if present. Usual metadata normalization applies."
+            + " With the default variable selection, use <kbd>?&amp;.modifyhistory=false</kbd>."
+            + " The <kbd>/files/</kbd> endpoint serves source files."
+            + " The standalone <kbd>.das</kbd> view generates its own metadata.</p>\n"
             +
 
             // ArcGIS
