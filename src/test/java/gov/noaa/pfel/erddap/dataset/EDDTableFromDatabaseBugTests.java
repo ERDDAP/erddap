@@ -195,4 +195,74 @@ class EDDTableFromDatabaseBugTests {
     String expected = "fixed_var\n" + "\n" + "123\n";
     Test.ensureEqual(results, expected, "results=\n" + results);
   }
+
+  @org.junit.jupiter.api.Test
+  void testSubsetVariablesStackOverflowBug() throws Throwable {
+    String url = "jdbc:h2:mem:test_bug;DB_CLOSE_DELAY=-1";
+    String driver = "org.h2.Driver";
+
+    String xml =
+        "<dataset type=\"EDDTableFromDatabase\" datasetID=\"h2_subset_test\" active=\"true\">\n"
+            + "    <sourceUrl>"
+            + url
+            + "</sourceUrl>\n"
+            + "    <driverName>"
+            + driver
+            + "</driverName>\n"
+            + "    <connectionProperty name=\"user\">sa</connectionProperty>\n"
+            + "    <connectionProperty name=\"password\"></connectionProperty>\n"
+            + "    <addAttributes>\n"
+            + "        <att name=\"title\">H2 Subset Test</att>\n"
+            + "        <att name=\"summary\">H2 Subset Test Summary</att>\n"
+            + "        <att name=\"institution\">H2 Test Institution</att>\n"
+            + "        <att name=\"infoUrl\">http://example.com</att>\n"
+            + "        <att name=\"cdm_data_type\">Other</att>\n"
+            + "        <att name=\"subsetVariables\">name</att>\n"
+            + "    </addAttributes>\n"
+            + "    <tableName>mytable</tableName>\n"
+            + "    <columnNameQuotes></columnNameQuotes>\n"
+            + "    <dataVariable>\n"
+            + "        <sourceName>id</sourceName>\n"
+            + "        <destinationName>id</destinationName>\n"
+            + "        <dataType>int</dataType>\n"
+            + "        <addAttributes>\n"
+            + "            <att name=\"ioos_category\">Identifier</att>\n"
+            + "        </addAttributes>\n"
+            + "    </dataVariable>\n"
+            + "    <dataVariable>\n"
+            + "        <sourceName>name</sourceName>\n"
+            + "        <destinationName>name</destinationName>\n"
+            + "        <dataType>String</dataType>\n"
+            + "        <addAttributes>\n"
+            + "            <att name=\"ioos_category\">Identifier</att>\n"
+            + "        </addAttributes>\n"
+            + "    </dataVariable>\n"
+            + "</dataset>";
+
+    // Ensure no leftover cached subset files exist from any prior test run
+    String subsetDir = EDStatic.config.fullDatasetDirectory + "db/h2_subset_test/";
+    File2.deleteAllFiles(subsetDir, true, true);
+
+    EDDTable tedd = (EDDTable) EDDTableFromDatabase.oneFromXmlFragment(null, xml);
+    int language = 0;
+
+    // 1. Trigger subset variables table creation
+    tedd.createSubsetVariablesTable();
+    Table subsetTable = tedd.subsetVariablesDataTable(language, null);
+    String subsetCsv = subsetTable.saveAsCsvASCIIString();
+    String expectedSubsetCsv = "name\n\nAlice\nBob\n";
+    Test.ensureEqual(subsetCsv, expectedSubsetCsv, "subsetCsv=\n" + subsetCsv);
+
+    // 2. Verify a normal DAP query on the subsetVariable works after the subset table is built
+    String dir = EDStatic.config.fullTestCacheDirectory;
+    TableWriterAll twa = new TableWriterAll(language, tedd, null, dir, "testSubsetVarQuery");
+    tedd.getDataForDapQuery(
+        language,
+        EDStatic.loggedInAsSuperuser,
+        "/erddap/tabledap/h2_subset_test.csv",
+        "name&distinct()",
+        twa);
+    String queryResults = twa.cumulativeTable().saveAsCsvASCIIString();
+    Test.ensureEqual(queryResults, expectedSubsetCsv, "queryResults=\n" + queryResults);
+  }
 }
