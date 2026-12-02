@@ -2157,7 +2157,8 @@ class ErddapTests {
     paramsTable.put(
         "exampleHref", "https://erddap.example.org/erddap/tabledap/erdGlobecBottle.htmlTable?time");
     paramsTable.put(
-        "exampleText", "https://erddap.example.org/erddap/tabledap/erdGlobecBottle.htmlTable?time");
+        "exampleText",
+        "https://erddap.example.org/erddap/tabledap/erdGlobecBottle.htmlTable?time&amp;time&gt;=2020-01-01");
     paramsTable.put(
         "queryExplanationHtml",
         "Thus, the query is often a comma-separated list of desired variable names.");
@@ -2174,6 +2175,12 @@ class ErddapTests {
     Test.ensureTrue(
         resTable.contains("Tabledap allows you to request a data subset."),
         "Missing long description");
+    Test.ensureTrue(
+        resTable.contains(
+            "<kbd>https://erddap.example.org/erddap/tabledap/erdGlobecBottle.htmlTable?time&amp;time&gt;=2020-01-01</kbd>"),
+        "exampleText should not be double-escaped");
+    Test.ensureTrue(
+        !resTable.contains("&amp;gt;"), "exampleText must not double-escape HTML entities");
 
     // Test griddap instructions
     java.io.StringWriter swGrid = new java.io.StringWriter();
