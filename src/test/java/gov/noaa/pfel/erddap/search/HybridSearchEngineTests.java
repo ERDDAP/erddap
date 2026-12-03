@@ -27,7 +27,6 @@ class HybridSearchEngineTests {
   private ConcurrentHashMap<String, EDDGrid> gridDatasets;
   private ConcurrentHashMap<String, EDDTable> tableDatasets;
   private boolean origUseHybridSearch;
-  private boolean origListPrivateDatasets;
 
   @BeforeAll
   static void init() {
@@ -37,9 +36,7 @@ class HybridSearchEngineTests {
   @BeforeEach
   void setUp() throws Throwable {
     origUseHybridSearch = EDStatic.config.useHybridSearch;
-    origListPrivateDatasets = EDStatic.config.listPrivateDatasets;
     EDStatic.config.useHybridSearch = true;
-    EDStatic.config.listPrivateDatasets = false;
 
     gridDatasets = new ConcurrentHashMap<>();
     tableDatasets = new ConcurrentHashMap<>();
@@ -130,7 +127,6 @@ class HybridSearchEngineTests {
   @AfterEach
   void tearDown() {
     EDStatic.config.useHybridSearch = origUseHybridSearch;
-    EDStatic.config.listPrivateDatasets = origListPrivateDatasets;
   }
 
   @Test
@@ -184,6 +180,19 @@ class HybridSearchEngineTests {
     // 1-edit deletion ("salinty" -> "salinity")
     List<String> salResults = toList(searchHybrid("salinty", null));
     assertTrue(salResults.contains("argoSalinityProfile"));
+
+    // Adjacent transposition ("salintiy" -> "salinity", "chlroophyll" -> "chlorophyll")
+    assertTrue(toList(searchHybrid("salintiy", null)).contains("argoSalinityProfile"));
+    assertTrue(toList(searchHybrid("chlroophyll", null)).contains("erdMBchla8day"));
+
+    // Substitution ("tempereture" -> "temperature")
+    assertTrue(toList(searchHybrid("tempereture", null)).contains("jplMURSST41"));
+
+    // Insertion ("precipitaton" -> "precipitation")
+    assertTrue(toList(searchHybrid("precipitaton", null)).contains("ncepPrecipDaily"));
+
+    // 2-edit typo on >=7-char token ("temparatur" -> "temperature")
+    assertTrue(toList(searchHybrid("temparatur", null)).contains("jplMURSST41"));
   }
 
   @Test

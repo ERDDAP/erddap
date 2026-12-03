@@ -229,7 +229,7 @@ public class EDConfig {
   public String deploymentInfo;
   // Booleans
   public boolean usePrometheusMetrics = true;
-  @FeatureFlag public boolean listPrivateDatasets;
+  @FeatureFlag public final boolean listPrivateDatasets;
   @FeatureFlag public final boolean subscriptionSystemActive;
   @FeatureFlag public final boolean fgdcActive;
   @FeatureFlag public final boolean geoServicesRestActive;

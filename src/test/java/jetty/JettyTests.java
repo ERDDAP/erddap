@@ -14999,6 +14999,53 @@ netcdf EDDTableFromNcFiles_Data.nc {
             + "})";
     Test.ensureTrue(
         results.indexOf(expected2) >= 0, "results=\n" + String2.annotatedString(results));
+
+    // Test hybrid search (fuzzy typo, prefix, acronym, and semantic expansion) vs exact mode
+    String searchJsonUrl = EDStatic.erddapUrl + "/search/index.json?" + EDStatic.defaultPIppQuery;
+
+    // 1. Fuzzy typo query (transposition + substitution: "chlroophyll" & "tempereture")
+    results =
+        SSR.getUrlResponseStringUnchanged(
+            searchJsonUrl + "&searchFor=chlroophyll&searchMode=hybrid");
+    Test.ensureTrue(
+        results.indexOf("\"erdMH1chla1day\"") >= 0, "hybrid fuzzy results=\n" + results);
+
+    results =
+        SSR.getUrlResponseStringUnchanged(
+            searchJsonUrl + "&searchFor=tempereture&searchMode=hybrid");
+    Test.ensureTrue(
+        results.indexOf("\"pmelTaoDySst\"") >= 0, "hybrid fuzzy substitution results=\n" + results);
+
+    // 2. Prefix query ("precip" -> "precipitation") surfaces testSuperPreciseTimeUnits
+    //    ("under all precipitating conditions")
+    results =
+        SSR.getUrlResponseStringUnchanged(searchJsonUrl + "&searchFor=precip&searchMode=hybrid");
+    Test.ensureTrue(
+        results.indexOf("\"testSuperPreciseTimeUnits\"") >= 0,
+        "hybrid prefix results=\n" + results);
+
+    // 3. Acronym expansion ("CTD" -> "Conductivity Temperature Depth") surfaces
+    //    Grid_NC_1D_2D even though "CTD" does not appear anywhere in its metadata
+    results = SSR.getUrlResponseStringUnchanged(searchJsonUrl + "&searchFor=CTD&searchMode=hybrid");
+    Test.ensureTrue(
+        results.indexOf("\"Grid_NC_1D_2D\"") >= 0, "hybrid CTD acronym results=\n" + results);
+
+    // 4. Default request (omitting searchMode when useHybridSearch=true) uses hybrid search
+    results = SSR.getUrlResponseStringUnchanged(searchJsonUrl + "&searchFor=chlorophyl");
+    Test.ensureTrue(
+        results.indexOf("\"erdMH1chla1day\"") >= 0, "default hybrid results=\n" + results);
+
+    // 5. HTML toggle link flips cleanly between exact and hybrid modes without duplicate params
+    String htmlResults =
+        SSR.getUrlResponseStringUnchanged(
+            EDStatic.erddapUrl
+                + "/search/index.html?"
+                + EDStatic.defaultPIppQuery
+                + "&searchFor=chlorophyl&searchMode=hybrid");
+    Test.ensureTrue(
+        htmlResults.indexOf("searchMode&#x3d;exact") >= 0
+            && htmlResults.indexOf("Switch to exact match") >= 0,
+        "hybrid HTML toggle results=\n" + htmlResults);
   }
 
   /**
