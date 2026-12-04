@@ -2748,4 +2748,319 @@ class ErddapTests {
         result.contains("&lt;script&gt;alert('das')&lt;/script&gt;"),
         "DAS content escaped properly");
   }
+
+  @org.junit.jupiter.api.Test
+  void testJteGriddapFormBasic() throws Throwable {
+    String2.log("\n*** ErddapTests.testJteGriddapFormBasic()");
+    TemplateEngine engine = TemplateEngine.createPrecompiled(ContentType.Html);
+
+    java.util.List<gov.noaa.pfel.erddap.jte.GriddapAxisVariable> axisVariables =
+        new java.util.ArrayList<>();
+    axisVariables.add(
+        new gov.noaa.pfel.erddap.jte.GriddapAxisVariable(
+            0,
+            "time",
+            "time (Centered Time, UTC)",
+            "<img alt=\"info\" src=\"info.png\">",
+            true,
+            "2026-01-01T00:00:00Z",
+            "1",
+            "2026-01-01T00:00:00Z",
+            "time has 10 values<br>ranging from 2025-12-23T00:00:00Z to 2026-01-01T00:00:00Z",
+            10,
+            "1 day (even)",
+            "<div>[slider0]</div>"));
+    axisVariables.add(
+        new gov.noaa.pfel.erddap.jte.GriddapAxisVariable(
+            1,
+            "latitude",
+            "latitude (degrees_north)",
+            "<img alt=\"info\" src=\"info.png\">",
+            true,
+            "-89.99",
+            "1",
+            "89.99",
+            "latitude has 180 values",
+            180,
+            "1.0 (even)",
+            "<div>[slider1]</div>"));
+
+    java.util.List<gov.noaa.pfel.erddap.jte.GriddapDataVariable> dataVariables =
+        new java.util.ArrayList<>();
+    dataVariables.add(
+        new gov.noaa.pfel.erddap.jte.GriddapDataVariable(
+            0,
+            "analysed_sst",
+            "analysed_sst (Analysed Sea Surface Temperature, degree_C)",
+            "<img alt=\"info\" src=\"info.png\">",
+            true));
+
+    String tErddapUrl = "https://erddap.example.org/erddap";
+    YouAreHere youAreHere =
+        new YouAreHere(
+            tErddapUrl,
+            "ERDDAP",
+            java.util.List.of("griddap", "Data Access Form"),
+            java.util.List.of(tErddapUrl + "/griddap/index.html"),
+            "");
+
+    java.util.List<String> fileTypeDescriptions =
+        java.util.List.of(
+            ".htmlTable - View a UTF-8 .html web page with the data in a table.",
+            ".nc - Download a NetCDF-3 binary file.",
+            ".parquet - Download as a parquet file. Metadata contains column names (\"column_names\").");
+
+    java.util.Map<String, Object> params = new java.util.HashMap<>();
+    params.put("youAreHere", youAreHere);
+    params.put("language", 0);
+    params.put("tErddapUrl", tErddapUrl);
+    params.put("loggedInAs", "");
+    params.put("endOfRequest", "griddap/jplMURSST41.html");
+    params.put("request", null);
+    params.put("datasetInfoHtml", "<h1>Test Grid Dataset</h1>");
+    params.put("formName", "form1");
+    params.put("axisVariables", axisVariables);
+    params.put("dataVariables", dataVariables);
+    params.put("checkAllJs", "form1.dvar0.checked=true;");
+    params.put("uncheckAllJs", "form1.dvar0.checked=false;");
+    params.put("fileTypeDescriptions", fileTypeDescriptions);
+    params.put("defaultFileTypeOption", ".htmlTable");
+    params.put("javaScript", "updateUrl();");
+    params.put("sliderScriptHtml", "<script>/* sliders */</script>");
+    params.put(
+        "dasContent", "Attributes {\n  NC_GLOBAL {\n    String title \"Test & <Grid>\";\n  }\n}");
+    params.put("dapBase", tErddapUrl + "/griddap/");
+    params.put(
+        "exampleHref",
+        tErddapUrl + "/griddap/jplMURSST41.htmlTable?analysed_sst%5B(2002-06-01T09:00:00Z)%5D");
+    params.put(
+        "exampleText",
+        tErddapUrl + "/griddap/jplMURSST41.htmlTable?analysed_sst[(2002-06-01T09:00:00Z)]");
+    params.put("noHyperExample", "analysed_sst");
+    params.put("dimNamesExample", "[time][latitude][longitude]");
+    params.put("longDapDescription", "<p>Griddap long description</p>");
+
+    java.io.StringWriter sw = new java.io.StringWriter();
+    engine.render("griddap_form.jte", params, new WriterOutput(sw));
+    String result = sw.toString();
+
+    // Verify layout, scripts, and form structure
+    Test.ensureTrue(result.contains("<!DOCTYPE html>"), "Missing DOCTYPE");
+    Test.ensureTrue(result.contains("wz_dragdrop.js"), "Missing wz_dragdrop.js");
+    Test.ensureTrue(result.contains("<h1>Test Grid Dataset</h1>"), "Missing datasetInfoHtml");
+    Test.ensureTrue(
+        result.contains("<form action=\"\" method=\"get\" name=\"form1\">"), "Missing form1");
+
+    // Verify axis table headers and inputs
+    Test.ensureTrue(result.contains("Dimensions"), "Missing Dimensions header");
+    Test.ensureTrue(result.contains("Start"), "Missing Start header");
+    Test.ensureTrue(result.contains("Stride"), "Missing Stride header");
+    Test.ensureTrue(result.contains("Stop"), "Missing Stop header");
+    Test.ensureTrue(result.contains("Size"), "Missing Size header");
+    Test.ensureTrue(result.contains("Spacing"), "Missing Spacing header");
+    Test.ensureTrue(result.contains("name=\"avar0\""), "Missing avar0 input");
+    Test.ensureTrue(result.contains("time (Centered Time, UTC)"), "Missing time displayName");
+    Test.ensureTrue(result.contains("name=\"start0\""), "Missing start0 input");
+    Test.ensureTrue(result.contains("name=\"stride0\""), "Missing stride0 input");
+    Test.ensureTrue(result.contains("name=\"stop0\""), "Missing stop0 input");
+    Test.ensureTrue(result.contains("1 day (even)"), "Missing spacing description");
+    Test.ensureTrue(result.contains("[slider0]"), "Missing slider0 html");
+
+    // Verify data variables and CheckAll/UncheckAll
+    Test.ensureTrue(result.contains("name=\"CheckAll\""), "Missing CheckAll button");
+    Test.ensureTrue(result.contains("name=\"UncheckAll\""), "Missing UncheckAll button");
+    Test.ensureTrue(result.contains("name=\"dvar0\""), "Missing dvar0 input");
+    Test.ensureTrue(
+        result.contains("analysed_sst (Analysed Sea Surface Temperature, degree_C)"),
+        "Missing data variable displayName");
+
+    // Verify embedded Batch 1 shared components
+    Test.ensureTrue(result.contains("name=\"fileType\""), "Missing fileType selector component");
+    Test.ensureTrue(
+        result.contains("(&#34;column_names&#34;)"),
+        "fileType attribute quotes should be HTML-escaped");
+    Test.ensureTrue(result.contains("Just generate the URL:"), "Missing Just generate the URL:");
+    Test.ensureTrue(result.contains("name=\"getUrl\""), "Missing getUrl button");
+    Test.ensureTrue(result.contains("name=\"tUrl\""), "Missing tUrl field");
+    Test.ensureTrue(result.contains("name=\"submit1\""), "Missing submit1 button");
+    Test.ensureTrue(result.contains("id=\"DAS\""), "Missing DAS section");
+    Test.ensureTrue(
+        result.contains("String title \"Test &amp; &lt;Grid&gt;\";"),
+        "DAS content should be single-escaped");
+    Test.ensureTrue(
+        !result.contains("&amp;lt;") && !result.contains("&amp;amp;"),
+        "Must not double-escape HTML entities");
+    Test.ensureTrue(result.contains("id=\"instructions\""), "Missing instructions section");
+    Test.ensureTrue(
+        result.contains("griddap request URLs must be in the form"),
+        "Missing griddap instructions header");
+    Test.ensureTrue(result.contains("<kbd>analysed_sst</kbd>"), "Missing noHyperExample");
+    Test.ensureTrue(
+        result.contains("<kbd>[time][latitude][longitude]</kbd>"), "Missing dimNamesExample");
+    Test.ensureTrue(result.contains("/* sliders */"), "Missing sliderScriptHtml");
+
+    // Verify no double-escaped HTML entities (matching JettyTests.checkForUncaughtSpecialText)
+    java.util.Set<String> doubleEscaped =
+        String2.extractAllCaptureGroupsAsHashSet(result, "(&amp;[a-zA-Z]+?;)", 1);
+    Test.ensureTrue(
+        doubleEscaped.isEmpty(), "Found unexpected double-escaped entities: " + doubleEscaped);
+  }
+
+  @org.junit.jupiter.api.Test
+  void testJteGriddapFormFrench() throws Throwable {
+    String2.log("\n*** ErddapTests.testJteGriddapFormFrench()");
+    int frenchLang = gov.noaa.pfel.erddap.util.TranslateMessages.languageCodeList.indexOf("fr");
+    if (frenchLang < 0) return;
+
+    TemplateEngine engine = TemplateEngine.createPrecompiled(ContentType.Html);
+
+    java.util.List<gov.noaa.pfel.erddap.jte.GriddapAxisVariable> axisVariables =
+        java.util.List.of(
+            new gov.noaa.pfel.erddap.jte.GriddapAxisVariable(
+                0,
+                "time",
+                "time (UTC)",
+                "",
+                true,
+                "2026-01-01",
+                "1",
+                "2026-01-01",
+                "tip",
+                1,
+                "(1)",
+                ""));
+    java.util.List<gov.noaa.pfel.erddap.jte.GriddapDataVariable> dataVariables =
+        java.util.List.of(
+            new gov.noaa.pfel.erddap.jte.GriddapDataVariable(0, "sst", "sst (C)", "", true));
+
+    String tErddapUrl = "https://erddap.example.org/erddap";
+    YouAreHere youAreHere =
+        new YouAreHere(
+            tErddapUrl,
+            "ERDDAP",
+            java.util.List.of("griddap", "Formulaire d'accès aux données"),
+            java.util.List.of(tErddapUrl + "/fr/griddap/index.html"),
+            "");
+
+    java.util.Map<String, Object> params = new java.util.HashMap<>();
+    params.put("youAreHere", youAreHere);
+    params.put("language", frenchLang);
+    params.put("tErddapUrl", tErddapUrl);
+    params.put("loggedInAs", "");
+    params.put("endOfRequest", "griddap/test_grid.html");
+    params.put("request", null);
+    params.put("datasetInfoHtml", "");
+    params.put("formName", "form1");
+    params.put("axisVariables", axisVariables);
+    params.put("dataVariables", dataVariables);
+    params.put("checkAllJs", "form1.dvar0.checked=true;");
+    params.put("uncheckAllJs", "form1.dvar0.checked=false;");
+    params.put("fileTypeDescriptions", java.util.List.of(".htmlTable - HTML"));
+    params.put("defaultFileTypeOption", ".htmlTable");
+    params.put("javaScript", "updateUrl();");
+    params.put("sliderScriptHtml", "");
+    params.put("dasContent", "Attributes {\n}");
+    params.put("dapBase", tErddapUrl + "/griddap/");
+    params.put("exampleHref", tErddapUrl + "/griddap/test_grid.htmlTable");
+    params.put("exampleText", "test_grid.htmlTable");
+    params.put("noHyperExample", "sst");
+    params.put("dimNamesExample", "[time]");
+    params.put("longDapDescription", "");
+
+    java.io.StringWriter sw = new java.io.StringWriter();
+    engine.render("griddap_form.jte", params, new WriterOutput(sw));
+    String result = sw.toString();
+
+    Test.ensureTrue(result.contains("Soumettre"), "Missing French Soumettre button text");
+    Test.ensureTrue(result.contains("</html>"), "Missing closing html tag");
+  }
+
+  @org.junit.jupiter.api.Test
+  void testJteGriddapFormXssProtection() throws Throwable {
+    String2.log("\n*** ErddapTests.testJteGriddapFormXssProtection()");
+    TemplateEngine engine = TemplateEngine.createPrecompiled(ContentType.Html);
+
+    java.util.List<gov.noaa.pfel.erddap.jte.GriddapAxisVariable> axisVariables =
+        java.util.List.of(
+            new gov.noaa.pfel.erddap.jte.GriddapAxisVariable(
+                0,
+                "axis\"><script>alert(1)</script>",
+                "axisLabel <script>alert('disp')</script>",
+                "",
+                true,
+                "\"<script>alert('start')</script>\"",
+                "\"<script>alert('stride')</script>\"",
+                "\"<script>alert('stop')</script>\"",
+                "tooltip <script>alert('tip')</script>",
+                10,
+                "<script>alert('spacing')</script>",
+                ""));
+    java.util.List<gov.noaa.pfel.erddap.jte.GriddapDataVariable> dataVariables =
+        java.util.List.of(
+            new gov.noaa.pfel.erddap.jte.GriddapDataVariable(
+                0,
+                "dvar\"><script>alert(2)</script>",
+                "dataLabel <script>alert('dvar')</script>",
+                "",
+                true));
+
+    String tErddapUrl = "https://erddap.example.org/erddap";
+    YouAreHere youAreHere =
+        new YouAreHere(
+            tErddapUrl,
+            "ERDDAP",
+            java.util.List.of("griddap", "DAF"),
+            java.util.List.of(tErddapUrl + "/griddap/index.html"),
+            "");
+
+    java.util.Map<String, Object> params = new java.util.HashMap<>();
+    params.put("youAreHere", youAreHere);
+    params.put("language", 0);
+    params.put("tErddapUrl", tErddapUrl);
+    params.put("loggedInAs", "");
+    params.put("endOfRequest", "griddap/test.html");
+    params.put("request", null);
+    params.put("datasetInfoHtml", "");
+    params.put("formName", "form1");
+    params.put("axisVariables", axisVariables);
+    params.put("dataVariables", dataVariables);
+    params.put("checkAllJs", "");
+    params.put("uncheckAllJs", "");
+    params.put("fileTypeDescriptions", java.util.List.of(".htmlTable - HTML"));
+    params.put("defaultFileTypeOption", ".htmlTable");
+    params.put("javaScript", "updateUrl();");
+    params.put("sliderScriptHtml", "");
+    params.put("dasContent", "Attributes {\n String title \"<script>alert('das')</script>\";\n}");
+    params.put("dapBase", tErddapUrl + "/griddap/");
+    params.put("exampleHref", tErddapUrl + "/griddap/test.htmlTable");
+    params.put("exampleText", "test.htmlTable");
+    params.put("noHyperExample", "<script>alert('nohyper')</script>");
+    params.put("dimNamesExample", "<script>alert('dims')</script>");
+    params.put("longDapDescription", "");
+
+    java.io.StringWriter sw = new java.io.StringWriter();
+    engine.render("griddap_form.jte", params, new WriterOutput(sw));
+    String result = sw.toString();
+
+    Test.ensureTrue(!result.contains("<script>alert(1)</script>"), "Axis name unescaped");
+    Test.ensureTrue(
+        !result.contains("<script>alert('disp')</script>"), "Axis displayName unescaped");
+    Test.ensureTrue(!result.contains("<script>alert('start')</script>"), "Start unescaped");
+    Test.ensureTrue(!result.contains("<script>alert('stride')</script>"), "Stride unescaped");
+    Test.ensureTrue(!result.contains("<script>alert('stop')</script>"), "Stop unescaped");
+    Test.ensureTrue(!result.contains("<script>alert('spacing')</script>"), "Spacing unescaped");
+    Test.ensureTrue(!result.contains("<script>alert(2)</script>"), "Data var name unescaped");
+    Test.ensureTrue(
+        !result.contains("<script>alert('dvar')</script>"), "Data var displayName unescaped");
+    Test.ensureTrue(!result.contains("<script>alert('das')</script>"), "DAS content unescaped");
+    Test.ensureTrue(
+        !result.contains("<script>alert('nohyper')</script>"), "noHyperExample unescaped");
+    Test.ensureTrue(
+        !result.contains("<script>alert('dims')</script>"), "dimNamesExample unescaped");
+    Test.ensureTrue(
+        result.contains("&lt;script&gt;alert('das')&lt;/script&gt;"),
+        "DAS content escaped properly");
+    Test.ensureTrue(
+        !result.contains("&amp;lt;script&amp;gt;"), "DAS content must not be double-escaped");
+  }
 }

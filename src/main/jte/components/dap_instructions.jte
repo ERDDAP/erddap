@@ -8,6 +8,8 @@
 @param String exampleHref = ""
 @param String exampleText = ""
 @param String queryExplanationHtml = ""
+@param String noHyperExample = ""
+@param String dimNamesExample = ""
 @param String longDapDescription = ""
 
 <br>&nbsp;
@@ -25,6 +27,11 @@ $unsafe{longDapDescription}
       each preceded by '&amp;' (which is interpreted as "AND").
 @elseif(queryExplanationHtml != null && !queryExplanationHtml.isEmpty())
     <br>$unsafe{queryExplanationHtml}
+@elseif(protocol.equals("griddap"))
+    <br>Thus, the query is often a data variable name (e.g., <kbd>${noHyperExample}</kbd>),
+    followed by <kbd>[(<i>start</i>):<i>stride</i>:(<i>stop</i>)]</kbd>
+    (or a shorter variation of that) for each of the variable's dimensions
+    (for example, <kbd>${dimNamesExample}</kbd>).
 @endif
 </p>
 <p>For details, see the <a rel="help" href="${tErddapUrl}/${protocol}/documentation.html">${protocol} Documentation</a>.</p>

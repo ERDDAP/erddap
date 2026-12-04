@@ -23,6 +23,8 @@ import com.cohort.util.String2;
 import com.cohort.util.Test;
 import com.cohort.util.XML;
 import com.google.common.collect.ImmutableList;
+import gg.jte.TemplateEngine;
+import gg.jte.output.WriterOutput;
 import gov.noaa.pfel.coastwatch.griddata.DataHelper;
 import gov.noaa.pfel.coastwatch.griddata.Matlab;
 import gov.noaa.pfel.coastwatch.griddata.NcHelper;
@@ -37,6 +39,10 @@ import gov.noaa.pfel.erddap.dataset.metadata.LocalizedAttributes;
 import gov.noaa.pfel.erddap.dataset.metadata.MetadataBuilder;
 import gov.noaa.pfel.erddap.filetypes.DapRequestInfo;
 import gov.noaa.pfel.erddap.filetypes.FileTypeInterface;
+import gov.noaa.pfel.erddap.jte.GriddapAxisVariable;
+import gov.noaa.pfel.erddap.jte.GriddapDataVariable;
+import gov.noaa.pfel.erddap.jte.TemplateHelper;
+import gov.noaa.pfel.erddap.jte.YouAreHere;
 import gov.noaa.pfel.erddap.util.EDMessages;
 import gov.noaa.pfel.erddap.util.EDMessages.Message;
 import gov.noaa.pfel.erddap.util.EDStatic;
@@ -55,6 +61,7 @@ import java.awt.Color;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.io.StringWriter;
 import java.io.Writer;
 import java.text.MessageFormat;
 import java.time.ZonedDateTime;
@@ -2698,6 +2705,11 @@ public abstract class EDDGrid extends EDD {
           OutputStream out = outputStreamSource.outputStream(File2.UTF_8);
           Writer writer = File2.getBufferedWriterUtf8(out);
           try {
+            if (EDStatic.config.useHtmlTemplates) {
+              renderGriddapFormJte(request, language, loggedInAs, requestUrl, userDapQuery, writer);
+              writer.close();
+              return;
+            }
             writer.write(
                 EDStatic.startHeadHtml(
                     language,
@@ -6384,6 +6396,284 @@ public abstract class EDDGrid extends EDD {
     }
     if (tRows > 0) tw.writeSome(table);
     tw.finish();
+  }
+
+  /**
+   * Renders the griddap Data Access Form using JTE templates.
+   *
+   * @param request the HTTP servlet request
+   * @param language the index of the selected language
+   * @param loggedInAs the name of the logged in user (or null if not logged in)
+   * @param requestUrl the request URL (used to compute the .das URL for history)
+   * @param userDapQuery the part after the '?', still percentEncoded (shouldn't be null)
+   * @param writer the output writer
+   * @throws Throwable if trouble
+   */
+  public void renderGriddapFormJte(
+      HttpServletRequest request,
+      int language,
+      String loggedInAs,
+      String requestUrl,
+      String userDapQuery,
+      Writer writer)
+      throws Throwable {
+
+    String tErddapUrl = EDStatic.erddapUrl(request, loggedInAs, language);
+    if (userDapQuery == null) userDapQuery = "";
+    userDapQuery = userDapQuery.trim();
+
+    StringWriter datasetInfoSw = new StringWriter();
+    writeHtmlDatasetInfo(
+        request, language, loggedInAs, datasetInfoSw, true, false, true, true, userDapQuery, "");
+    String datasetInfoHtml = datasetInfoSw.toString();
+
+    if (userDapQuery.length() == 0) userDapQuery = defaultDataQuery();
+
+    StringArray destinationNames = new StringArray();
+    IntArray constraints = new IntArray();
+    boolean isAxisDapQuery = false;
+    if (userDapQuery.length() > 0) {
+      try {
+        isAxisDapQuery = isAxisDapQuery(userDapQuery);
+        if (isAxisDapQuery)
+          parseAxisDapQuery(language, userDapQuery, destinationNames, constraints, true);
+        else parseDataDapQuery(language, userDapQuery, destinationNames, constraints, true);
+      } catch (Throwable t) {
+        EDStatic.rethrowClientAbortException(t);
+        String2.log(MustBe.throwableToString(t));
+        userDapQuery = "";
+      }
+    }
+
+    HtmlWidgets widgets =
+        new HtmlWidgets(true, EDStatic.imageDirUrl(request, loggedInAs, language));
+    String formName = "form1";
+
+    int nAv = axisVariables.length;
+    String[] sliderFromNames = new String[nAv];
+    String[] sliderToNames = new String[nAv];
+    int[] sliderNThumbs = new int[nAv];
+    String[] sliderUserValuesCsvs = new String[nAv];
+    int[] sliderInitFromPositions = new int[nAv];
+    int[] sliderInitToPositions = new int[nAv];
+    List<GriddapAxisVariable> jteAxisVariables = new ArrayList<>(nAv);
+
+    for (int av = 0; av < nAv; av++) {
+      EDVGridAxis edvga = axisVariables[av];
+      int sourceSize = edvga.sourceValues().size();
+
+      String extra = edvga.units();
+      if (edvga instanceof EDVTimeStampGridAxis) extra = "UTC";
+      if (extra == null) extra = "";
+      if (showLongName(edvga.destinationName(), edvga.longName(), extra, 25))
+        extra = edvga.longName() + (extra.length() == 0 ? "" : ", " + extra);
+      if (extra.length() > 0) extra = " (" + extra + ")";
+
+      String displayName = edvga.destinationName() + extra;
+      String tooltipImgHtml = EDStatic.htmlTooltipImageEDVGA(request, language, loggedInAs, edvga);
+      boolean checked =
+          userDapQuery.length() <= 0
+              || !isAxisDapQuery
+              || destinationNames.indexOf(edvga.destinationName()) >= 0;
+
+      int tStarti = av == timeIndex ? sourceSize - 1 : 0;
+      int tStopi = sourceSize - 1;
+      double tdv = av == timeIndex ? edvga.destinationMaxDouble() : edvga.firstDestinationValue();
+      String tStart = edvga.destinationToString(tdv);
+      String tStride = "1";
+      tdv = av == timeIndex ? edvga.destinationMaxDouble() : edvga.lastDestinationValue();
+      String tStop = edvga.destinationToString(tdv);
+
+      if (userDapQuery.length() > 0) {
+        int tAv = isAxisDapQuery ? destinationNames.indexOf(edvga.destinationName()) : av;
+        if (tAv >= 0) {
+          tStarti = constraints.get(3 * tAv);
+          tStopi = constraints.get(3 * tAv + 2);
+          tStart = edvga.destinationToString(edvga.destinationValue(tStarti).getNiceDouble(0));
+          tStride = "" + constraints.get(3 * tAv + 1);
+          tStop = edvga.destinationToString(edvga.destinationValue(tStopi).getNiceDouble(0));
+        }
+      }
+
+      sliderFromNames[av] = formName + ".start" + av;
+      sliderToNames[av] = formName + ".stop" + av;
+      int safeSourceSize1 = Math.max(1, sourceSize - 1);
+      sliderNThumbs[av] = 2;
+      sliderUserValuesCsvs[av] = edvga.sliderCsvValues();
+      sliderInitFromPositions[av] =
+          Math2.roundToInt((tStarti * (EDV.SLIDER_PIXELS - 1.0)) / safeSourceSize1);
+      sliderInitToPositions[av] =
+          sourceSize == 1
+              ? EDV.SLIDER_PIXELS - 1
+              : Math2.roundToInt((tStopi * (EDV.SLIDER_PIXELS - 1.0)) / safeSourceSize1);
+      String sliderHtml =
+          widgets.spacer(10, 1, "") + widgets.dualSlider(av, EDV.SLIDER_PIXELS - 1, "");
+
+      jteAxisVariables.add(
+          new GriddapAxisVariable(
+              av,
+              edvga.destinationName(),
+              displayName,
+              tooltipImgHtml,
+              checked,
+              tStart,
+              tStride,
+              tStop,
+              edvga.htmlRangeTooltip(language),
+              sourceSize,
+              edvga.spacingDescription(language),
+              sliderHtml));
+    }
+
+    int nDv = dataVariables.length;
+    StringBuilder checkAll = new StringBuilder();
+    StringBuilder uncheckAll = new StringBuilder();
+    List<GriddapDataVariable> jteDataVariables = new ArrayList<>(nDv);
+    String dimString = allDimString();
+    for (int dv = 0; dv < nDv; dv++) {
+      checkAll.append(formName).append(".dvar").append(dv).append(".checked=true;");
+      uncheckAll.append(formName).append(".dvar").append(dv).append(".checked=false;");
+
+      EDV edv = dataVariables[dv];
+      String extra = edv.units();
+      if (extra == null) extra = "";
+      if (showLongName(edv.destinationName(), edv.longName(), extra, 80))
+        extra = edv.longName() + (extra.length() == 0 ? "" : ", " + extra);
+      if (extra.length() > 0) extra = " (" + extra + ")";
+
+      String displayName = edv.destinationName() + extra;
+      String tooltipImgHtml =
+          EDStatic.htmlTooltipImageEDVG(request, language, loggedInAs, edv, dimString);
+      boolean checked =
+          (userDapQuery.length() <= 0 || !isAxisDapQuery)
+              && (userDapQuery.length() <= 0
+                  || destinationNames.indexOf(edv.destinationName()) >= 0);
+
+      jteDataVariables.add(
+          new GriddapDataVariable(dv, edv.destinationName(), displayName, tooltipImgHtml, checked));
+    }
+
+    List<EDDFileTypeInfo> availableFileTypes =
+        EDD.getFileTypeOptions(true /* isGrid */, FileCategory.BOTH);
+    List<String> fileTypeDescriptions =
+        availableFileTypes.stream()
+            .map(
+                fileTypeInfo ->
+                    fileTypeInfo.getFileTypeName()
+                        + " - "
+                        + fileTypeInfo.getGridDescription(language))
+            .toList();
+
+    String javaScript =
+        "var result = \"\";\n"
+            + "try {\n"
+            + "  var ft = form1.fileType.options[form1.fileType.selectedIndex].text;\n"
+            + "  var start = \""
+            + tErddapUrl
+            + "/griddap/"
+            + datasetID
+            + "\" + ft.substring(0, ft.indexOf(\" - \")) + \"?\";\n"
+            + "  var sss = new Array(); var cum = \"\"; var done = false;\n"
+            + "  for (var av = 0; av < "
+            + nAv
+            + "; av++) {\n"
+            + "    sss[av] = \"%5B(\" + "
+            + "eval(\"form1.start\"  + av + \".value\") + \"):\" + "
+            + "eval(\"form1.stride\" + av + \".value\") + \":(\" + "
+            + "eval(\"form1.stop\"   + av + \".value\") + \")%5D\";\n"
+            + "    cum += sss[av];\n"
+            + "  }\n"
+            + "  for (var dv = 0; dv < "
+            + nDv
+            + "; dv++) {\n"
+            + "    if (eval(\"form1.dvar\" + dv + \".checked\")) {\n"
+            + "      if (result.length > 0) result += \",\";\n"
+            + "      result += (eval(\"form1.dvar\" + dv + \".value\")) + cum; }\n"
+            + "  }\n"
+            + "  if (result.length > 0) {\n"
+            + "    result = start + result;\n"
+            + "  } else {\n"
+            + "    result = start;\n"
+            + "    for (var av = 0; av < "
+            + nAv
+            + "; av++) {\n"
+            + "      if (eval(\"form1.avar\" + av + \".checked\")) { \n"
+            + "        if (result.length > start.length) result += \",\";\n"
+            + "        result += (eval(\"form1.avar\" + av + \".value\")) + sss[av];\n"
+            + "      }\n"
+            + "    }\n"
+            + "    if (result.length == start.length) { result = \"\";\n"
+            + "      throw new Error(\"Please select (check) one of the variables.\"); }\n"
+            + "  }\n"
+            + "} catch (e) {alert(e);}\n"
+            + "form1.tUrl.value = result;\n";
+
+    String sliderScriptHtml =
+        widgets.sliderScript(
+            sliderFromNames,
+            sliderToNames,
+            sliderNThumbs,
+            sliderUserValuesCsvs,
+            sliderInitFromPositions,
+            sliderInitToPositions,
+            EDV.SLIDER_PIXELS - 1);
+
+    StringWriter dasSw = new StringWriter();
+    writeDAS(language, File2.forceExtension(requestUrl, ".das"), "", dasSw, false);
+    String dasContent = dasSw.toString();
+
+    String dapBase = EDStatic.messages.EDDGridErddapUrlExample + dapProtocol + "/";
+    String datasetBase = dapBase + EDStatic.messages.EDDGridIdExample;
+    String exampleHref = datasetBase + ".htmlTable?" + EDStatic.messages.EDDGridDataTimeExampleHA;
+    String exampleText = datasetBase + ".htmlTable?" + EDStatic.messages.EDDGridDataTimeExampleHE;
+    String longDapDesc = longDapDescription(language, tErddapUrl);
+
+    String htmlHelp =
+        "<div class=\"standard_max_width\">"
+            + EDStatic.messages.get(Message.DAF_GRID_TOOLTIP, language)
+            + "<p>"
+            + EDStatic.messages.get(Message.EDD_GRID_DOWNLOAD_DATA_TOOLTIP, language)
+            + "</ol>\n"
+            + EDStatic.messages.get(Message.DAF_GRID_BYPASS_TOOLTIP, language)
+            + "</div>";
+    String tooltipImg = EDStatic.htmlTooltipImage(request, language, loggedInAs, htmlHelp);
+    YouAreHere youAreHere =
+        EDStatic.getYouAreHere(
+            request,
+            language,
+            loggedInAs,
+            List.of(dapProtocol, EDStatic.messages.get(Message.DAF, language)),
+            List.of(EDStatic.protocolUrl(tErddapUrl, dapProtocol)),
+            tooltipImg);
+
+    TemplateEngine engine = TemplateHelper.getTemplateEngine();
+    Map<String, Object> params = new HashMap<>();
+    params.put("youAreHere", youAreHere);
+    params.put("language", language);
+    params.put("tErddapUrl", tErddapUrl);
+    params.put("loggedInAs", loggedInAs);
+    params.put("endOfRequest", "griddap/" + datasetID + ".html");
+    params.put("request", request);
+    params.put("datasetInfoHtml", datasetInfoHtml);
+    params.put("formName", formName);
+    params.put("axisVariables", jteAxisVariables);
+    params.put("dataVariables", jteDataVariables);
+    params.put("checkAllJs", checkAll.toString());
+    params.put("uncheckAllJs", uncheckAll.toString());
+    params.put("fileTypeDescriptions", fileTypeDescriptions);
+    params.put("defaultFileTypeOption", defaultFileTypeOption);
+    params.put("javaScript", javaScript);
+    params.put("sliderScriptHtml", sliderScriptHtml);
+    params.put("dasContent", dasContent);
+    params.put("dapBase", dapBase);
+    params.put("exampleHref", exampleHref);
+    params.put("exampleText", exampleText);
+    params.put("noHyperExample", EDStatic.messages.EDDGridNoHyperExample);
+    params.put("dimNamesExample", EDStatic.messages.EDDGridDimNamesExample);
+    params.put("longDapDescription", longDapDesc);
+
+    engine.render("griddap_form.jte", params, new WriterOutput(writer));
+    writer.flush();
   }
 
   /**

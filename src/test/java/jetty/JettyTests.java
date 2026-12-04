@@ -6767,8 +6767,7 @@ class JettyTests extends WireMockLifecycle {
     Test.ensureTrue(results.indexOf("Make A Graph") >= 0, "results=\n" + results);
     Test.ensureTrue(results.indexOf("(Centered Time, UTC)") >= 0, "results=\n" + results);
     Test.ensureTrue(results.indexOf("Particulate Organic Carbon") >= 0, "results=\n" + results);
-    Test.ensureTrue(
-        results.indexOf("Just&#x20;generate&#x20;the&#x20;URL&#x3a;") >= 0, "results=\n" + results);
+    Test.ensureTrue(results.indexOf("Just generate the URL:") >= 0, "results=\n" + results);
 
     results = SSR.getUrlResponseStringUnchanged(EDStatic.erddapUrl + "/griddap/erdMPOC1day.graph");
     Test.ensureTrue(results.indexOf("</html>") >= 0, "results=\n" + results);
@@ -7501,53 +7500,53 @@ class JettyTests extends WireMockLifecycle {
     assertTrue(
         results.contains(
 """
-<option>.asc - View OPeNDAP-style ISO-8859-1 comma-separated text.
-<option>.croissant - Download the dataset croissant schema.
-<option>.csv - Download a ISO-8859-1 comma-separated text table (line 1: names; line 2: units; ISO 8601 times).
-<option>.csv0 - Download a ISO-8859-1 .csv file without column names or units. Times are ISO 8601 strings.
-<option>.csvp - Download a ISO-8859-1 .csv file with line 1: name (units). Times are ISO 8601 strings.
-<option>.das - View the dataset&#39;s metadata via an ISO-8859-1 OPeNDAP Dataset Attribute Structure (DAS).
-<option>.dds - View the dataset&#39;s structure via an ISO-8859-1 OPeNDAP Dataset Descriptor Structure (DDS).
-<option>.dods - OPeNDAP clients use this to download the data in the DODS binary format.
-<option>.esriAscii - Download an ISO-8859-1 ESRI ASCII file (latitude longitude data only; longitude must be all below or all above 180).
-<option>.fgdc - View the dataset&#39;s UTF-8 FGDC .xml metadata.
-<option selected="selected">.htmlTable - View a UTF-8 .html web page with the data in a table. Times are ISO 8601 strings.
-<option>.iso19115 - View the dataset&#39;s ISO 19115/19139 UTF-8 .xml metadata using the version default for this server.
-<option>.iso19115_2 - View the dataset&#39;s ISO 19115-2/19139 UTF-8 .xml metadata.
-<option>.iso19115_3_2016 - View the dataset&#39;s ISO 19115-3:2016 UTF-8 .xml metadata.
-<option>.iso19139_2007 - View the dataset&#39;s ISO 19139:2007 UTF-8 .xml metadata.
-<option>.itx - Download an ISO-8859-1 Igor Text File. Each axis variable and each data variable becomes a wave.
-<option>.json - View a table-like UTF-8 JSON file (missing value = &#39;null&#39;; times are ISO 8601 strings).
-<option>.jsonlCSV - View a UTF-8 JSON Lines CSV file without column names (mv = &#39;null&#39;; times are ISO 8601 strings).
-<option>.jsonlCSV1 - View a UTF-8 JSON Lines CSV file with column names on line 1 (mv = &#39;null&#39;; times are ISO 8601 strings).
-<option>.jsonlKVP - View a UTF-8 JSON Lines file with Key:Value pairs (missing value = &#39;null&#39;; times are ISO 8601 strings).
-<option>.mat - Download a MATLAB binary file.
-<option>.nc - Download a NetCDF-3 binary file with COARDS/CF/ACDD metadata.
-<option>.ncHeader - View the UTF-8 header (the metadata) for the NetCDF-3 .nc file.
-<option>.nccsv - Download a NetCDF-3-like 7-bit ASCII NCCSV .csv file with COARDS/CF/ACDD metadata.
-<option>.nccsvMetadata - View the dataset&#39;s metadata as the top half of a 7-bit ASCII NCCSV .csv file.
-<option>.ncml - View the dataset&#39;s structure and metadata as a UTF-8 NCML .xml file.
-<option>.ncoJson - Download a UTF-8 NCO lvl=2 JSON file with COARDS/CF/ACDD metadata.
-<option>.ncoJsonHeader - View the UTF-8 header (the metadata) for an NCO lvl=2 JSON file.
-<option>.odvTxt - Download time,latitude,longitude,otherVariables as an ODV Generic Spreadsheet File (.txt).
-<option>.parquet - Download as a parquet file. Metadata contains column names (&quot;column_names&quot;) and units (&quot;column_units&quot;).
-<option>.parquetWMeta - Download as a parquet file with detailed metadata.
-<option>.timeGaps - View a UTF-8 list of gaps in the time values which are larger than the median gap.
-<option>.tsv - Download a ISO-8859-1 tab-separated text table (line 1: names; line 2: units; ISO 8601 times).
-<option>.tsv0 - Download a ISO-8859-1 .tsv file without column names or units. Times are ISO 8601 strings.
-<option>.tsvp - Download a ISO-8859-1 .tsv file with line 1: name (units). Times are ISO 8601 strings.
-<option>.wav - Download a .wav audio file. All columns must be numeric and of the same type.
-<option>.xhtml - View a UTF-8 XHTML (XML) file with the data in a table. Times are ISO 8601 strings.
-<option>.geotif - View a grayscale GeoTIFF .tif file (for latitude longitude data; longitude must be all below or all above 180).
-<option>.kml - View a Google Earth .kml file (for latitude, longitude data only).
-<option>.largePdf - View a large .pdf image file with a graph or map.
-<option>.largePng - View a large .png image file with a graph or map.
-<option>.pdf - View a standard, medium-sized .pdf image file with a graph or map.
-<option>.png - View a standard, medium-sized .png image file with a graph or map.
-<option>.smallPdf - View a small .pdf image file with a graph or map.
-<option>.smallPng - View a small .png image file with a graph or map.
-<option>.transparentPng - View a .png image file (just the data, without axes, landmask, or legend).
-            """),
+  <option value=".asc - View OPeNDAP-style ISO-8859-1 comma-separated text.">.asc - View OPeNDAP-style ISO-8859-1 comma-separated text.</option>
+  <option value=".croissant - Download the dataset croissant schema.">.croissant - Download the dataset croissant schema.</option>
+  <option value=".csv - Download a ISO-8859-1 comma-separated text table (line 1: names; line 2: units; ISO 8601 times).">.csv - Download a ISO-8859-1 comma-separated text table (line 1: names; line 2: units; ISO 8601 times).</option>
+  <option value=".csv0 - Download a ISO-8859-1 .csv file without column names or units. Times are ISO 8601 strings.">.csv0 - Download a ISO-8859-1 .csv file without column names or units. Times are ISO 8601 strings.</option>
+  <option value=".csvp - Download a ISO-8859-1 .csv file with line 1: name (units). Times are ISO 8601 strings.">.csvp - Download a ISO-8859-1 .csv file with line 1: name (units). Times are ISO 8601 strings.</option>
+  <option value=".das - View the dataset&#39;s metadata via an ISO-8859-1 OPeNDAP Dataset Attribute Structure (DAS).">.das - View the dataset's metadata via an ISO-8859-1 OPeNDAP Dataset Attribute Structure (DAS).</option>
+  <option value=".dds - View the dataset&#39;s structure via an ISO-8859-1 OPeNDAP Dataset Descriptor Structure (DDS).">.dds - View the dataset's structure via an ISO-8859-1 OPeNDAP Dataset Descriptor Structure (DDS).</option>
+  <option value=".dods - OPeNDAP clients use this to download the data in the DODS binary format.">.dods - OPeNDAP clients use this to download the data in the DODS binary format.</option>
+  <option value=".esriAscii - Download an ISO-8859-1 ESRI ASCII file (latitude longitude data only; longitude must be all below or all above 180).">.esriAscii - Download an ISO-8859-1 ESRI ASCII file (latitude longitude data only; longitude must be all below or all above 180).</option>
+  <option value=".fgdc - View the dataset&#39;s UTF-8 FGDC .xml metadata.">.fgdc - View the dataset's UTF-8 FGDC .xml metadata.</option>
+  <option value=".htmlTable - View a UTF-8 .html web page with the data in a table. Times are ISO 8601 strings." selected>.htmlTable - View a UTF-8 .html web page with the data in a table. Times are ISO 8601 strings.</option>
+  <option value=".iso19115 - View the dataset&#39;s ISO 19115/19139 UTF-8 .xml metadata using the version default for this server.">.iso19115 - View the dataset's ISO 19115/19139 UTF-8 .xml metadata using the version default for this server.</option>
+  <option value=".iso19115_2 - View the dataset&#39;s ISO 19115-2/19139 UTF-8 .xml metadata.">.iso19115_2 - View the dataset's ISO 19115-2/19139 UTF-8 .xml metadata.</option>
+  <option value=".iso19115_3_2016 - View the dataset&#39;s ISO 19115-3:2016 UTF-8 .xml metadata.">.iso19115_3_2016 - View the dataset's ISO 19115-3:2016 UTF-8 .xml metadata.</option>
+  <option value=".iso19139_2007 - View the dataset&#39;s ISO 19139:2007 UTF-8 .xml metadata.">.iso19139_2007 - View the dataset's ISO 19139:2007 UTF-8 .xml metadata.</option>
+  <option value=".itx - Download an ISO-8859-1 Igor Text File. Each axis variable and each data variable becomes a wave.">.itx - Download an ISO-8859-1 Igor Text File. Each axis variable and each data variable becomes a wave.</option>
+  <option value=".json - View a table-like UTF-8 JSON file (missing value = &#39;null&#39;; times are ISO 8601 strings).">.json - View a table-like UTF-8 JSON file (missing value = 'null'; times are ISO 8601 strings).</option>
+  <option value=".jsonlCSV - View a UTF-8 JSON Lines CSV file without column names (mv = &#39;null&#39;; times are ISO 8601 strings).">.jsonlCSV - View a UTF-8 JSON Lines CSV file without column names (mv = 'null'; times are ISO 8601 strings).</option>
+  <option value=".jsonlCSV1 - View a UTF-8 JSON Lines CSV file with column names on line 1 (mv = &#39;null&#39;; times are ISO 8601 strings).">.jsonlCSV1 - View a UTF-8 JSON Lines CSV file with column names on line 1 (mv = 'null'; times are ISO 8601 strings).</option>
+  <option value=".jsonlKVP - View a UTF-8 JSON Lines file with Key:Value pairs (missing value = &#39;null&#39;; times are ISO 8601 strings).">.jsonlKVP - View a UTF-8 JSON Lines file with Key:Value pairs (missing value = 'null'; times are ISO 8601 strings).</option>
+  <option value=".mat - Download a MATLAB binary file.">.mat - Download a MATLAB binary file.</option>
+  <option value=".nc - Download a NetCDF-3 binary file with COARDS/CF/ACDD metadata.">.nc - Download a NetCDF-3 binary file with COARDS/CF/ACDD metadata.</option>
+  <option value=".ncHeader - View the UTF-8 header (the metadata) for the NetCDF-3 .nc file.">.ncHeader - View the UTF-8 header (the metadata) for the NetCDF-3 .nc file.</option>
+  <option value=".nccsv - Download a NetCDF-3-like 7-bit ASCII NCCSV .csv file with COARDS/CF/ACDD metadata.">.nccsv - Download a NetCDF-3-like 7-bit ASCII NCCSV .csv file with COARDS/CF/ACDD metadata.</option>
+  <option value=".nccsvMetadata - View the dataset&#39;s metadata as the top half of a 7-bit ASCII NCCSV .csv file.">.nccsvMetadata - View the dataset's metadata as the top half of a 7-bit ASCII NCCSV .csv file.</option>
+  <option value=".ncml - View the dataset&#39;s structure and metadata as a UTF-8 NCML .xml file.">.ncml - View the dataset's structure and metadata as a UTF-8 NCML .xml file.</option>
+  <option value=".ncoJson - Download a UTF-8 NCO lvl=2 JSON file with COARDS/CF/ACDD metadata.">.ncoJson - Download a UTF-8 NCO lvl=2 JSON file with COARDS/CF/ACDD metadata.</option>
+  <option value=".ncoJsonHeader - View the UTF-8 header (the metadata) for an NCO lvl=2 JSON file.">.ncoJsonHeader - View the UTF-8 header (the metadata) for an NCO lvl=2 JSON file.</option>
+  <option value=".odvTxt - Download time,latitude,longitude,otherVariables as an ODV Generic Spreadsheet File (.txt).">.odvTxt - Download time,latitude,longitude,otherVariables as an ODV Generic Spreadsheet File (.txt).</option>
+  <option value=".parquet - Download as a parquet file. Metadata contains column names (&#34;column_names&#34;) and units (&#34;column_units&#34;).">.parquet - Download as a parquet file. Metadata contains column names ("column_names") and units ("column_units").</option>
+  <option value=".parquetWMeta - Download as a parquet file with detailed metadata.">.parquetWMeta - Download as a parquet file with detailed metadata.</option>
+  <option value=".timeGaps - View a UTF-8 list of gaps in the time values which are larger than the median gap.">.timeGaps - View a UTF-8 list of gaps in the time values which are larger than the median gap.</option>
+  <option value=".tsv - Download a ISO-8859-1 tab-separated text table (line 1: names; line 2: units; ISO 8601 times).">.tsv - Download a ISO-8859-1 tab-separated text table (line 1: names; line 2: units; ISO 8601 times).</option>
+  <option value=".tsv0 - Download a ISO-8859-1 .tsv file without column names or units. Times are ISO 8601 strings.">.tsv0 - Download a ISO-8859-1 .tsv file without column names or units. Times are ISO 8601 strings.</option>
+  <option value=".tsvp - Download a ISO-8859-1 .tsv file with line 1: name (units). Times are ISO 8601 strings.">.tsvp - Download a ISO-8859-1 .tsv file with line 1: name (units). Times are ISO 8601 strings.</option>
+  <option value=".wav - Download a .wav audio file. All columns must be numeric and of the same type.">.wav - Download a .wav audio file. All columns must be numeric and of the same type.</option>
+  <option value=".xhtml - View a UTF-8 XHTML (XML) file with the data in a table. Times are ISO 8601 strings.">.xhtml - View a UTF-8 XHTML (XML) file with the data in a table. Times are ISO 8601 strings.</option>
+  <option value=".geotif - View a grayscale GeoTIFF .tif file (for latitude longitude data; longitude must be all below or all above 180).">.geotif - View a grayscale GeoTIFF .tif file (for latitude longitude data; longitude must be all below or all above 180).</option>
+  <option value=".kml - View a Google Earth .kml file (for latitude, longitude data only).">.kml - View a Google Earth .kml file (for latitude, longitude data only).</option>
+  <option value=".largePdf - View a large .pdf image file with a graph or map.">.largePdf - View a large .pdf image file with a graph or map.</option>
+  <option value=".largePng - View a large .png image file with a graph or map.">.largePng - View a large .png image file with a graph or map.</option>
+  <option value=".pdf - View a standard, medium-sized .pdf image file with a graph or map.">.pdf - View a standard, medium-sized .pdf image file with a graph or map.</option>
+  <option value=".png - View a standard, medium-sized .png image file with a graph or map.">.png - View a standard, medium-sized .png image file with a graph or map.</option>
+  <option value=".smallPdf - View a small .pdf image file with a graph or map.">.smallPdf - View a small .pdf image file with a graph or map.</option>
+  <option value=".smallPng - View a small .png image file with a graph or map.">.smallPng - View a small .png image file with a graph or map.</option>
+  <option value=".transparentPng - View a .png image file (just the data, without axes, landmask, or legend).">.transparentPng - View a .png image file (just the data, without axes, landmask, or legend).</option>
+"""),
         "results=\n" + results);
   }
 
