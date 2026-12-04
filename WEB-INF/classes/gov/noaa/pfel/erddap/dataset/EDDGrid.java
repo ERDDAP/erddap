@@ -6399,20 +6399,6 @@ public abstract class EDDGrid extends EDD {
   }
 
   /**
-   * This writes an HTML form requesting info from this dataset (like the OPeNDAP Data Access
-   * forms).
-   *
-   * @param request the request
-   * @param language the index of the selected language
-   * @param loggedInAs the name of the logged in user (or null if not logged in). Normally, this is
-   *     not used to test if this edd is accessibleTo loggedInAs, but it unusual cases
-   *     (EDDTableFromPost?) it could be. Normally, this is just used to determine which erddapUrl
-   *     to use (http vs https).
-   * @param userDapQuery the part after the '?', still percentEncoded (shouldn't be null).
-   * @param writer
-   * @throws Throwable if trouble
-   */
-  /**
    * Renders the griddap Data Access Form using JTE templates.
    *
    * @param request the HTTP servlet request
@@ -6690,6 +6676,20 @@ public abstract class EDDGrid extends EDD {
     writer.flush();
   }
 
+  /**
+   * This writes an HTML form requesting info from this dataset (like the OPeNDAP Data Access
+   * forms).
+   *
+   * @param request the request
+   * @param language the index of the selected language
+   * @param loggedInAs the name of the logged in user (or null if not logged in). Normally, this is
+   *     not used to test if this edd is accessibleTo loggedInAs, but it unusual cases
+   *     (EDDTableFromPost?) it could be. Normally, this is just used to determine which erddapUrl
+   *     to use (http vs https).
+   * @param userDapQuery the part after the '?', still percentEncoded (shouldn't be null).
+   * @param writer
+   * @throws Throwable if trouble
+   */
   public void writeDapHtmlForm(
       HttpServletRequest request,
       int language,
