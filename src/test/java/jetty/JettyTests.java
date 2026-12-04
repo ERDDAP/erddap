@@ -5715,7 +5715,7 @@ class JettyTests extends WireMockLifecycle {
       "information.html",
       "opensearch1.1/index.html",
       "rest.html",
-      "search/index.html?page=1&itemsPerPage=1000&searchFor=sst",
+      "search/index.html?page=1&itemsPerPage=1000&searchFor=sst&searchMode=exact",
       "slidesorter.html",
       "subscriptions/index.html",
       "subscriptions/add.html",
@@ -6012,7 +6012,7 @@ class JettyTests extends WireMockLifecycle {
             EDStatic.erddapUrl
                 + "/search/index.json?"
                 + EDStatic.defaultPIppQuery
-                + "&searchFor=tao+pmel+sst");
+                + "&searchFor=tao+pmel+sst&searchMode=exact");
     expected =
         "{\n"
             + "  \"table\": {\n"
@@ -6106,7 +6106,7 @@ class JettyTests extends WireMockLifecycle {
             EDStatic.erddapUrl
                 + "/search/index.json?"
                 + EDStatic.defaultPIppQuery
-                + "&searchFor=tao+pmel+sst&.jsonp=fnName");
+                + "&searchFor=tao+pmel+sst&.jsonp=fnName&searchMode=exact");
     expected =
         "fnName({\n"
             + "  \"table\": {\n"
@@ -6167,7 +6167,7 @@ class JettyTests extends WireMockLifecycle {
                         + EDStatic.erddapUrl
                         + "/search/index.json?"
                         + EDStatic.defaultPIppQuery
-                        + "&searchFor=tao+pmel&.jsonp=fnName\"",
+                        + "&searchFor=tao+pmel&searchMode=exact&.jsonp=fnName\"",
                     120)
                 .toArray());
     po = results.indexOf("HTTP");
@@ -6192,7 +6192,7 @@ class JettyTests extends WireMockLifecycle {
             EDStatic.erddapUrl
                 + "/search/index.jsonlCSV1?"
                 + EDStatic.defaultPIppQuery
-                + "&searchFor=tao+pmel");
+                + "&searchFor=tao+pmel&searchMode=exact");
     expected =
         "[\"griddap\", \"Subset\", \"tabledap\", \"Make A Graph\", \"wms\", \"files\", \"Title\", \"Summary\", \"FGDC\", \"ISO 19115\", \"Info\", \"Background Info\", \"RSS\", \"Email\", \"Institution\", \"Dataset ID\"]\n"
             + "[\"\", \"http://localhost:8080/erddap/tabledap/pmelTaoMonPos.subset\", \"http://localhost:8080/erddap/tabledap/pmelTaoMonPos\", \"http://localhost:8080/erddap/tabledap/pmelTaoMonPos.graph\", \"\", \"http://localhost:8080/erddap/files/pmelTaoMonPos/\", \"TAO/TRITON, RAMA, and PIRATA Buoys, Monthly, 1980-present, Position\", \"This dataset has monthly Position data from the\\n"
@@ -6299,7 +6299,7 @@ class JettyTests extends WireMockLifecycle {
             EDStatic.erddapUrl
                 + "/search/index.jsonlCSV?"
                 + EDStatic.defaultPIppQuery
-                + "&searchFor=tao+pmel");
+                + "&searchFor=tao+pmel&searchMode=exact");
     expected =
         "[\"\", \"http://localhost:8080/erddap/tabledap/pmelTaoMonPos.subset\", \"http://localhost:8080/erddap/tabledap/pmelTaoMonPos\", \"http://localhost:8080/erddap/tabledap/pmelTaoMonPos.graph\", \"\", \"http://localhost:8080/erddap/files/pmelTaoMonPos/\", \"TAO/TRITON, RAMA, and PIRATA Buoys, Monthly, 1980-present, Position\", \"This dataset has monthly Position data from the\\n"
             + "TAO/TRITON (Pacific Ocean, https://www.pmel.noaa.gov/gtmba/ ),\\n"
@@ -6405,7 +6405,7 @@ class JettyTests extends WireMockLifecycle {
             EDStatic.erddapUrl
                 + "/search/index.jsonlKVP?"
                 + EDStatic.defaultPIppQuery
-                + "&searchFor=tao+pmel");
+                + "&searchFor=tao+pmel&searchMode=exact");
     expected =
         "{\"griddap\":\"\", \"Subset\":\"http://localhost:8080/erddap/tabledap/pmelTaoMonPos.subset\", \"tabledap\":\"http://localhost:8080/erddap/tabledap/pmelTaoMonPos\", \"Make A Graph\":\"http://localhost:8080/erddap/tabledap/pmelTaoMonPos.graph\", \"wms\":\"\", \"files\":\"http://localhost:8080/erddap/files/pmelTaoMonPos/\", \"Title\":\"TAO/TRITON, RAMA, and PIRATA Buoys, Monthly, 1980-present, Position\", \"Summary\":\"This dataset has monthly Position data from the\\n"
             + "TAO/TRITON (Pacific Ocean, https://www.pmel.noaa.gov/gtmba/ ),\\n"
@@ -6510,7 +6510,7 @@ class JettyTests extends WireMockLifecycle {
             EDStatic.erddapUrl
                 + "/search/index.tsv?"
                 + EDStatic.defaultPIppQuery
-                + "&searchFor=tao+pmel");
+                + "&searchFor=tao+pmel&searchMode=exact");
     Test.ensureTrue(
         results.indexOf(
                 "\t\"TAO/TRITON, RAMA, and PIRATA Buoys, Daily, 1977-present, Sea Surface Temperature\"\t")
@@ -14974,12 +14974,12 @@ netcdf EDDTableFromNcFiles_Data.nc {
       Test.ensureTrue(results.indexOf(expected) >= 0, "i=" + i + " results=\n" + results);
       count = String2.countAll(results, "NOAA PMEL");
       Test.ensureEqual(
-          count, 4, "results=\n" + results + "i=" + i); // one in help, plus one per dataset
+          count, 6, "results=\n" + results + "i=" + i); // one in help, plus one per dataset
 
       results = SSR.getUrlResponseStringUnchanged(csvUrl + query);
       Test.ensureTrue(results.indexOf(expected) >= 0, "i=" + i + " results=\n" + results);
       count = String2.countAll(results, "NOAA PMEL");
-      Test.ensureEqual(count, 2, "results=\n" + results + "i=" + i); // one per dataset
+      Test.ensureEqual(count, 3, "results=\n" + results + "i=" + i); // one per dataset
     }
 
     // query with no matches: valid for .html but error for .csv: protocol
@@ -14999,6 +14999,53 @@ netcdf EDDTableFromNcFiles_Data.nc {
             + "})";
     Test.ensureTrue(
         results.indexOf(expected2) >= 0, "results=\n" + String2.annotatedString(results));
+
+    // Test hybrid search (fuzzy typo, prefix, acronym, and semantic expansion) vs exact mode
+    String searchJsonUrl = EDStatic.erddapUrl + "/search/index.json?" + EDStatic.defaultPIppQuery;
+
+    // 1. Fuzzy typo query (transposition + substitution: "chlroophyll" & "tempereture")
+    results =
+        SSR.getUrlResponseStringUnchanged(
+            searchJsonUrl + "&searchFor=chlroophyll&searchMode=hybrid");
+    Test.ensureTrue(
+        results.indexOf("\"erdMH1chla1day\"") >= 0, "hybrid fuzzy results=\n" + results);
+
+    results =
+        SSR.getUrlResponseStringUnchanged(
+            searchJsonUrl + "&searchFor=tempereture&searchMode=hybrid");
+    Test.ensureTrue(
+        results.indexOf("\"pmelTaoDySst\"") >= 0, "hybrid fuzzy substitution results=\n" + results);
+
+    // 2. Prefix query ("precip" -> "precipitation") surfaces testSuperPreciseTimeUnits
+    //    ("under all precipitating conditions")
+    results =
+        SSR.getUrlResponseStringUnchanged(searchJsonUrl + "&searchFor=precip&searchMode=hybrid");
+    Test.ensureTrue(
+        results.indexOf("\"testSuperPreciseTimeUnits\"") >= 0,
+        "hybrid prefix results=\n" + results);
+
+    // 3. Acronym expansion ("CTD" -> "Conductivity Temperature Depth") surfaces
+    //    Grid_NC_1D_2D even though "CTD" does not appear anywhere in its metadata
+    results = SSR.getUrlResponseStringUnchanged(searchJsonUrl + "&searchFor=CTD&searchMode=hybrid");
+    Test.ensureTrue(
+        results.indexOf("\"Grid_NC_1D_2D\"") >= 0, "hybrid CTD acronym results=\n" + results);
+
+    // 4. Default request (omitting searchMode when useHybridSearch=true) uses hybrid search
+    results = SSR.getUrlResponseStringUnchanged(searchJsonUrl + "&searchFor=chlorophyl");
+    Test.ensureTrue(
+        results.indexOf("\"erdMH1chla1day\"") >= 0, "default hybrid results=\n" + results);
+
+    // 5. HTML toggle link flips cleanly between exact and hybrid modes without duplicate params
+    String htmlResults =
+        SSR.getUrlResponseStringUnchanged(
+            EDStatic.erddapUrl
+                + "/search/index.html?"
+                + EDStatic.defaultPIppQuery
+                + "&searchFor=chlorophyl&searchMode=hybrid");
+    Test.ensureTrue(
+        htmlResults.indexOf("searchMode&#x3d;exact") >= 0
+            && htmlResults.indexOf("Switch to exact match") >= 0,
+        "hybrid HTML toggle results=\n" + htmlResults);
   }
 
   /**

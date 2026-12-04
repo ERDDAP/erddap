@@ -250,6 +250,8 @@ public class EDConfig {
       // used
       useLuceneSearchEngine;
 
+  @FeatureFlag public boolean useHybridSearch = true;
+
   public final String mqttServerHost;
   public final int mqttServerPort;
   public final String mqttClientId;
@@ -648,6 +650,7 @@ public class EDConfig {
         getSetupEVNotNothingString(setup, ev, "lowResLogoImageFile", errorInMethod);
     passwordEncoding = getSetupEVString(setup, ev, "passwordEncoding", "UEPSHA256");
     searchEngine = getSetupEVString(setup, ev, "searchEngine", "original");
+    useHybridSearch = getSetupEVBoolean(setup, ev, "useHybridSearch", true);
 
     subscribeToRemoteErddapDataset =
         getSetupEVBoolean(setup, ev, "subscribeToRemoteErddapDataset", true);
