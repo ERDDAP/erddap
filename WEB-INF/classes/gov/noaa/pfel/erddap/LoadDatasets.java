@@ -432,14 +432,15 @@ public class LoadDatasets extends Thread {
                   + String2.right("" + ndf, 6)
                   + String2.right(
                       ""
-                          + (EDStatic.metrics
-                                  .datasetsCount
-                                  .labelValues(Metrics.DatasetCategory.grid.name())
-                                  .get()
-                              + EDStatic.metrics
-                                  .datasetsCount
-                                  .labelValues(Metrics.DatasetCategory.table.name())
-                                  .get()),
+                          + (int)
+                              (EDStatic.metrics
+                                      .datasetsCount
+                                      .labelValues(Metrics.DatasetCategory.grid.name())
+                                      .get()
+                                  + EDStatic.metrics
+                                      .datasetsCount
+                                      .labelValues(Metrics.DatasetCategory.table.name())
+                                      .get()),
                       7)
                   + // nTotal
                   String2.right("" + nResponseSucceeded, 10)
