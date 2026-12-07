@@ -6775,9 +6775,7 @@ class JettyTests extends WireMockLifecycle {
     Test.ensureTrue(results.indexOf("Data Access Form") >= 0, "results=\n" + results);
     Test.ensureTrue(results.indexOf("(UTC)") >= 0, "results=\n" + results);
     Test.ensureTrue(results.indexOf("Particulate Organic Carbon") >= 0, "results=\n" + results);
-    Test.ensureTrue(
-        results.indexOf("Download&#x20;the&#x20;Data&#x20;or&#x20;an&#x20;Image") >= 0,
-        "results=\n" + results);
+    Test.ensureTrue(results.indexOf("Download the Data or an Image") >= 0, "results=\n" + results);
 
     // tabledap
     results =

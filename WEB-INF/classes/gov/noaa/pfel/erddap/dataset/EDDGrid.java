@@ -39,8 +39,12 @@ import gov.noaa.pfel.erddap.dataset.metadata.LocalizedAttributes;
 import gov.noaa.pfel.erddap.dataset.metadata.MetadataBuilder;
 import gov.noaa.pfel.erddap.filetypes.DapRequestInfo;
 import gov.noaa.pfel.erddap.filetypes.FileTypeInterface;
+import gov.noaa.pfel.erddap.jte.GraphSettingsModel;
+import gov.noaa.pfel.erddap.jte.GraphZoomButton;
 import gov.noaa.pfel.erddap.jte.GriddapAxisVariable;
 import gov.noaa.pfel.erddap.jte.GriddapDataVariable;
+import gov.noaa.pfel.erddap.jte.GriddapGraphAxisConstraint;
+import gov.noaa.pfel.erddap.jte.GriddapGraphVarSelector;
 import gov.noaa.pfel.erddap.jte.TemplateHelper;
 import gov.noaa.pfel.erddap.jte.YouAreHere;
 import gov.noaa.pfel.erddap.util.EDMessages;
@@ -67,6 +71,7 @@ import java.text.MessageFormat;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -2907,56 +2912,61 @@ public abstract class EDDGrid extends EDD {
       HtmlWidgets widgets =
           new HtmlWidgets(true, EDStatic.imageDirUrl(request, loggedInAs, language));
 
-      // write the header
-      writer.write(
-          EDStatic.startHeadHtml(
-              language,
-              tErddapUrl,
-              title(language) + " - " + EDStatic.messages.get(Message.MAG, language)));
-      writer.write("\n" + rssHeadLink(language));
-      writer.write("\n</head>\n");
-      writer.write(
-          EDStatic.startBodyHtml(
-              request,
-              language,
-              loggedInAs,
-              "griddap/" + datasetID + ".graph", // was endOfRequest,
-              userDapQuery));
-      writer.write("\n");
-      writer.write(
-          HtmlWidgets.htmlTooltipScript(
-              EDStatic.imageDirUrl(request, loggedInAs, language))); // this is a link to a script
-      writer.write(
-          HtmlWidgets.dragDropScript(
-              EDStatic.imageDirUrl(request, loggedInAs, language))); // this is a link to a script
-      writer.flush(); // Steve Souder says: the sooner you can send some html to user, the better
-      writer.write("<div class=\"standard_width\">\n");
-      writer.write(
-          EDStatic.youAreHereWithHelp(
-              request,
-              language,
-              loggedInAs,
-              "griddap",
-              EDStatic.messages.get(Message.MAG, language),
-              "<div class=\"standard_max_width\">"
-                  + EDStatic.messages.get(Message.MAG_GRID_TOOLTIP, language)
-                  + "</div>"));
-      writeHtmlDatasetInfo(
-          request, language, loggedInAs, writer, true, true, true, false, userDapQuery, "");
+      String origUserDapQuery = userDapQuery;
+      if (!EDStatic.config.useHtmlTemplates) {
+        // write the header
+        writer.write(
+            EDStatic.startHeadHtml(
+                language,
+                tErddapUrl,
+                title(language) + " - " + EDStatic.messages.get(Message.MAG, language)));
+        writer.write("\n" + rssHeadLink(language));
+        writer.write("\n</head>\n");
+        writer.write(
+            EDStatic.startBodyHtml(
+                request,
+                language,
+                loggedInAs,
+                "griddap/" + datasetID + ".graph", // was endOfRequest,
+                userDapQuery));
+        writer.write("\n");
+        writer.write(
+            HtmlWidgets.htmlTooltipScript(
+                EDStatic.imageDirUrl(request, loggedInAs, language))); // this is a link to a script
+        writer.write(
+            HtmlWidgets.dragDropScript(
+                EDStatic.imageDirUrl(request, loggedInAs, language))); // this is a link to a script
+        writer.flush(); // Steve Souder says: the sooner you can send some html to user, the better
+        writer.write("<div class=\"standard_width\">\n");
+        writer.write(
+            EDStatic.youAreHereWithHelp(
+                request,
+                language,
+                loggedInAs,
+                "griddap",
+                EDStatic.messages.get(Message.MAG, language),
+                "<div class=\"standard_max_width\">"
+                    + EDStatic.messages.get(Message.MAG_GRID_TOOLTIP, language)
+                    + "</div>"));
+        writeHtmlDatasetInfo(
+            request, language, loggedInAs, writer, true, true, true, false, userDapQuery, "");
+      }
       if (userDapQuery.length() == 0)
         userDapQuery =
             defaultGraphQuery(); // after writeHtmlDatasetInfo and before Table.getDapQueryParts
-      writer.write(HtmlWidgets.ifJavaScriptDisabled + "\n");
+      if (!EDStatic.config.useHtmlTemplates) {
+        writer.write(HtmlWidgets.ifJavaScriptDisabled + "\n");
 
-      // make the big table
-      writer.write("&nbsp;\n"); // necessary for the blank line before the table (not <p>)
+        // make the big table
+        writer.write("&nbsp;\n"); // necessary for the blank line before the table (not <p>)
 
-      writer.write(widgets.beginTable("class=\"compact\"")); // the big table
-      writer.write("<tr><td class=\"L T\">\n");
-      // writer.write("<div class=\"leftContent\">");
+        writer.write(widgets.beginTable("class=\"compact\"")); // the big table
+        writer.write("<tr><td class=\"L T\">\n");
+        // writer.write("<div class=\"leftContent\">");
 
-      // begin the form
-      writer.write(widgets.beginForm(formName, "GET", "", ""));
+        // begin the form
+        writer.write(widgets.beginForm(formName, "GET", "", ""));
+      }
 
       // parse the query so &-separated parts are handy
       String paramName, partName, partValue, pParts[];
@@ -3510,6 +3520,76 @@ public abstract class EDDGrid extends EDD {
         // make idealized timeRange
         timeRange =
             idealTimeN * Calendar2.IDEAL_UNITS_SECONDS.get(idealTimeUnits); // sometimes too low
+      }
+
+      if (EDStatic.config.useHtmlTemplates) {
+        renderGriddapGraphJte(
+            language,
+            request,
+            loggedInAs,
+            tErddapUrl,
+            origUserDapQuery,
+            formName,
+            widgets,
+            writer,
+            draws,
+            draw,
+            drawLines,
+            drawLinesAndMarkers,
+            drawMarkers,
+            drawSticks,
+            drawSurface,
+            drawVectors,
+            isMap,
+            nVars,
+            varOptions,
+            varName,
+            varLabel,
+            varHelp,
+            avNames,
+            dvNames,
+            dvNames0,
+            nAv,
+            avStart,
+            avStop,
+            avStartIndex,
+            avStopIndex,
+            showStartAndStopFields,
+            sourceSize,
+            queryParts,
+            zoomLatLon,
+            lonIndex,
+            latIndex,
+            lonFirst,
+            lonLast,
+            lonStart,
+            lonStop,
+            lonRange,
+            lonCenter,
+            lonAscending,
+            latFirst,
+            latLast,
+            latStart,
+            latStop,
+            latRange,
+            latCenter,
+            latAscending,
+            zoomTime,
+            timeIndex,
+            timeFirst,
+            timeLast,
+            timeStart,
+            timeStop,
+            timeRange,
+            timeCenter,
+            idealTimeN,
+            idealTimeUnits,
+            time_precision,
+            zoomX,
+            axisVarX);
+        if (!dimensionValuesInMemory) setDimensionValuesToNull();
+        writer.close();
+        return;
       }
 
       // show Graph Type choice
@@ -5353,6 +5433,1033 @@ public abstract class EDDGrid extends EDD {
       writer.close();
       throw e;
     }
+  }
+
+  private void renderGriddapGraphJte(
+      int language,
+      HttpServletRequest request,
+      String loggedInAs,
+      String tErddapUrl,
+      String origUserDapQuery,
+      String formName,
+      HtmlWidgets widgets,
+      Writer writer,
+      String[] draws,
+      int draw,
+      boolean drawLines,
+      boolean drawLinesAndMarkers,
+      boolean drawMarkers,
+      boolean drawSticks,
+      boolean drawSurface,
+      boolean drawVectors,
+      boolean isMap,
+      int nVars,
+      String[][] varOptions,
+      String[] varName,
+      String[] varLabel,
+      String[] varHelp,
+      String[] avNames,
+      String[] dvNames,
+      String[] dvNames0,
+      int nAv,
+      String[] avStart,
+      String[] avStop,
+      int[] avStartIndex,
+      int[] avStopIndex,
+      boolean[] showStartAndStopFields,
+      int[] sourceSize,
+      String[] queryParts,
+      boolean zoomLatLon,
+      int lonIndex,
+      int latIndex,
+      double lonFirst,
+      double lonLast,
+      double lonStart,
+      double lonStop,
+      double lonRange,
+      double lonCenter,
+      int lonAscending,
+      double latFirst,
+      double latLast,
+      double latStart,
+      double latStop,
+      double latRange,
+      double latCenter,
+      int latAscending,
+      boolean zoomTime,
+      int timeIndex,
+      double timeFirst,
+      double timeLast,
+      double timeStart,
+      double timeStop,
+      double timeRange,
+      double timeCenter,
+      int idealTimeN,
+      int idealTimeUnits,
+      String time_precision,
+      boolean zoomX,
+      int axisVarX)
+      throws Throwable {
+    String imageDirUrl = EDStatic.imageDirUrl(request, loggedInAs, language);
+
+    StringWriter datasetInfoSw = new StringWriter();
+    writeHtmlDatasetInfo(
+        request,
+        language,
+        loggedInAs,
+        datasetInfoSw,
+        true,
+        true,
+        true,
+        false,
+        origUserDapQuery,
+        "");
+    String datasetInfoHtml = datasetInfoSw.toString();
+
+    // Variable selectors
+    List<GriddapGraphVarSelector> varSelectors = new ArrayList<>();
+    for (int v = 0; v < nVars; v++) {
+      String[] tvNames = varOptions[v];
+      int vi = String2.indexOf(tvNames, varName[v]);
+      if (vi < 0) {
+        if (tvNames.length > v) {
+          varName[v] = tvNames[v];
+          vi = v;
+        } else if (tvNames.length > 0) {
+          varName[v] = tvNames[0];
+          vi = 0;
+        } else {
+          throw new SimpleException(
+              EDStatic.messages.get(Message.ERROR_INTERNAL, 0) + "No varOptions for v=" + v);
+        }
+      }
+      if (v >= 1 && varName[v - 1].equals(tvNames[vi])) vi = vi == 0 ? 1 : 0;
+      varName[v] = vi < tvNames.length ? tvNames[vi] : "";
+
+      String helpHtml =
+          MessageFormat.format(
+                  EDStatic.messages.get(Message.MAG_AXIS_VAR_HELP, language), varHelp[v])
+              + EDStatic.messages.get(Message.MAG_AXIS_VAR_HELP_GRID, language);
+      varSelectors.add(
+          new GriddapGraphVarSelector(v, varLabel[v], Arrays.asList(tvNames), vi, helpHtml));
+    }
+
+    // Dimension constraints + sliders
+    StringBuilder constraints = new StringBuilder();
+    String[] sliderFromNames = new String[nAv];
+    String[] sliderToNames = new String[nAv];
+    int[] sliderNThumbs = new int[nAv];
+    String[] sliderUserValuesCsvs = new String[nAv];
+    int[] sliderInitFromPositions = new int[nAv];
+    int[] sliderInitToPositions = new int[nAv];
+    List<GriddapGraphAxisConstraint> axisConstraints = new ArrayList<>();
+
+    for (int av = 0; av < nAv; av++) {
+      EDVGridAxis edvga = axisVariables[av];
+      String tFirst = edvga.destinationToString(edvga.firstDestinationValue());
+      String edvgaTooltip = edvga.htmlRangeTooltip(language);
+      String tUnits = edvga instanceof EDVTimeStampGridAxis ? "UTC" : edvga.units();
+      String displayName =
+          edvga.destinationName() + " " + (tUnits == null ? "" : "(" + tUnits + ") ");
+      String tooltipImgHtml = EDStatic.htmlTooltipImageEDVGA(request, language, loggedInAs, edvga);
+
+      int startFieldSize = 24;
+      int stopFieldSize = 24;
+      String startButtonsHtml = "";
+      String stopButtonsHtml = "";
+
+      for (int ss = 0; ss < 2; ss++) {
+        String paramName = (ss == 0 ? "start" : "stop") + av;
+        int tIndex = ss == 0 ? avStartIndex[av] : avStopIndex[av];
+        if (ss == 1 || showStartAndStopFields[av]) {
+          int fieldSize = 24;
+          StringBuilder buttons = new StringBuilder();
+
+          if (tIndex >= 1 && (ss == 0 || !showStartAndStopFields[av])) {
+            buttons.append(
+                "<td class=\"B\">\n"
+                    + HtmlWidgets.htmlTooltipImage(
+                        imageDirUrl + "arrowLL.gif",
+                        "|<",
+                        EDStatic.messages.get(Message.MAG_ITEM_FIRST, language),
+                        "class=\"B\" onMouseUp='f1."
+                            + paramName
+                            + ".value=\""
+                            + tFirst
+                            + "\"; mySubmit(true);'")
+                    + "</td>\n");
+            fieldSize -= 2;
+          }
+          if (tIndex >= 1
+              && (ss == 0
+                  || !showStartAndStopFields[av]
+                  || avStartIndex[av] + 1 < avStopIndex[av])) {
+            String ts =
+                edvga.destinationToString(edvga.destinationValue(tIndex - 1).getNiceDouble(0));
+            buttons.append(
+                "<td class=\"B\">\n"
+                    + HtmlWidgets.htmlTooltipImage(
+                        imageDirUrl + "minus.gif",
+                        "-",
+                        EDStatic.messages.get(Message.MAG_ITEM_PREVIOUS, language),
+                        "class=\"B\" onMouseUp='f1."
+                            + paramName
+                            + ".value=\""
+                            + ts
+                            + "\"; mySubmit(true);'")
+                    + "</td>\n");
+            fieldSize -= 1;
+          }
+          if (tIndex < sourceSize[av] - 1
+              && ((ss == 0 && avStartIndex[av] + 1 < avStopIndex[av]) || ss == 1)) {
+            String ts =
+                edvga.destinationToString(edvga.destinationValue(tIndex + 1).getNiceDouble(0));
+            buttons.append(
+                "<td class=\"B\">\n"
+                    + HtmlWidgets.htmlTooltipImage(
+                        imageDirUrl + "plus.gif",
+                        "+",
+                        EDStatic.messages.get(Message.MAG_ITEM_NEXT, language),
+                        "class=\"B\" onMouseUp='f1."
+                            + paramName
+                            + ".value=\""
+                            + ts
+                            + "\"; mySubmit(true);'")
+                    + "</td>\n");
+            fieldSize -= 1;
+          }
+          if (ss == 1 && (tIndex < sourceSize[av] - 1 || (av == 0 && updateEveryNMillis > 0))) {
+            buttons.append(
+                "<td class=\"B\">\n"
+                    + HtmlWidgets.htmlTooltipImage(
+                        imageDirUrl + "arrowRR.gif",
+                        ">|",
+                        EDStatic.messages.get(Message.MAG_ITEM_LAST, language),
+                        "class=\"B\" onMouseUp='f1."
+                            + paramName
+                            + ".value=\"last\"; mySubmit(true);'")
+                    + "</td>\n");
+            fieldSize -= 2;
+          }
+
+          if (ss == 0) {
+            startFieldSize = fieldSize;
+            startButtonsHtml = buttons.toString();
+          } else {
+            stopFieldSize = fieldSize;
+            stopButtonsHtml = buttons.toString();
+          }
+        }
+      }
+
+      if (showStartAndStopFields[av])
+        constraints.append("%5B(" + avStart[av] + "):(" + avStop[av] + ")%5D");
+      else constraints.append("%5B(" + avStop[av] + ")%5D");
+
+      sliderFromNames[av] = formName + ".start" + av;
+      sliderToNames[av] = formName + ".stop" + av;
+      sliderUserValuesCsvs[av] = edvga.sliderCsvValues();
+      int safeSourceSize1 = Math.max(1, sourceSize[av] - 1);
+      String sliderHtml;
+      if (showStartAndStopFields[av]) {
+        sliderNThumbs[av] = 2;
+        sliderInitFromPositions[av] =
+            Math2.roundToInt((avStartIndex[av] * (EDV.SLIDER_PIXELS - 1.0)) / safeSourceSize1);
+        sliderInitToPositions[av] =
+            sourceSize[av] == 1
+                ? EDV.SLIDER_PIXELS - 1
+                : Math2.roundToInt((avStopIndex[av] * (EDV.SLIDER_PIXELS - 1.0)) / safeSourceSize1);
+        sliderHtml = widgets.dualSlider(av, EDV.SLIDER_PIXELS - 1, "");
+      } else {
+        sliderNThumbs[av] = 1;
+        sliderFromNames[av] = formName + ".stop" + av;
+        sliderInitFromPositions[av] =
+            Math2.roundToInt((avStopIndex[av] * (EDV.SLIDER_PIXELS - 1.0)) / safeSourceSize1);
+        sliderInitToPositions[av] = EDV.SLIDER_PIXELS - 1;
+        sliderHtml = widgets.slider(av, EDV.SLIDER_PIXELS - 1, "");
+      }
+
+      axisConstraints.add(
+          new GriddapGraphAxisConstraint(
+              av,
+              displayName,
+              tooltipImgHtml,
+              showStartAndStopFields[av],
+              avStart[av],
+              avStop[av],
+              edvgaTooltip,
+              startFieldSize,
+              stopFieldSize,
+              startButtonsHtml,
+              stopButtonsHtml,
+              sliderHtml));
+    }
+
+    // Build graphQuery
+    StringBuilder graphQuery = new StringBuilder();
+    for (int v = 1; v < nVars; v++) {
+      if (String2.indexOf(dvNames, varName[v]) >= 0) {
+        if (graphQuery.length() > 0) graphQuery.append(",");
+        graphQuery.append(varName[v] + constraints);
+      }
+    }
+    graphQuery.append(
+        "&.draw="
+            + draws[draw]
+            + "&.vars="
+            + SSR.minimalPercentEncode(
+                varName[0]
+                    + "|"
+                    + varName[1]
+                    + "|"
+                    + varName[2]
+                    + (nVars > 3 ? "|" + varName[3] : "")));
+
+    // Parse Graph Settings
+    boolean showMarker = drawLinesAndMarkers || drawMarkers;
+    int mType = GraphDataLayer.MARKER_TYPE_FILLED_SQUARE;
+    int mSizeIndex = GraphSettingsModel.MARKER_SIZES.indexOf("" + GraphDataLayer.MARKER_SIZE_SMALL);
+    if (showMarker) {
+      int rawMType = -1;
+      int rawMSize = -1;
+      String partValue = String2.stringStartsWith(queryParts, ".marker=");
+      if (partValue != null) {
+        String[] pParts = String2.split(partValue.substring(".marker=".length()), '|');
+        if (pParts.length > 0) rawMType = String2.parseInt(pParts[0]);
+        if (pParts.length > 1) rawMSize = String2.parseInt(pParts[1]);
+      }
+      if (rawMType >= 0 && rawMType < GraphDataLayer.MARKER_TYPES.size()) mType = rawMType;
+      int idx = GraphSettingsModel.MARKER_SIZES.indexOf("" + rawMSize);
+      if (idx >= 0) mSizeIndex = idx;
+      graphQuery.append(
+          "&.marker="
+              + SSR.minimalPercentEncode(
+                  mType + "|" + GraphSettingsModel.MARKER_SIZES.get(mSizeIndex)));
+    }
+
+    boolean showColor =
+        drawLines || drawLinesAndMarkers || drawMarkers || drawSticks || drawVectors;
+    int colori = HtmlWidgets.PALETTE17.indexOf("000000");
+    if (showColor) {
+      String partValue = String2.stringStartsWith(queryParts, ".color=0x");
+      int idx =
+          HtmlWidgets.PALETTE17.indexOf(
+              partValue == null ? "" : partValue.substring(".color=0x".length()));
+      if (idx >= 0) colori = idx;
+      graphQuery.append("&.color=0x" + HtmlWidgets.PALETTE17.get(colori));
+    }
+
+    boolean showColorBar = drawLinesAndMarkers || drawMarkers || drawSurface;
+    int palette = 0;
+    int continuous = 0;
+    int scale = 0;
+    String palMin = "";
+    String palMax = "";
+    int pSections = 0;
+    if (showColorBar) {
+      String partValue = String2.stringStartsWith(queryParts, ".colorBar=");
+      String[] pParts =
+          partValue == null
+              ? new String[0]
+              : String2.split(partValue.substring(".colorBar=".length()), '|');
+      palette =
+          Math.max(
+              0, String2.indexOf(EDStatic.messages.palettes0, pParts.length > 0 ? pParts[0] : ""));
+      continuous =
+          pParts.length > 1 ? (pParts[1].equals("D") ? 2 : pParts[1].equals("C") ? 1 : 0) : 0;
+      scale = Math.max(0, EDV.VALID_SCALES0.indexOf(pParts.length > 2 ? pParts[2] : ""));
+      palMin = pParts.length > 3 ? pParts[3] : "";
+      palMax = pParts.length > 4 ? pParts[4] : "";
+      pSections = Math.max(0, EDStatic.paletteSections.indexOf(pParts.length > 5 ? pParts[5] : ""));
+      String conDisVal = GraphSettingsModel.CONTINUITY_OPTIONS.get(continuous);
+      graphQuery.append(
+          "&.colorBar="
+              + SSR.minimalPercentEncode(
+                  EDStatic.messages.palettes0[palette]
+                      + "|"
+                      + (conDisVal.isEmpty() ? "" : conDisVal.charAt(0))
+                      + "|"
+                      + EDV.VALID_SCALES0.get(scale)
+                      + "|"
+                      + palMin
+                      + "|"
+                      + palMax
+                      + "|"
+                      + EDStatic.paletteSections.get(pSections)));
+    }
+
+    String vec = "";
+    if (drawVectors) {
+      String partValue = String2.stringStartsWith(queryParts, ".vec=");
+      vec = partValue == null ? "" : partValue.substring(".vec=".length());
+      if (!vec.isEmpty()) graphQuery.append("&.vec=" + vec);
+    }
+
+    boolean showLandMask = drawSurface && isMap;
+    int tLand = 0;
+    if (showLandMask) {
+      String partValue = String2.stringStartsWith(queryParts, ".land=");
+      if (partValue != null) {
+        tLand = Math.max(0, SgtMap.drawLandMask_OPTIONS.indexOf(partValue.substring(6)));
+      }
+      if (tLand > 0) graphQuery.append("&.land=" + SgtMap.drawLandMask_OPTIONS.get(tLand));
+    } else {
+      String partValue = String2.stringStartsWith(queryParts, ".land=");
+      if (partValue != null) graphQuery.append(partValue);
+    }
+
+    Color bgColor = EDStatic.config.graphBackgroundColor;
+    String tBGColor = String2.stringStartsWith(queryParts, ".bgColor=");
+    if (tBGColor != null) {
+      String[] tBGColorAr = String2.split(tBGColor.substring(".bgColor=".length()), '|');
+      if (tBGColorAr.length > 0 && !tBGColorAr[0].isEmpty()) {
+        bgColor = new Color(String2.parseInt(tBGColorAr[0]), true);
+      }
+    }
+    graphQuery.append("&.bgColor=" + String2.to0xHexString(bgColor.getRGB(), 8));
+
+    String[] yRange = new String[] {"", ""};
+    boolean yAscending = true;
+    String yAxisScale = "";
+    String tyRange = String2.stringStartsWith(queryParts, ".yRange=");
+    if (tyRange != null) {
+      String[] tyRangeAr = String2.split(tyRange.substring(".yRange=".length()), '|');
+      for (int i = 0; i < 2; i++) {
+        if (tyRangeAr.length > i) {
+          double td = String2.parseDouble(tyRangeAr[i]);
+          yRange[i] = Double.isNaN(td) ? "" : String2.genEFormat10(td);
+        }
+      }
+      if (tyRangeAr.length > 2) yAscending = String2.parseBoolean(tyRangeAr[2]);
+      if (tyRangeAr.length > 3) {
+        yAxisScale = String2.toTitleCase(tyRangeAr[3].trim());
+        if (!yAxisScale.equals("Linear") && !yAxisScale.equals("Log")) yAxisScale = "";
+      }
+    }
+    if (!yRange[0].isEmpty() || !yRange[1].isEmpty() || !yAscending || !yAxisScale.isEmpty()) {
+      graphQuery.append(
+          "&.yRange="
+              + SSR.minimalPercentEncode(
+                  yRange[0] + "|" + yRange[1] + "|" + yAscending + "|" + yAxisScale));
+    }
+    int yAxisScaleIndex = yAxisScale.equals("Linear") ? 1 : yAxisScale.equals("Log") ? 2 : 0;
+
+    GraphSettingsModel graphSettings =
+        new GraphSettingsModel(
+            showMarker,
+            mType,
+            mSizeIndex,
+            showColor,
+            colori,
+            showColorBar,
+            palette,
+            continuous,
+            scale,
+            palMin,
+            palMax,
+            pSections,
+            drawVectors,
+            vec,
+            showLandMask,
+            tLand,
+            yRange[0],
+            yRange[1],
+            yAscending,
+            yAxisScaleIndex);
+
+    // Build makeQuery/mySubmit JS
+    StringBuilder js = new StringBuilder();
+    js.append("function makeQuery(varsToo) {\n")
+        .append("  try {\n")
+        .append("    var d = document;\n")
+        .append("    var start, tv, c = \"\", q = \"\";\n");
+    for (int av = 0; av < nAv; av++) {
+      js.append("    start = d.f1.start")
+          .append(av)
+          .append(".value;\n")
+          .append("    c += \"%5B\";\n")
+          .append("    if (start != \"SeeStop\") c += \"(\" + start + \"):\";\n")
+          .append("    c += \"(\" + d.f1.stop")
+          .append(av)
+          .append(".value + \")%5D\";\n");
+    }
+    if (varOptions[1] == avNames) {
+      js.append("    if (d.f1.var0.selectedIndex == ")
+          .append(String2.indexOf(avNames, varName[1]))
+          .append(") d.f1.var1.selectedIndex = ")
+          .append(String2.indexOf(avNames, varName[0]))
+          .append(";\n")
+          .append("    if (d.f1.var1.selectedIndex == ")
+          .append(String2.indexOf(avNames, varName[0]))
+          .append(") d.f1.var0.selectedIndex = ")
+          .append(String2.indexOf(avNames, varName[1]))
+          .append(";\n");
+    }
+    for (int v = 1; v < nVars; v++) {
+      if (varOptions[v] == dvNames || varOptions[v] == dvNames0) {
+        js.append("    tv = d.f1.var")
+            .append(v)
+            .append(".options[d.f1.var")
+            .append(v)
+            .append(".selectedIndex].text;\n")
+            .append("    if (tv.length > 0) {\n")
+            .append("      if (q.length > 0) q += \",\";\n")
+            .append("      q += tv + c;\n")
+            .append("    }\n");
+      }
+    }
+    js.append("    q += \"&.draw=\" + d.f1.draw.options[d.f1.draw.selectedIndex].text;\n")
+        .append("    if (varsToo) {\n")
+        .append("      q += \"&.vars=\" + d.f1.var0.options[d.f1.var0.selectedIndex].text +\n")
+        .append("        \"%7C\" + d.f1.var1.options[d.f1.var1.selectedIndex].text;\n");
+    if (nVars >= 3)
+      js.append("      q += \"%7C\" + d.f1.var2.options[d.f1.var2.selectedIndex].text;\n");
+    if (nVars >= 4)
+      js.append("      q += \"%7C\" + d.f1.var3.options[d.f1.var3.selectedIndex].text;\n");
+    js.append("    }\n");
+    if (showMarker) {
+      js.append("    q += \"&.marker=\" + d.f1.mType.selectedIndex + \"%7C\" +\n")
+          .append("      d.f1.mSize.options[d.f1.mSize.selectedIndex].text;\n");
+    }
+    if (showColor) {
+      js.append("    q += \"&.color=0x\";\n")
+          .append("    for (var rb = 0; rb < ")
+          .append(HtmlWidgets.PALETTE17.size())
+          .append("; rb++)\n")
+          .append("      if (d.f1.colr[rb].checked) q += d.f1.colr[rb].value;\n");
+    }
+    if (showColorBar) {
+      js.append("    var tpc = d.f1.pc.options[d.f1.pc.selectedIndex].text;\n")
+          .append(
+              "    q += \"&.colorBar=\" + d.f1.p.options[d.f1.p.selectedIndex].text + \"%7C\" +\n")
+          .append("      (tpc.length > 0? tpc.charAt(0) : \"\") + \"%7C\" +\n")
+          .append("      d.f1.ps.options[d.f1.ps.selectedIndex].text + \"%7C\" +\n")
+          .append("      d.f1.pMin.value + \"%7C\" + d.f1.pMax.value + \"%7C\" +\n")
+          .append("      d.f1.pSec.options[d.f1.pSec.selectedIndex].text;\n");
+    }
+    if (drawVectors) {
+      js.append("    if (d.f1.vec.value.length > 0) q += \"&.vec=\" + d.f1.vec.value;\n");
+    }
+    if (showLandMask) {
+      js.append(
+          "    if (d.f1.land.selectedIndex > 0) q += \"&.land=\" + d.f1.land.options[d.f1.land.selectedIndex].text;\n");
+    }
+    js.append("    var yRMin=d.f1.yRangeMin.value;\n")
+        .append("    var yRMax=d.f1.yRangeMax.value;\n")
+        .append("    var yRAsc=d.f1.yRangeAscending.selectedIndex;\n")
+        .append("    var yScl =d.f1.yScale.options[d.f1.yScale.selectedIndex].text;\n")
+        .append("    if (yRMin.length > 0 || yRMax.length > 0 || yRAsc == 1 || yScl.length > 0)\n")
+        .append(
+            "      q += \"\\x26.yRange=\" + yRMin + \"%7C\" + yRMax + \"%7C\" + (yRAsc==0) + \"%7C\" + yScl;\n");
+    if (zoomTime) {
+      js.append("    q += \"&.timeRange=\" + d.f1.timeN.value + \",\" + d.f1.timeUnits.value;\n");
+    }
+    js.append("    q += \"&.bgColor=")
+        .append(String2.to0xHexString(bgColor.getRGB(), 8))
+        .append("\";\n")
+        .append("    return q;\n")
+        .append("  } catch (e) {\n")
+        .append("    alert(e);\n")
+        .append("    return \"\";\n")
+        .append("  }\n")
+        .append("}\n")
+        .append("function mySubmit(varsToo) {\n")
+        .append("  var q = makeQuery(varsToo);\n")
+        .append("  if (q.length > 0) window.location=\"")
+        .append(tErddapUrl)
+        .append("/griddap/")
+        .append(datasetID)
+        .append(".graph?\" + q;\n")
+        .append("}\n");
+
+    // Download file type options
+    boolean tAccessibleTo = isAccessibleTo(EDStatic.getRoles(loggedInAs));
+    List<String> fileTypeOptions =
+        tAccessibleTo
+            ? EDD.getFileTypeOptions(true, FileCategory.BOTH).stream()
+                .map(fileTypeInfo -> fileTypeInfo.getFileTypeName())
+                .toList()
+            : publicGraphFileTypeNames;
+    String defaultGraphFileType =
+        tAccessibleTo ? defaultFileTypeOption : defaultPublicGraphFileTypeOption;
+
+    // Right-hand zoom controls
+    List<GraphZoomButton> zoomLatLonButtons = new ArrayList<>();
+    if (zoomLatLon) {
+      double cRadius = Math.max(Math.abs(lonRange), Math.abs(latRange)) / 2;
+      double zoomOut = cRadius * 5 / 4;
+      double zoomOut2 = cRadius * 2;
+      double zoomOut8 = cRadius * 8;
+      double zoomIn = cRadius * 4 / 5;
+      double zoomIn2 = cRadius / 2;
+      double zoomIn8 = cRadius / 8;
+      boolean disableZoomOut =
+          Math2.almostEqual(9, lonFirst, lonStart)
+              && Math2.almostEqual(9, latFirst, latStart)
+              && Math2.almostEqual(9, lonLast, lonStop)
+              && Math2.almostEqual(9, latLast, latStop);
+
+      zoomLatLonButtons.add(
+          GraphZoomButton.textButton(
+              "",
+              EDStatic.messages.get(Message.MAG_ZOOM_DATA, language),
+              MessageFormat.format(
+                  EDStatic.messages.get(Message.MAG_ZOOM_OUT_TOOLTIP, language),
+                  EDStatic.messages.get(Message.MAG_ZOOM_OUT_DATA, language)),
+              disableZoomOut
+                  ? ""
+                  : "f1.start"
+                      + lonIndex
+                      + ".value=\""
+                      + String2.genEFormat6(lonFirst)
+                      + "\"; f1.stop"
+                      + lonIndex
+                      + ".value=\""
+                      + String2.genEFormat6(lonLast)
+                      + "\"; f1.start"
+                      + latIndex
+                      + ".value=\""
+                      + String2.genEFormat6(latFirst)
+                      + "\"; f1.stop"
+                      + latIndex
+                      + ".value=\""
+                      + String2.genEFormat6(latLast)
+                      + "\"; mySubmit(true);",
+              disableZoomOut,
+              "skinny"));
+
+      double[] outRadii = new double[] {zoomOut8, zoomOut2, zoomOut};
+      String[] outLabels = new String[] {"8x", "2x", ""};
+      for (int z = 0; z < outRadii.length; z++) {
+        double r = outRadii[z];
+        double tLonCenter = Math.max(lonCenter, Math.min(lonFirst, lonLast) + r);
+        tLonCenter = Math.min(tLonCenter, Math.max(lonFirst, lonLast) - r);
+        double tLatCenter = Math.max(latCenter, Math.min(latFirst, latLast) + r);
+        tLatCenter = Math.min(tLatCenter, Math.max(latFirst, latLast) - r);
+        String tipArg =
+            outLabels[z].isEmpty()
+                ? EDStatic.messages.get(Message.MAG_ZOOM_A_LITTLE, language)
+                : outLabels[z];
+        zoomLatLonButtons.add(
+            GraphZoomButton.textButton(
+                "",
+                MessageFormat.format(
+                        EDStatic.messages.get(Message.MAG_ZOOM_OUT, language), outLabels[z])
+                    .trim(),
+                MessageFormat.format(
+                    EDStatic.messages.get(Message.MAG_ZOOM_OUT_TOOLTIP, language), tipArg),
+                disableZoomOut
+                    ? ""
+                    : "f1.start"
+                        + lonIndex
+                        + ".value=\""
+                        + String2.genEFormat6(tLonCenter - lonAscending * r)
+                        + "\"; f1.stop"
+                        + lonIndex
+                        + ".value=\""
+                        + String2.genEFormat6(tLonCenter + lonAscending * r)
+                        + "\"; f1.start"
+                        + latIndex
+                        + ".value=\""
+                        + String2.genEFormat6(tLatCenter - latAscending * r)
+                        + "\"; f1.stop"
+                        + latIndex
+                        + ".value=\""
+                        + String2.genEFormat6(tLatCenter + latAscending * r)
+                        + "\"; mySubmit(true);",
+                disableZoomOut,
+                "skinny"));
+      }
+
+      double[] inRadii = new double[] {zoomIn, zoomIn2, zoomIn8};
+      String[] inLabels = new String[] {"", "2x", "8x"};
+      for (int z = 0; z < inRadii.length; z++) {
+        double r = inRadii[z];
+        String tipArg =
+            inLabels[z].isEmpty()
+                ? EDStatic.messages.get(Message.MAG_ZOOM_A_LITTLE, language)
+                : inLabels[z];
+        zoomLatLonButtons.add(
+            GraphZoomButton.textButton(
+                "",
+                MessageFormat.format(
+                        EDStatic.messages.get(Message.MAG_ZOOM_IN, language), inLabels[z])
+                    .trim(),
+                MessageFormat.format(
+                    EDStatic.messages.get(Message.MAG_ZOOM_IN_TOOLTIP, language), tipArg),
+                "f1.start"
+                    + lonIndex
+                    + ".value=\""
+                    + String2.genEFormat6(lonCenter - lonAscending * r)
+                    + "\"; f1.stop"
+                    + lonIndex
+                    + ".value=\""
+                    + String2.genEFormat6(lonCenter + lonAscending * r)
+                    + "\"; f1.start"
+                    + latIndex
+                    + ".value=\""
+                    + String2.genEFormat6(latCenter - latAscending * r)
+                    + "\"; f1.stop"
+                    + latIndex
+                    + ".value=\""
+                    + String2.genEFormat6(latCenter + latAscending * r)
+                    + "\"; mySubmit(true);",
+                false,
+                "skinny"));
+      }
+    }
+
+    List<GraphZoomButton> zoomTimeButtons = new ArrayList<>();
+    if (zoomTime) {
+      String timeRangeString = idealTimeN + " " + Calendar2.IDEAL_UNITS_OPTIONS.get(idealTimeUnits);
+      String timesVary = "<br>(" + EDStatic.messages.get(Message.MAG_TIMES_VARY, language) + ")";
+
+      ZonedDateTime idMinDt = Calendar2.roundToIdealGC(timeCenter, idealTimeN, idealTimeUnits);
+      long roundedTime = idMinDt.toInstant().toEpochMilli() / 1000;
+      if (roundedTime > timeCenter) {
+        idMinDt =
+            Calendar2.addGcFieldToZdt(
+                idMinDt, Calendar2.IDEAL_UNITS_FIELD.get(idealTimeUnits), -idealTimeN);
+      }
+      ZonedDateTime idMaxDt =
+          Calendar2.addGcFieldToZdt(
+              idMinDt, Calendar2.IDEAL_UNITS_FIELD.get(idealTimeUnits), idealTimeN);
+
+      ZonedDateTime tidMinDt = Calendar2.roundToIdealGC(timeFirst, idealTimeN, idealTimeUnits);
+      if (tidMinDt.toInstant().toEpochMilli() / 1000 > timeFirst) {
+        tidMinDt =
+            Calendar2.addGcFieldToZdt(
+                tidMinDt, Calendar2.IDEAL_UNITS_FIELD.get(idealTimeUnits), -idealTimeN);
+      }
+      ZonedDateTime tidMaxDt =
+          Calendar2.addGcFieldToZdt(
+              tidMinDt, Calendar2.IDEAL_UNITS_FIELD.get(idealTimeUnits), idealTimeN);
+      double idRange =
+          Math2.divideNoRemainder(
+              tidMaxDt.toInstant().toEpochMilli() - tidMinDt.toInstant().toEpochMilli(), 1000);
+      double ratio = (timeStop - timeStart) / idRange;
+      if (timeStart > timeFirst || ratio < 0.99 || ratio > 1.01) {
+        zoomTimeButtons.add(
+            GraphZoomButton.imageButton(
+                imageDirUrl + "arrowLL.gif",
+                "|<",
+                MessageFormat.format(
+                        EDStatic.messages.get(Message.MAG_TIME_RANGE_FIRST, language),
+                        timeRangeString)
+                    + timesVary,
+                "f1.start"
+                    + timeIndex
+                    + ".value=\""
+                    + Calendar2.limitedFormatAsISODateTimeT(time_precision, tidMinDt)
+                    + "\"; f1.stop"
+                    + timeIndex
+                    + ".value=\""
+                    + Calendar2.limitedFormatAsISODateTimeT(time_precision, tidMaxDt)
+                    + "\"; mySubmit(true);"));
+      } else {
+        zoomTimeButtons.add(GraphZoomButton.spacerGap(5));
+      }
+
+      if (timeStart > timeFirst) {
+        ZonedDateTime prevMin =
+            Calendar2.addGcFieldToZdt(
+                idMinDt, Calendar2.IDEAL_UNITS_FIELD.get(idealTimeUnits), -idealTimeN);
+        ZonedDateTime prevMax =
+            Calendar2.addGcFieldToZdt(
+                idMaxDt, Calendar2.IDEAL_UNITS_FIELD.get(idealTimeUnits), -idealTimeN);
+        zoomTimeButtons.add(
+            GraphZoomButton.imageButton(
+                imageDirUrl + "minus.gif",
+                "-",
+                MessageFormat.format(
+                        EDStatic.messages.get(Message.MAG_TIME_RANGE_BACK, language),
+                        timeRangeString)
+                    + timesVary,
+                "f1.start"
+                    + timeIndex
+                    + ".value=\""
+                    + Calendar2.limitedFormatAsISODateTimeT(time_precision, prevMin)
+                    + "\"; f1.stop"
+                    + timeIndex
+                    + ".value=\""
+                    + Calendar2.limitedFormatAsISODateTimeT(time_precision, prevMax)
+                    + "\"; mySubmit(true);"));
+      } else {
+        zoomTimeButtons.add(GraphZoomButton.spacerGap(5));
+      }
+
+      if (timeStop < timeLast) {
+        ZonedDateTime nextMin =
+            Calendar2.addGcFieldToZdt(
+                idMinDt, Calendar2.IDEAL_UNITS_FIELD.get(idealTimeUnits), idealTimeN);
+        ZonedDateTime nextMax =
+            Calendar2.addGcFieldToZdt(
+                idMaxDt, Calendar2.IDEAL_UNITS_FIELD.get(idealTimeUnits), idealTimeN);
+        zoomTimeButtons.add(
+            GraphZoomButton.imageButton(
+                imageDirUrl + "plus.gif",
+                "+",
+                MessageFormat.format(
+                        EDStatic.messages.get(Message.MAG_TIME_RANGE_FORWARD, language),
+                        timeRangeString)
+                    + timesVary,
+                "f1.start"
+                    + timeIndex
+                    + ".value=\""
+                    + Calendar2.limitedFormatAsISODateTimeT(time_precision, nextMin)
+                    + "\"; f1.stop"
+                    + timeIndex
+                    + ".value=\""
+                    + Calendar2.limitedFormatAsISODateTimeT(time_precision, nextMax)
+                    + "\"; mySubmit(true);"));
+      } else {
+        zoomTimeButtons.add(GraphZoomButton.spacerGap(5));
+      }
+
+      ZonedDateTime endMaxDt = Calendar2.roundToIdealGC(timeLast, idealTimeN, idealTimeUnits);
+      if (endMaxDt.toEpochSecond() < timeLast) {
+        endMaxDt =
+            Calendar2.addGcFieldToZdt(
+                endMaxDt, Calendar2.IDEAL_UNITS_FIELD.get(idealTimeUnits), idealTimeN);
+      }
+      ZonedDateTime endMinDt =
+          Calendar2.addGcFieldToZdt(
+              endMaxDt, Calendar2.IDEAL_UNITS_FIELD.get(idealTimeUnits), -idealTimeN);
+      double endIdRange =
+          Math2.divideNoRemainder(
+              endMaxDt.toInstant().toEpochMilli() - endMinDt.toInstant().toEpochMilli(), 1000);
+      double endRatio = (timeStop - timeStart) / endIdRange;
+      if (timeStop < timeLast || endRatio < 0.99 || endRatio > 1.01) {
+        zoomTimeButtons.add(
+            GraphZoomButton.imageButton(
+                imageDirUrl + "arrowRR.gif",
+                ">|",
+                MessageFormat.format(
+                        EDStatic.messages.get(Message.MAG_TIME_RANGE_LAST, language),
+                        timeRangeString)
+                    + timesVary,
+                "f1.start"
+                    + timeIndex
+                    + ".value=\""
+                    + Calendar2.limitedFormatAsISODateTimeT(time_precision, endMinDt)
+                    + "\"; f1.stop"
+                    + timeIndex
+                    + ".value=\""
+                    + Calendar2.limitedFormatAsISODateTimeT(time_precision, endMaxDt)
+                    + "\"; mySubmit(true);"));
+      } else {
+        zoomTimeButtons.add(GraphZoomButton.spacerGap(5));
+      }
+    }
+
+    List<GraphZoomButton> zoomXButtons = new ArrayList<>();
+    if (zoomX) {
+      EDVGridAxis xedvga = axisVariables[axisVarX];
+      int tStartIndex = avStartIndex[axisVarX];
+      int tStopIndex = avStopIndex[axisVarX];
+      int tRange = tStopIndex - tStartIndex;
+      int tRange2 = Math.max(1, tRange / 2);
+      int tRange4 = Math.max(1, tRange / 4);
+      int tSize = sourceSize[axisVarX];
+      int tSize1 = tSize - 1;
+
+      if (tRange > 5) {
+        int center = (tStopIndex + tStartIndex) / 2;
+        int ttStartIndex = Math.max(0, center - tRange4);
+        int ttStopIndex = ttStartIndex + tRange2;
+        zoomXButtons.add(
+            GraphZoomButton.textButton(
+                "zoomXzoomIn",
+                EDStatic.messages.get(Message.ZOOM_IN, language),
+                EDStatic.messages.get(Message.ZOOM_IN, language),
+                "f1.start"
+                    + axisVarX
+                    + ".value=\""
+                    + xedvga.destinationValue(ttStartIndex).getString(0)
+                    + "\"; f1.stop"
+                    + axisVarX
+                    + ".value=\""
+                    + xedvga.destinationValue(ttStopIndex).getString(0)
+                    + "\"; mySubmit(true);",
+                false,
+                ""));
+      } else {
+        zoomXButtons.add(GraphZoomButton.spacerGap(16));
+      }
+
+      if (tStartIndex > 0 || tStopIndex < tSize1) {
+        int center = (tStopIndex + tStartIndex) / 2;
+        int ttStartIndex;
+        int ttStopIndex;
+        if (center < tSize / 2) {
+          ttStartIndex = Math.max(0, center - tRange);
+          ttStopIndex = Math.min(tSize1, ttStartIndex + tRange * 2);
+        } else {
+          ttStopIndex = Math.min(tSize1, center + tRange);
+          ttStartIndex = Math.max(0, ttStopIndex - tRange * 2);
+        }
+        zoomXButtons.add(
+            GraphZoomButton.textButton(
+                "zoomXzoomOut",
+                EDStatic.messages.get(Message.ZOOM_OUT, language),
+                EDStatic.messages.get(Message.ZOOM_OUT, language),
+                "f1.start"
+                    + axisVarX
+                    + ".value=\""
+                    + xedvga.destinationValue(ttStartIndex).getString(0)
+                    + "\"; f1.stop"
+                    + axisVarX
+                    + ".value=\""
+                    + xedvga.destinationValue(ttStopIndex).getString(0)
+                    + "\"; mySubmit(true);",
+                false,
+                ""));
+      }
+
+      if (tStartIndex > 0) {
+        zoomXButtons.add(
+            GraphZoomButton.imageButton(
+                imageDirUrl + "arrowLL.gif",
+                "|<",
+                EDStatic.messages.get(Message.SHIFT_X_ALL_THE_WAY_LEFT, language),
+                "f1.start"
+                    + axisVarX
+                    + ".value=\""
+                    + xedvga.destinationValue(0).getString(0)
+                    + "\"; f1.stop"
+                    + axisVarX
+                    + ".value=\""
+                    + xedvga.destinationValue(tRange).getString(0)
+                    + "\"; mySubmit(true);"));
+        int howMuch = Math.min(tRange2, tStartIndex);
+        zoomXButtons.add(
+            GraphZoomButton.imageButton(
+                imageDirUrl + "minus.gif",
+                "-",
+                EDStatic.messages.get(Message.SHIFT_X_LEFT, language),
+                "f1.start"
+                    + axisVarX
+                    + ".value=\""
+                    + xedvga.destinationValue(tStartIndex - howMuch).getString(0)
+                    + "\"; f1.stop"
+                    + axisVarX
+                    + ".value=\""
+                    + xedvga.destinationValue(tStopIndex - howMuch).getString(0)
+                    + "\"; mySubmit(true);"));
+      } else {
+        zoomXButtons.add(GraphZoomButton.spacerGap(8));
+      }
+
+      if (tStopIndex < tSize1) {
+        int howMuch = Math.min(tRange2, tSize1 - tStopIndex);
+        zoomXButtons.add(
+            GraphZoomButton.imageButton(
+                imageDirUrl + "plus.gif",
+                "+",
+                EDStatic.messages.get(Message.SHIFT_X_RIGHT, language),
+                "f1.start"
+                    + axisVarX
+                    + ".value=\""
+                    + xedvga.destinationValue(tStartIndex + howMuch).getString(0)
+                    + "\"; f1.stop"
+                    + axisVarX
+                    + ".value=\""
+                    + xedvga.destinationValue(tStopIndex + howMuch).getString(0)
+                    + "\"; mySubmit(true);"));
+        zoomXButtons.add(
+            GraphZoomButton.imageButton(
+                imageDirUrl + "arrowRR.gif",
+                ">|",
+                EDStatic.messages.get(Message.SHIFT_X_ALL_THE_WAY_RIGHT, language),
+                "f1.start"
+                    + axisVarX
+                    + ".value=\""
+                    + xedvga.destinationValue(tSize1 - tRange).getString(0)
+                    + "\"; f1.stop"
+                    + axisVarX
+                    + ".value=\""
+                    + xedvga.destinationValue(tSize1).getString(0)
+                    + "\"; mySubmit(true);"));
+      }
+    }
+
+    if (verbose) String2.log("graphQuery=" + graphQuery);
+
+    String sliderScriptHtml =
+        widgets.sliderScript(
+            sliderFromNames,
+            sliderToNames,
+            sliderNThumbs,
+            sliderUserValuesCsvs,
+            sliderInitFromPositions,
+            sliderInitToPositions,
+            EDV.SLIDER_PIXELS - 1);
+
+    StringWriter dasSw = new StringWriter();
+    writeDAS(language, "/griddap/" + datasetID + ".das", "", dasSw, false);
+    String dasContent = dasSw.toString();
+
+    String dapBase = EDStatic.messages.EDDGridErddapUrlExample + dapProtocol + "/";
+    String datasetBase = dapBase + EDStatic.messages.EDDGridIdExample;
+    String exampleHref = datasetBase + ".htmlTable?" + EDStatic.messages.EDDGridDataTimeExampleHA;
+    String exampleText = datasetBase + ".htmlTable?" + EDStatic.messages.EDDGridDataTimeExampleHE;
+    String longDapDesc = longDapDescription(language, tErddapUrl);
+
+    String htmlHelp =
+        "<div class=\"standard_max_width\">"
+            + EDStatic.messages.get(Message.MAG_GRID_TOOLTIP, language)
+            + "</div>";
+    String tooltipImg = EDStatic.htmlTooltipImage(request, language, loggedInAs, htmlHelp);
+    YouAreHere youAreHere =
+        EDStatic.getYouAreHere(
+            request,
+            language,
+            loggedInAs,
+            List.of("griddap", EDStatic.messages.get(Message.MAG, language)),
+            List.of(EDStatic.protocolUrl(tErddapUrl, "griddap")),
+            tooltipImg);
+
+    TemplateEngine engine = TemplateHelper.getTemplateEngine();
+    Map<String, Object> params = new HashMap<>();
+    params.put("youAreHere", youAreHere);
+    params.put("language", language);
+    params.put("tErddapUrl", tErddapUrl);
+    params.put("loggedInAs", loggedInAs);
+    params.put("endOfRequest", "griddap/" + datasetID + ".graph");
+    params.put("request", request);
+    params.put("datasetID", datasetID);
+    params.put("datasetInfoHtml", datasetInfoHtml);
+    params.put("formName", formName);
+    params.put("draws", Arrays.asList(draws));
+    params.put("draw", draw);
+    params.put("varSelectors", varSelectors);
+    params.put("axisConstraints", axisConstraints);
+    params.put("graphSettings", graphSettings);
+    params.put("makeQueryScript", js.toString());
+    params.put("fileTypeOptions", fileTypeOptions);
+    params.put("defaultFileTypeOption", defaultGraphFileType);
+    params.put("graphQuery", graphQuery.toString());
+    params.put("zoomLatLon", zoomLatLon);
+    params.put("zoomLatLonButtons", zoomLatLonButtons);
+    params.put("zoomTime", zoomTime);
+    params.put("idealTimeN", idealTimeN);
+    params.put("idealTimeUnits", idealTimeUnits);
+    params.put("zoomTimeButtons", zoomTimeButtons);
+    params.put("zoomX", zoomX);
+    params.put("zoomXButtons", zoomXButtons);
+    params.put("imageWidth", EDStatic.messages.imageWidths[1]);
+    params.put("imageHeight", EDStatic.messages.imageHeights[1]);
+    params.put("sliderScriptHtml", sliderScriptHtml);
+    params.put("dasContent", dasContent);
+    params.put("dapBase", dapBase);
+    params.put("exampleHref", exampleHref);
+    params.put("exampleText", exampleText);
+    params.put("noHyperExample", EDStatic.messages.EDDGridNoHyperExample);
+    params.put("dimNamesExample", EDStatic.messages.EDDGridDimNamesExample);
+    params.put("longDapDescription", longDapDesc);
+
+    engine.render("griddap_graph.jte", params, new WriterOutput(writer));
+    writer.flush();
   }
 
   /**
