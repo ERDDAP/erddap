@@ -42,17 +42,17 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <erddapcontent.download.version>content1.0.1</erddapcontent.download.version>
         <erddapreffiles.download.version>1.0.0</erddapreffiles.download.version>
-        <netcdfJavaVersion>5.10.0</netcdfJavaVersion>
+        <netcdfJavaVersion>5.11.1</netcdfJavaVersion>
         <test.resources.version>test1.06</test.resources.version>
-        <jettyVersion>12.1.12</jettyVersion>
+        <jettyVersion>12.1.16</jettyVersion>
         <error-prone.version>2.50.0</error-prone.version>
-        <prometheusVersion>1.8.0</prometheusVersion>
-        <parquetVersion>1.18.0</parquetVersion>
-        <awssdkVersion>2.54.10</awssdkVersion>
-        <luceneVersion>10.5.1</luceneVersion>
-        <nettyVersion>4.2.17.Final</nettyVersion>
-        <mavenTestPluginVersion>3.5.6</mavenTestPluginVersion>
-        <jacocoMavenVersion>0.8.15</jacocoMavenVersion>
+        <prometheusVersion>1.10.0</prometheusVersion>
+        <parquetVersion>1.18.2</parquetVersion>
+        <awssdkVersion>2.60.0</awssdkVersion>
+        <luceneVersion>10.6.0</luceneVersion>
+        <nettyVersion>4.2.21.Final</nettyVersion>
+        <mavenTestPluginVersion>3.6.1</mavenTestPluginVersion>
+        <jacocoMavenVersion>0.8.16</jacocoMavenVersion>
         <download.unpackWhenChanged>true</download.unpackWhenChanged>
     </properties>
 
@@ -745,7 +745,7 @@
             <dependency>
                 <groupId>com.google.protobuf</groupId>
                 <artifactId>protobuf-java</artifactId>
-                <version>4.36.1</version>
+                <version>4.36.2</version>
             </dependency>
 
             <!-- updating indirect dependencies from hivemq -->
@@ -753,19 +753,19 @@
             <dependency>
                 <groupId>org.jetbrains.kotlin</groupId>
                 <artifactId>kotlin-stdlib</artifactId>
-                <version>2.4.10</version>
+                <version>2.5.0</version>
             </dependency>
             <!-- https://mvnrepository.com/artifact/org.bouncycastle/bcpkix-jdk18on -->
             <dependency>
                 <groupId>org.bouncycastle</groupId>
                 <artifactId>bcpkix-jdk18on</artifactId>
-                <version>1.85</version>
+                <version>1.87</version>
             </dependency>
             <!-- https://mvnrepository.com/artifact/ch.qos.logback/logback-core -->
             <dependency>
                 <groupId>ch.qos.logback</groupId>
                 <artifactId>logback-core</artifactId>
-                <version>1.6.3</version>
+                <version>1.6.8</version>
             </dependency>
 
             <!--
@@ -783,13 +783,13 @@
             <dependency>
                 <groupId>dnsjava</groupId>
                 <artifactId>dnsjava</artifactId>
-                <version>3.6.5</version>
+                <version>3.7.1</version>
             </dependency>
             <!-- https://mvnrepository.com/artifact/org.bouncycastle/bcprov-jdk18on -->
             <dependency>
                 <groupId>org.bouncycastle</groupId>
                 <artifactId>bcprov-jdk18on</artifactId>
-                <version>1.85.2</version>
+                <version>1.87</version>
             </dependency>
             <!-- https://mvnrepository.com/artifact/org.apache.commons/commons-configuration2 -->
             <dependency>
@@ -801,7 +801,7 @@
             <dependency>
                 <groupId>com.nimbusds</groupId>
                 <artifactId>nimbus-jose-jwt</artifactId>
-                <version>10.9.1</version>
+                <version>10.11</version>
             </dependency>
             <!-- https://mvnrepository.com/artifact/commons-beanutils/commons-beanutils -->
             <dependency>
@@ -848,7 +848,7 @@
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
-            <version>2.4.240</version>
+            <version>2.5.252</version>
             <scope>test</scope>
         </dependency>
 
@@ -877,7 +877,7 @@
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>
-            <version>5.23.0</version>
+            <version>5.25.0</version>
             <scope>test</scope>
         </dependency>
 
@@ -885,7 +885,7 @@
         <dependency>
             <groupId>org.awaitility</groupId>
             <artifactId>awaitility</artifactId>
-            <version>4.3.0</version>
+            <version>4.4.0</version>
             <scope>test</scope>
         </dependency>
 
@@ -968,7 +968,7 @@
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-jdk14</artifactId>
-            <version>2.0.18</version>
+            <version>2.0.20</version>
             <scope>runtime</scope>
         </dependency>
 
@@ -1059,13 +1059,13 @@
         <dependency>
             <groupId>org.apache.sis.core</groupId>
             <artifactId>sis-metadata</artifactId>
-            <version>1.6</version>
+            <version>1.7</version>
         </dependency>
         <!-- https://mvnrepository.com/artifact/org.apache.sis.storage/sis-storage -->
         <dependency>
             <groupId>org.apache.sis.storage</groupId>
             <artifactId>sis-storage</artifactId>
-            <version>1.6</version>
+            <version>1.7</version>
         </dependency>
         <dependency>
             <groupId>org.glassfish.jaxb</groupId>
@@ -1100,7 +1100,7 @@
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-jexl3</artifactId>
-            <version>3.7.0</version>
+            <version>3.7.1</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/org.postgresql/postgresql 
@@ -1108,7 +1108,7 @@
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <version>42.7.13</version>
+            <version>42.7.15</version>
         </dependency>
 
         <!-- CASSANDRA 
@@ -1126,7 +1126,7 @@
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
-            <version>33.7.1-jre</version>
+            <version>33.8.0-jre</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/net.jpountz.lz4/lz4 
@@ -1134,7 +1134,7 @@
         <dependency>
             <groupId>at.yawk.lz4</groupId>
             <artifactId>lz4-java</artifactId>
-            <version>1.11.2</version>
+            <version>1.15.0</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/io.dropwizard.metrics/metrics-core 
@@ -1164,7 +1164,7 @@
         <dependency>
             <groupId>org.xerial.snappy</groupId>
             <artifactId>snappy-java</artifactId>
-            <version>1.1.10.7</version>
+            <version>1.1.10.12</version>
         </dependency>
 
         <!-- AWS
@@ -1198,14 +1198,14 @@
         <dependency>
             <groupId>software.amazon.awssdk.crt</groupId>
             <artifactId>aws-crt</artifactId>
-            <version>0.48.4</version>
+            <version>0.50.2</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/com.google.auth/google-auth-library-oauth2-http -->
         <dependency>
             <groupId>com.google.auth</groupId>
             <artifactId>google-auth-library-oauth2-http</artifactId>
-            <version>1.51.0</version>
+            <version>1.58.0</version>
         </dependency>
 
         <dependency>
@@ -1264,7 +1264,7 @@
         <dependency>
             <groupId>org.semver4j</groupId>
             <artifactId>semver4j</artifactId>
-            <version>6.0.0</version>
+            <version>6.1.0</version>
         </dependency>
 
         <dependency>
@@ -1276,7 +1276,7 @@
         <dependency>
             <groupId>com.hivemq</groupId>
             <artifactId>hivemq-mqtt-client</artifactId>
-            <version>1.4.0</version>
+            <version>1.4.2</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/org.nibor.autolink/autolink -->
