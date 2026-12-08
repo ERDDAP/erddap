@@ -11,11 +11,13 @@ import com.cohort.array.PrimitiveArray;
 import com.cohort.array.StringArray;
 import com.cohort.util.File2;
 import com.cohort.util.MustBe;
+import com.cohort.util.Script2;
 import com.cohort.util.SimpleException;
 import com.cohort.util.String2;
 import com.cohort.util.Test;
 import gov.noaa.pfel.coastwatch.pointdata.Table;
 import gov.noaa.pfel.coastwatch.util.FileVisitorDNLS;
+import gov.noaa.pfel.coastwatch.util.SSR;
 import gov.noaa.pfel.coastwatch.util.SimpleXMLReader;
 import gov.noaa.pfel.erddap.Erddap;
 import gov.noaa.pfel.erddap.dataset.metadata.LocalizedAttributes;
@@ -27,8 +29,13 @@ import gov.noaa.pfel.erddap.util.EDStatic;
 import gov.noaa.pfel.erddap.variable.*;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.apache.commons.lang3.tuple.Pair;
 
 /**
@@ -49,6 +56,12 @@ public class EDDTableAggregateRows extends EDDTable {
   // erddap.tableDatasetHashMap.get(localChildrenID).
   private Erddap erddap;
   private String localChildrenID[]; // [c] is null if NOT local fromErddap
+
+  // dataVariables[0 .. nChildVariables-1] mirror the children's variables.
+  // Any dataVariables after that are defined in this dataset's own <dataVariable> tags
+  // and are derived from the children's data or metadata.
+  private int nChildVariables;
+  private final Map<String, Set<String>> scriptNeedsColumns = new HashMap<>();
 
   /**
    * This constructs an EDDTableAggregateRows based on the information in an .xml file.
@@ -80,6 +93,7 @@ public class EDDTableAggregateRows extends EDDTable {
     String tDefaultDataQuery = null;
     String tDefaultGraphQuery = null;
     String tAddVariablesWhere = null;
+    ArrayList<DataVariableInfo> tDataVariables = new ArrayList<>();
 
     // process the tags
     String startOfTags = xmlReader.allTags();
@@ -144,6 +158,7 @@ public class EDDTableAggregateRows extends EDDTable {
         case "</defaultGraphQuery>" -> tDefaultGraphQuery = content;
         case "</addVariablesWhere>" -> tAddVariablesWhere = content;
         case "<addAttributes>" -> tAddGlobalAttributes = getAttributesFromXml(xmlReader);
+        case "<dataVariable>" -> tDataVariables.add(getSDADVariableFromXml(xmlReader));
         default -> xmlReader.unexpectedTagException();
       }
     }
@@ -167,12 +182,19 @@ public class EDDTableAggregateRows extends EDDTable {
         tAddGlobalAttributes,
         tReloadEveryNMinutes,
         tUpdateEveryNMillis,
-        ttChildren);
+        ttChildren,
+        tDataVariables);
   }
 
   /**
    * The constructor.
    *
+   * @param oChildren the child datasets. Each must have the same variables.
+   * @param tDataVariables variables defined at this (parent) level, which are added after the
+   *     children's variables. Each sourceName must be a script ("=..."), "global:[attName]" or
+   *     "variable:[varName]:[attName]". Scripts refer to the children's variables by their
+   *     destinationNames. global: and variable: attributes are taken from the child that supplied
+   *     each row. May be null.
    * @throws Throwable if trouble
    */
   public EDDTableAggregateRows(
@@ -190,7 +212,8 @@ public class EDDTableAggregateRows extends EDDTable {
       LocalizedAttributes tAddGlobalAttributes,
       int tReloadEveryNMinutes,
       int tUpdateEveryNMillis,
-      EDDTable oChildren[])
+      EDDTable oChildren[],
+      List<DataVariableInfo> tDataVariables)
       throws Throwable {
 
     if (verbose) String2.log("\n*** constructing EDDTableAggregateRows " + tDatasetID);
@@ -303,7 +326,9 @@ public class EDDTableAggregateRows extends EDDTable {
     // quickRestart is handled by tChildren
 
     // dataVariables
-    dataVariables = new EDV[ndv];
+    nChildVariables = ndv;
+    int nParentVariables = tDataVariables == null ? 0 : tDataVariables.size();
+    dataVariables = new EDV[ndv + nParentVariables];
     for (int dv = 0; dv < ndv; dv++) {
       // variables in this class just see the destination name/type/... of the child0 variable
       EDV childVar = child0.dataVariables[dv];
@@ -414,6 +439,10 @@ public class EDDTableAggregateRows extends EDDTable {
       dataVariables[dv] = newVar;
     }
 
+    // dataVariables defined at this (parent) level
+    for (int pv = 0; pv < nParentVariables; pv++)
+      makeParentVariable(language, errorInMethod, child0, ndv + pv, tDataVariables.get(pv));
+
     // make addVariablesWhereAttNames and addVariablesWhereAttValues
     makeAddVariablesWhereAttNamesAndValues(tAddVariablesWhere);
 
@@ -437,6 +466,105 @@ public class EDDTableAggregateRows extends EDDTable {
               + "ms"
               + (cTime >= 600000 ? "  (>10m!)" : cTime >= 10000 ? "  (>10s!)" : "")
               + "\n");
+  }
+
+  /**
+   * This validates a dataVariable that is defined at this (parent) level and stores it in
+   * dataVariables[dv].
+   */
+  private void makeParentVariable(
+      int language, String errorInMethod, EDDTable child0, int dv, DataVariableInfo info)
+      throws Throwable {
+    String tSourceName = info.sourceName();
+    String tDestName = info.destinationName();
+    String tDataType = info.dataType();
+    String varMsg = errorInMethod + "For dataVariable sourceName=" + tSourceName + ": ";
+    if (tSourceName == null || tSourceName.isEmpty())
+      throw new IllegalArgumentException(
+          errorInMethod + "A dataVariable in EDDTableAggregateRows has no sourceName.");
+    if (tDestName == null || tDestName.isEmpty())
+      throw new IllegalArgumentException(varMsg + "destinationName must be specified.");
+    if (tDataType == null || tDataType.isEmpty())
+      throw new IllegalArgumentException(varMsg + "dataType must be specified.");
+    if (String2.indexOf(child0.dataVariableDestinationNames(), tDestName) >= 0)
+      throw new IllegalArgumentException(
+          varMsg + "destinationName=" + tDestName + " is already used by the child datasets.");
+
+    if (tSourceName.startsWith("=")) {
+      Set<String> needs = Script2.jexlScriptNeedsColumns(tSourceName);
+      for (String need : needs) {
+        if (String2.indexOf(child0.dataVariableDestinationNames(), need) < 0)
+          throw new IllegalArgumentException(
+              varMsg
+                  + "the script refers to \""
+                  + need
+                  + "\", which isn't a destinationName of a variable in the child datasets.");
+      }
+      scriptNeedsColumns.put(tSourceName, needs);
+
+    } else if (tSourceName.startsWith("global:")) {
+      if (tSourceName.length() == 7)
+        throw new IllegalArgumentException(varMsg + "it must be in the form global:[attName] .");
+
+    } else if (tSourceName.startsWith("variable:")) {
+      String varAndAtt = tSourceName.substring(9);
+      int po = varAndAtt.indexOf(':');
+      if (po <= 0 || po == varAndAtt.length() - 1)
+        throw new IllegalArgumentException(
+            varMsg + "it must be in the form variable:[varName]:[attName] .");
+      String tVarName = varAndAtt.substring(0, po);
+      if (String2.indexOf(child0.dataVariableDestinationNames(), tVarName) < 0)
+        throw new IllegalArgumentException(
+            varMsg
+                + "\""
+                + tVarName
+                + "\" isn't a destinationName of a variable in the child datasets.");
+
+    } else {
+      throw new IllegalArgumentException(
+          varMsg
+              + "dataVariables in EDDTableAggregateRows must be derived variables, so the "
+              + "sourceName must start with \"=\" (a script), \"global:\" or \"variable:\". "
+              + "The children's variables are included automatically.");
+    }
+
+    Attributes tSourceAtts = new Attributes();
+    LocalizedAttributes tAddAtts =
+        info.attributes() == null ? new LocalizedAttributes() : info.attributes();
+    PAOne nan = PAOne.fromDouble(Double.NaN);
+    EDV newVar;
+    switch (tDestName) {
+      case EDV.LON_NAME -> {
+        newVar = new EDVLon(datasetID, tSourceName, tSourceAtts, tAddAtts, tDataType, nan, nan);
+        lonIndex = dv;
+      }
+      case EDV.LAT_NAME -> {
+        newVar = new EDVLat(datasetID, tSourceName, tSourceAtts, tAddAtts, tDataType, nan, nan);
+        latIndex = dv;
+      }
+      case EDV.ALT_NAME -> {
+        newVar = new EDVAlt(datasetID, tSourceName, tSourceAtts, tAddAtts, tDataType, nan, nan);
+        altIndex = dv;
+      }
+      case EDV.DEPTH_NAME -> {
+        newVar = new EDVDepth(datasetID, tSourceName, tSourceAtts, tAddAtts, tDataType, nan, nan);
+        depthIndex = dv;
+      }
+      case EDV.TIME_NAME -> {
+        newVar = new EDVTime(datasetID, tSourceName, tSourceAtts, tAddAtts, tDataType);
+        timeIndex = dv;
+      }
+      default -> {
+        if (EDVTimeStamp.hasTimeUnits(language, tSourceAtts, tAddAtts)) {
+          newVar =
+              new EDVTimeStamp(datasetID, tSourceName, tDestName, tSourceAtts, tAddAtts, tDataType);
+        } else {
+          newVar = new EDV(datasetID, tSourceName, tDestName, tSourceAtts, tAddAtts, tDataType);
+          newVar.setActualRangeFromDestinationMinMax(language);
+        }
+      }
+    }
+    dataVariables[dv] = newVar;
   }
 
   private Pair<PAOne, PAOne> accumulateActualRange(
@@ -481,7 +609,7 @@ public class EDDTableAggregateRows extends EDDTable {
 
     // update the children
     boolean anyChange = false;
-    int ndv = dataVariables.length;
+    int ndv = nChildVariables; // parent-level variables don't have a range from the children
 
     PAOne tMin[] = new PAOne[ndv];
     PAOne tMax[] = new PAOne[ndv];
@@ -568,6 +696,17 @@ public class EDDTableAggregateRows extends EDDTable {
       TableWriter tableWriter)
       throws Throwable {
 
+    // If there are parent-level variables, the children can't handle the user's query directly.
+    // Each child gets a query for just its own variables and constraints,
+    // and the derived columns are added to each chunk of results.
+    boolean hasParentVariables = dataVariables.length > nChildVariables;
+    String childQuery = userDapQuery;
+    List<Integer> neededParentVariables = null;
+    if (hasParentVariables) {
+      neededParentVariables = new ArrayList<>();
+      childQuery = makeChildQuery(language, userDapQuery, neededParentVariables);
+    }
+
     // tableWriter
     tableWriter.ignoreFinish = true;
 
@@ -580,9 +719,14 @@ public class EDDTableAggregateRows extends EDDTable {
         // * each child handles standardizeResultsTable and applies constraints.
         // * each child has the same destination names and units for the same vars.
         // * this will call tableWriter.finish(), but it will be ignored
-        getChild(language, c)
-            .getDataForDapQuery(
-                language, EDStatic.loggedInAsSuperuser, requestUrl, userDapQuery, tableWriter);
+        EDDTable tChild = getChild(language, c);
+        TableWriter childTableWriter =
+            hasParentVariables
+                ? new ParentVariablesTableWriter(
+                    language, tableWriter, tChild, neededParentVariables, requestUrl, userDapQuery)
+                : tableWriter;
+        tChild.getDataForDapQuery(
+            language, EDStatic.loggedInAsSuperuser, requestUrl, childQuery, childTableWriter);
 
         // no more data?
         if (tableWriter.noMoreDataPlease) break;
@@ -600,6 +744,174 @@ public class EDDTableAggregateRows extends EDDTable {
     // finish
     tableWriter.ignoreFinish = false;
     tableWriter.finish();
+  }
+
+  /**
+   * This makes the query that is sent to each child when this dataset has parent-level variables.
+   * The child query requests the children's variables that are needed (requested, constrained, or
+   * used by a needed script) and includes only the constraints on the children's variables. All
+   * constraints (including those on parent-level variables) and server-side functions are applied
+   * later, to the standardized results.
+   *
+   * @param userDapQuery the user's query, still percentEncoded
+   * @param neededParentVariables receives the indices (in dataVariables) of the parent-level
+   *     variables which are requested or constrained
+   * @return the percentEncoded query for the children
+   */
+  private String makeChildQuery(
+      int language, String userDapQuery, List<Integer> neededParentVariables) throws Throwable {
+    StringArray resultsVariables = new StringArray();
+    StringArray constraintVariables = new StringArray();
+    StringArray constraintOps = new StringArray();
+    StringArray constraintValues = new StringArray();
+    parseUserDapQuery(
+        language,
+        userDapQuery,
+        resultsVariables,
+        constraintVariables,
+        constraintOps,
+        constraintValues, // non-regex EDVTimeStamp conValues will be ""+epochSeconds
+        false);
+
+    String[] destNames = dataVariableDestinationNames();
+    LinkedHashSet<String> childResults = new LinkedHashSet<>();
+    BitSet needed = new BitSet();
+    StringArray allNeeded = (StringArray) resultsVariables.clone();
+    allNeeded.append(constraintVariables);
+    for (int i = 0; i < allNeeded.size(); i++) {
+      int dv = String2.indexOf(destNames, allNeeded.get(i));
+      if (dv < nChildVariables) {
+        childResults.add(destNames[dv]);
+      } else {
+        needed.set(dv);
+        Set<String> scriptNeeds = scriptNeedsColumns.get(dataVariables[dv].sourceName());
+        if (scriptNeeds != null) childResults.addAll(scriptNeeds);
+      }
+    }
+    for (int dv = needed.nextSetBit(0); dv >= 0; dv = needed.nextSetBit(dv + 1))
+      neededParentVariables.add(dv);
+    // A child needs at least one variable to know how many rows there are.
+    if (childResults.isEmpty()) childResults.add(destNames[0]);
+
+    StringBuilder sb = new StringBuilder();
+    for (String name : childResults) {
+      if (sb.length() > 0) sb.append(',');
+      sb.append(SSR.minimalPercentEncode(name));
+    }
+    for (int cv = 0; cv < constraintVariables.size(); cv++) {
+      int dv = String2.indexOf(destNames, constraintVariables.get(cv));
+      if (dv >= nChildVariables) continue; // applied later, in standardizeResultsTable
+      String op = constraintOps.get(cv);
+      String value = constraintValues.get(cv);
+      PAType destType = dataVariables[dv].destinationDataPAType();
+      if (op.equals(PrimitiveArray.REGEX_OP)
+          || destType == PAType.STRING
+          || destType == PAType.CHAR) {
+        value = String2.toJson(value);
+      } else if (value.isEmpty()) {
+        value = "NaN"; // e.g., a missing time value
+      }
+      sb.append('&').append(SSR.minimalPercentEncode(destNames[dv] + op + value));
+    }
+    return sb.toString();
+  }
+
+  /**
+   * This adds the columns for the parent-level variables to a chunk of a child's results.
+   *
+   * @param child the child dataset that supplied the table's rows
+   * @param table a chunk of the child's (standardized) results, with destinationNames as column
+   *     names
+   * @param neededParentVariables the indices (in dataVariables) of the variables to add
+   */
+  private void addParentVariableColumns(
+      int language, EDDTable child, Table table, List<Integer> neededParentVariables)
+      throws Throwable {
+    int nRows = table.nRows();
+    StringArray scriptNames = new StringArray();
+    StringArray scriptTypes = new StringArray();
+    for (int dv : neededParentVariables) {
+      EDV edv = dataVariables[dv];
+      String sourceName = edv.sourceName();
+      PrimitiveArray att = null;
+      if (sourceName.startsWith("=")) {
+        scriptNames.add(sourceName);
+        scriptTypes.add(edv.sourceDataType());
+        continue;
+      } else if (sourceName.startsWith("global:")) {
+        att = child.combinedGlobalAttributes().get(language, sourceName.substring(7));
+      } else if (sourceName.startsWith("variable:")) {
+        String varAndAtt = sourceName.substring(9);
+        int po = varAndAtt.indexOf(':');
+        EDV childVar = child.findDataVariableByDestinationName(varAndAtt.substring(0, po));
+        att = childVar.combinedAttributes().get(language, varAndAtt.substring(po + 1));
+      }
+      // If the attribute isn't in this child, the column is left out
+      // and standardizeResultsTable treats it as all missing values.
+      if (att != null && att.size() > 0)
+        table.addColumn(sourceName, makeAttributeColumn(att, edv.sourceDataPAType(), nRows));
+    }
+    convertScriptColumnsToDataColumns("", table, scriptNames, scriptTypes, scriptNeedsColumns);
+  }
+
+  /**
+   * This makes a column with nRows copies of an attribute's value. Like EDDTableFromFiles, if the
+   * attribute has several values, a String column gets all of them (as a CSV list) and a numeric
+   * column gets the first.
+   */
+  private static PrimitiveArray makeAttributeColumn(PrimitiveArray att, PAType paType, int nRows) {
+    PrimitiveArray value = PrimitiveArray.copyFactory(paType, att);
+    if (value.size() > 1) {
+      if (value instanceof StringArray) value.setString(0, att.toString());
+      value.removeRange(1, value.size());
+    }
+    PrimitiveArray pa = PrimitiveArray.factory(paType, nRows, false);
+    for (int row = 0; row < nRows; row++) pa.addFromPA(value, 0);
+    return pa;
+  }
+
+  /**
+   * This receives chunks of results from one child, adds the parent-level variables, standardizes
+   * the chunks for this dataset (which applies all of the user's constraints and keeps just the
+   * requested variables), and passes them on to the real tableWriter.
+   */
+  private class ParentVariablesTableWriter extends TableWriter {
+    private final TableWriter otherTableWriter;
+    private final EDDTable child;
+    private final List<Integer> neededParentVariables;
+    private final String requestUrl;
+    private final String userDapQuery;
+
+    ParentVariablesTableWriter(
+        int tLanguage,
+        TableWriter tOtherTableWriter,
+        EDDTable tChild,
+        List<Integer> tNeededParentVariables,
+        String tRequestUrl,
+        String tUserDapQuery) {
+      super(tLanguage, null, null, null);
+      otherTableWriter = tOtherTableWriter;
+      child = tChild;
+      neededParentVariables = tNeededParentVariables;
+      requestUrl = tRequestUrl;
+      userDapQuery = tUserDapQuery;
+    }
+
+    @Override
+    public void writeSome(Table table) throws Throwable {
+      if (table.nRows() == 0) return;
+      addParentVariableColumns(language, child, table, neededParentVariables);
+      standardizeResultsTable(language, requestUrl, userDapQuery, table);
+      otherTableWriter.writeSome(table);
+      noMoreDataPlease = otherTableWriter.noMoreDataPlease;
+    }
+
+    /** The parent dataset finishes otherTableWriter after all children are done. */
+    @Override
+    public void finish() {}
+
+    @Override
+    public void close() {}
   }
 
   @Override

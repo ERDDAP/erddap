@@ -11119,6 +11119,20 @@ public class EDDTestDataset {
     return EDD.oneFromXmlFragment(null, xmlFragment_miniNdbc410());
   }
 
+  /**
+   * This returns a copy of miniNdbc410 (with datasetID=miniNdbc410Parent) which also has the
+   * specified parent-level dataVariable tags.
+   */
+  public static EDD getminiNdbc410WithParentVariables(String parentDataVariablesXml)
+      throws Throwable {
+    String xml =
+        xmlFragment_miniNdbc410()
+            .replace("datasetID=\"miniNdbc410\"", "datasetID=\"miniNdbc410Parent\"");
+    int po = xml.lastIndexOf("</dataset>");
+    xml = xml.substring(0, po) + parentDataVariablesXml + xml.substring(po);
+    return EDD.oneFromXmlFragment(null, xml);
+  }
+
   private static String xmlFragment_miniNdbc410() throws URISyntaxException {
     return "<dataset type=\"EDDTableAggregateRows\" datasetID=\"miniNdbc410\">\n"
         + "    <reloadEveryNMinutes>1440</reloadEveryNMinutes>\n"

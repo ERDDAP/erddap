@@ -5,7 +5,9 @@ import com.cohort.util.MustBe;
 import com.cohort.util.String2;
 import com.cohort.util.Test;
 import gov.noaa.pfel.coastwatch.griddata.NcHelper;
+import gov.noaa.pfel.coastwatch.util.SSR;
 import gov.noaa.pfel.erddap.util.EDStatic;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import tags.TagDisabledExternalERDDAP;
 import testDataset.EDDTestDataset;
@@ -612,5 +614,175 @@ class EDDTableAggregateRowsTests {
     Test.ensureTrue(tPo >= 0, "tPo=-1 results=\n" + results);
     Test.ensureEqual(
         results.substring(tPo, tPo + expected.length()), expected, "results=\n" + results);
+  }
+
+  private static final String PARENT_DATA_VARIABLES =
+      "    <dataVariable>\n"
+          + "        <sourceName>=row.columnFloat(\"wspd\") * 2</sourceName>\n"
+          + "        <destinationName>wspd2</destinationName>\n"
+          + "        <dataType>float</dataType>\n"
+          + "        <addAttributes>\n"
+          + "            <att name=\"ioos_category\">Wind</att>\n"
+          + "            <att name=\"long_name\">Wind Speed Doubled</att>\n"
+          + "            <att name=\"units\">m s-1</att>\n"
+          + "        </addAttributes>\n"
+          + "    </dataVariable>\n"
+          + "    <dataVariable>\n"
+          + "        <sourceName>global:title</sourceName>\n"
+          + "        <destinationName>child_title</destinationName>\n"
+          + "        <dataType>String</dataType>\n"
+          + "        <addAttributes>\n"
+          + "            <att name=\"ioos_category\">Identifier</att>\n"
+          + "            <att name=\"long_name\">Child Dataset Title</att>\n"
+          + "        </addAttributes>\n"
+          + "    </dataVariable>\n"
+          + "    <dataVariable>\n"
+          + "        <sourceName>variable:wtmp:units</sourceName>\n"
+          + "        <destinationName>wtmp_units</destinationName>\n"
+          + "        <dataType>String</dataType>\n"
+          + "        <addAttributes>\n"
+          + "            <att name=\"ioos_category\">Temperature</att>\n"
+          + "            <att name=\"long_name\">Water Temperature Units</att>\n"
+          + "        </addAttributes>\n"
+          + "    </dataVariable>\n";
+
+  private static String csv(EDDTable tedd, String query, String name) throws Throwable {
+    String dir = EDStatic.config.fullTestCacheDirectory;
+    String tName = tedd.makeNewFileForDapQuery(0, null, null, query, dir, name, ".csv");
+    return File2.directReadFrom88591File(dir + tName);
+  }
+
+  /** Parent-level derived variables (scripts, global: and variable:), see GitHub issue #38. */
+  @org.junit.jupiter.api.Test
+  void testParentDataVariables() throws Throwable {
+    EDDTable tedd =
+        (EDDTable) EDDTestDataset.getminiNdbc410WithParentVariables(PARENT_DATA_VARIABLES);
+    String className = tedd.className() + "Parent";
+    String dir = EDStatic.config.fullTestCacheDirectory;
+
+    // dds: the parent-level variables come after the children's variables
+    String tName = tedd.makeNewFileForDapQuery(0, null, null, "", dir, className, ".dds");
+    String results = File2.directReadFrom88591File(dir + tName);
+    String expected =
+        "    Float32 wtmp;\n"
+            + "    Float32 wspd2;\n"
+            + "    String child_title;\n"
+            + "    String wtmp_units;\n";
+    Test.ensureTrue(results.indexOf(expected) >= 0, "results=\n" + results);
+
+    // request children's and parent's variables
+    results =
+        csv(tedd, "station,wspd,wspd2,child_title,wtmp_units&time=2014-01-01", className + "1");
+    expected =
+        "station,wspd,wspd2,child_title,wtmp_units\n"
+            + ",m s-1,m s-1,,\n"
+            + "41024,2.0,4.0,NDBC Standard Meteorological Buoy Data 4102,degree_C\n"
+            + "41025,7.0,14.0,NDBC Standard Meteorological Buoy Data 4102,degree_C\n"
+            + "41029,3.0,6.0,NDBC Standard Meteorological Buoy Data 4102,degree_C\n"
+            + "41033,3.0,6.0,NDBC Standard Meteorological Buoy Data 4103,degree_C\n";
+    Test.ensureEqual(results, expected, "results=\n" + results);
+
+    // constraint on a script variable (the script needs wspd, which isn't requested)
+    results = csv(tedd, "station,wspd2&time=2014-01-01&wspd2>10", className + "2");
+    expected = "station,wspd2\n" + ",m s-1\n" + "41025,14.0\n";
+    Test.ensureEqual(results, expected, "results=\n" + results);
+
+    // constraint on a global: variable
+    results =
+        csv(
+            tedd,
+            "station&time=2014-01-01&child_title="
+                + SSR.minimalPercentEncode("\"NDBC Standard Meteorological Buoy Data 4103\""),
+            className + "3");
+    expected = "station\n" + "\n" + "41033\n";
+    Test.ensureEqual(results, expected, "results=\n" + results);
+
+    // just a parent-level variable, with a string constraint on a child variable
+    results = csv(tedd, "child_title&time=2014-01-01&station=%2241029%22", className + "4");
+    expected = "child_title\n" + "\n" + "NDBC Standard Meteorological Buoy Data 4102\n";
+    Test.ensureEqual(results, expected, "results=\n" + results);
+
+    // regex constraint on a child variable
+    results =
+        csv(
+            tedd,
+            "station,wspd2&time=2014-01-01&station=~" + SSR.minimalPercentEncode("\"4102[49]\""),
+            className + "Regex");
+    expected = "station,wspd2\n" + ",m s-1\n" + "41024,4.0\n" + "41029,6.0\n";
+    Test.ensureEqual(results, expected, "results=\n" + results);
+
+    // server-side function on a script variable
+    results =
+        csv(
+            tedd,
+            "station,wspd2&time=2014-01-01&orderByMax("
+                + SSR.minimalPercentEncode("\"wspd2\"")
+                + ")",
+            className + "5");
+    expected = "station,wspd2\n" + ",m s-1\n" + "41025,14.0\n";
+    Test.ensureEqual(results, expected, "results=\n" + results);
+  }
+
+  /** The same, but with the original (non-SAX) datasets.xml parser. */
+  @org.junit.jupiter.api.Test
+  void testParentDataVariablesNoSaxParser() throws Throwable {
+    boolean oUseSaxParser = EDStatic.config.useSaxParser;
+    try {
+      EDStatic.config.useSaxParser = false;
+      EDDTable tedd =
+          (EDDTable) EDDTestDataset.getminiNdbc410WithParentVariables(PARENT_DATA_VARIABLES);
+      String results =
+          csv(
+              tedd,
+              "station,wspd2,child_title,wtmp_units&time=2014-01-01&station=%2241033%22",
+              tedd.className() + "ParentNoSax");
+      String expected =
+          "station,wspd2,child_title,wtmp_units\n"
+              + ",m s-1,,\n"
+              + "41033,6.0,NDBC Standard Meteorological Buoy Data 4103,degree_C\n";
+      Test.ensureEqual(results, expected, "results=\n" + results);
+    } finally {
+      EDStatic.config.useSaxParser = oUseSaxParser;
+    }
+  }
+
+  /** Invalid parent-level dataVariables are rejected when the dataset is loaded. */
+  @org.junit.jupiter.api.Test
+  void testParentDataVariablesErrors() throws Throwable {
+    String[][] cases = {
+      {"wspd", "wspd_copy", "must be derived variables"},
+      {"=row.columnFloat(\"nope\")", "bad_script", "\"nope\", which isn't a destinationName"},
+      {"variable:nope:units", "bad_var", "\"nope\" isn't a destinationName"},
+      {"variable:wtmp", "bad_form", "variable:[varName]:[attName]"},
+      {"global:title", "wspd", "is already used by the child datasets"}
+    };
+    for (String[] c : cases) {
+      String xml =
+          "    <dataVariable>\n"
+              + "        <sourceName>"
+              + c[0].replace("\"", "&quot;")
+              + "</sourceName>\n"
+              + "        <destinationName>"
+              + c[1]
+              + "</destinationName>\n"
+              + "        <dataType>String</dataType>\n"
+              + "    </dataVariable>\n";
+      // The SAX parser logs the error and doesn't load the dataset.
+      Test.ensureTrue(
+          EDDTestDataset.getminiNdbc410WithParentVariables(xml) == null, "sourceName=" + c[0]);
+
+      // The original parser throws the error.
+      boolean oUseSaxParser = EDStatic.config.useSaxParser;
+      try {
+        EDStatic.config.useSaxParser = false;
+        Throwable t =
+            Assertions.assertThrows(
+                Throwable.class, () -> EDDTestDataset.getminiNdbc410WithParentVariables(xml));
+        String msg = MustBe.throwableToString(t);
+        Test.ensureTrue(msg.indexOf(c[2]) >= 0, "sourceName=" + c[0] + " msg=\n" + msg);
+      } finally {
+        EDStatic.config.useSaxParser = oUseSaxParser;
+      }
+    }
   }
 }
