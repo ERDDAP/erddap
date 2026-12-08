@@ -5496,7 +5496,7 @@ public abstract class EDDGrid extends EDD {
       double timeCenter,
       int idealTimeN,
       int idealTimeUnits,
-      String time_precision,
+      DateTimeFormatter time_precision,
       boolean zoomX,
       int axisVarX)
       throws Throwable {
