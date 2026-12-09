@@ -476,13 +476,12 @@ public class EDDTableFromZarr extends EDDTable {
             Set<String> topDirs = new HashSet<>();
             listable
                 .listChildren()
-                .forEach(
-                    c -> {
-                      String clean = c.startsWith("/") ? c.substring(1) : c;
-                      int slash = clean.indexOf('/');
-                      String top = slash > 0 ? clean.substring(0, slash) : clean;
-                      if (!top.isEmpty()) topDirs.add(top);
-                    });
+                .forEach(c -> {
+                  String clean = c.startsWith("/") ? c.substring(1) : c;
+                  int slash = clean.indexOf('/');
+                  String top = slash > 0 ? clean.substring(0, slash) : clean;
+                  if (!top.isEmpty()) topDirs.add(top);
+                });
             if (topDirs.size() == 1) {
               String singleChild = topDirs.iterator().next();
               StoreHandle childHandle = handle.resolve(singleChild);

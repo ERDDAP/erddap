@@ -5458,11 +5458,8 @@ public abstract class EDDTable extends EDD {
         EDD.getFileTypeOptions(false /* isGrid */, FileCategory.BOTH);
     List<String> fileTypeDescriptions =
         availableFileTypes.stream()
-            .map(
-                fileTypeInfo ->
-                    fileTypeInfo.getFileTypeName()
-                        + " - "
-                        + fileTypeInfo.getTableDescription(language))
+            .map(fileTypeInfo ->
+                fileTypeInfo.getFileTypeName() + " - " + fileTypeInfo.getTableDescription(language))
             .toList();
     int defaultIndex =
         availableFileTypes.stream()
@@ -8341,9 +8338,9 @@ public abstract class EDDTable extends EDD {
         distinctOptions = distinctOptionsTable(language, loggedInAs, 60); // maxChar=60
         writer.write(
             """
-                <script>
-                var distinctOptions=[
-                """);
+            <script>
+            var distinctOptions=[
+            """);
         for (int sv = 0; sv < subsetVariables.length; sv++) {
           // encodeSpaces as nbsp solves the problem with consecutive internal spaces
           int ndo = distinctOptions[sv].length;
@@ -8356,9 +8353,9 @@ public abstract class EDDTable extends EDD {
         }
         writer.write(
             """
-                ];
-                </script>
-                """);
+            ];
+            </script>
+            """);
       }
 
       // ** write the table
@@ -8602,9 +8599,9 @@ public abstract class EDDTable extends EDD {
                 "mySubmit(true);")); // was ""));
         writer.write(
             """
-                  </td>
-                </tr>
-                """);
+              </td>
+            </tr>
+            """);
       }
       boolean zoomLatLon =
           resultsVariables.get(0).equals(EDV.LON_NAME)
@@ -9595,9 +9592,9 @@ public abstract class EDDTable extends EDD {
       if (drawLinesAndMarkers || drawMarkers)
         writer.write(
             """
-                            q2 += "\\x26.marker=" + d.f1.mType.selectedIndex + "%7C" +\s
-                              d.f1.mSize.options[d.f1.mSize.selectedIndex].text;\s
-                        """);
+                q2 += "\\x26.marker=" + d.f1.mType.selectedIndex + "%7C" +\s
+                  d.f1.mSize.options[d.f1.mSize.selectedIndex].text;\s
+            """);
       writer.write(
           "    q2 += \"\\x26.color=0x\"; \n"
               + "    for (var rb = 0; rb < "
@@ -9609,32 +9606,32 @@ public abstract class EDDTable extends EDD {
       if (drawLinesAndMarkers || drawMarkers)
         writer.write(
             """
-                            var tpc = d.f1.pc.options[d.f1.pc.selectedIndex].text;
-                            q2 += "\\x26.colorBar=" + d.f1.p.options[d.f1.p.selectedIndex].text + "%7C" +\s
-                              (tpc.length > 0? tpc.charAt(0) : "") + "%7C" +\s
-                              d.f1.ps.options[d.f1.ps.selectedIndex].text + "%7C" +\s
-                              d.f1.pMin.value + "%7C" + d.f1.pMax.value + "%7C" +\s
-                              d.f1.pSec.options[d.f1.pSec.selectedIndex].text;\s
-                        """);
+                var tpc = d.f1.pc.options[d.f1.pc.selectedIndex].text;
+                q2 += "\\x26.colorBar=" + d.f1.p.options[d.f1.p.selectedIndex].text + "%7C" +\s
+                  (tpc.length > 0? tpc.charAt(0) : "") + "%7C" +\s
+                  d.f1.ps.options[d.f1.ps.selectedIndex].text + "%7C" +\s
+                  d.f1.pMin.value + "%7C" + d.f1.pMax.value + "%7C" +\s
+                  d.f1.pSec.options[d.f1.pSec.selectedIndex].text;\s
+            """);
       if (drawVectors)
         writer.write(
             "    if (d.f1.vec.value.length > 0) q2 += \"\\x26.vec=\" + d.f1.vec.value; \n");
       if (showLandOption)
         writer.write(
             """
-                            if (d.f1.land.selectedIndex > 0)
-                              q2 += "\\x26.land=" + d.f1.land.options[d.f1.land.selectedIndex].text;\s
-                        """);
+                if (d.f1.land.selectedIndex > 0)
+                  q2 += "\\x26.land=" + d.f1.land.options[d.f1.land.selectedIndex].text;\s
+            """);
       if (true)
         writer.write(
             """
-                            var yRMin=d.f1.yRangeMin.value;\s
-                            var yRMax=d.f1.yRangeMax.value;\s
-                            var yRAsc=d.f1.yRangeAscending.selectedIndex;\s
-                            var yScl =d.f1.yScale.options[d.f1.yScale.selectedIndex].text;\s
-                            if (yRMin.length > 0 || yRMax.length > 0 || yRAsc == 1 || yScl.length > 0)
-                              q2 += "\\x26.yRange=" + yRMin + "%7C" + yRMax + "%7C" + (yRAsc==0) + "%7C" + yScl;\s
-                        """);
+                var yRMin=d.f1.yRangeMin.value;\s
+                var yRMax=d.f1.yRangeMax.value;\s
+                var yRAsc=d.f1.yRangeAscending.selectedIndex;\s
+                var yScl =d.f1.yScale.options[d.f1.yScale.selectedIndex].text;\s
+                if (yRMin.length > 0 || yRMax.length > 0 || yRAsc == 1 || yScl.length > 0)
+                  q2 += "\\x26.yRange=" + yRMin + "%7C" + yRMax + "%7C" + (yRAsc==0) + "%7C" + yScl;\s
+            """);
       // always add .bgColor to graphQuery so this ERDDAP's setting overwrites remote ERDDAP's
       writer.write(
           "    q2 += \"&.bgColor=" + String2.to0xHexString(bgColor.getRGB(), 8) + "\"; \n");
@@ -9773,10 +9770,10 @@ public abstract class EDDTable extends EDD {
       if (debugMode) String2.log("respondToGraphQuery 8");
       writer.write(
           """
-              </td></tr>
-              </table>
+          </td></tr>
+          </table>
 
-              """);
+          """);
 
       // end form
       writer.write(widgets.endForm());
@@ -10451,9 +10448,9 @@ public abstract class EDDTable extends EDD {
       // then write DAP instructions
       writer.write(
           """
-              <br>&nbsp;
-              <hr>
-              """);
+          <br>&nbsp;
+          <hr>
+          """);
       writeGeneralDapHtmlInstructions(language, tErddapUrl, writer, false);
 
       writer.write("</div>\n");
@@ -11186,9 +11183,9 @@ public abstract class EDDTable extends EDD {
 
       writer.write(
           """
-              </table>
+          </table>
 
-              """);
+          """);
 
       // View the graph and/or data?
       writer.write(
@@ -12322,10 +12319,11 @@ public abstract class EDDTable extends EDD {
     if (count >= 2)
       throw new RuntimeException(
           """
-                      Unable to create subsetVariablesDataTable. (in danger of stack overflow)
-                      (Perhaps the original, admin-provided subset file in \
-                      [tomcat]/content/erddap/subset/
-                      wasn't found or couldn't be read.)""");
+          Unable to create subsetVariablesDataTable. (in danger of stack overflow)
+          (Perhaps the original, admin-provided subset file in \
+          [tomcat]/content/erddap/subset/
+          wasn't found or couldn't be read.)\
+          """);
 
     // else request the data for the subsetTable from the source
     if (reallyVerbose)
@@ -13913,9 +13911,9 @@ public abstract class EDDTable extends EDD {
     if (allSections || String2.indexOf(sectionOptions, section_Contents) >= 0) {
       writer.write(
           """
-                <Contents>
-                  <ObservationOfferingList>
-              """);
+            <Contents>
+              <ObservationOfferingList>
+          """);
 
       // IOOS Template says to offer network-all, not individual stations
       writer.write(
@@ -14100,9 +14098,9 @@ public abstract class EDDTable extends EDD {
 
       writer.write(
           """
-                  </ObservationOfferingList>
-                </Contents>
-              """);
+              </ObservationOfferingList>
+            </Contents>
+          """);
     } // end of section_Contents
 
     // end of getCapabilities
@@ -14226,10 +14224,10 @@ public abstract class EDDTable extends EDD {
 
     writer.write(
         """
-                        </swe:CompositePhenomenon>
-                      </gml:definitionMember>
-                    </gml:Dictionary>
-                    """);
+            </swe:CompositePhenomenon>
+          </gml:definitionMember>
+        </gml:Dictionary>
+        """);
 
     writer.flush();
   }
@@ -14534,9 +14532,9 @@ public abstract class EDDTable extends EDD {
     // components   (an sml:component for each sensor)
     writer.write(
         """
-                  <sml:components>
-                    <sml:ComponentList>
-            """);
+              <sml:components>
+                <sml:ComponentList>
+        """);
 
     // a component for each variable
     /*            {
@@ -14626,27 +14624,27 @@ public abstract class EDDTable extends EDD {
           writer.write("                      <swe:uom code=\"" + edv.ucumUnits() + "\" />\n");
         writer.write(
             """
-                                    </swe:Quantity>
-                                  </sml:output>
-                """);
+                                </swe:Quantity>
+                              </sml:output>
+            """);
       }
       writer.write(
           """
-                                      </sml:OutputList>
-                                    </sml:outputs>
-                                  </sml:System>
-                                </sml:component>
-                      """);
+                          </sml:OutputList>
+                        </sml:outputs>
+                      </sml:System>
+                    </sml:component>
+          """);
     }
 
     writer.write(
         """
-                            </sml:ComponentList>
-                          </sml:components>
-                        </sml:System>
-                      </sml:member>
-                    </sml:SensorML>
-                    """);
+                </sml:ComponentList>
+              </sml:components>
+            </sml:System>
+          </sml:member>
+        </sml:SensorML>
+        """);
 
     /*   * <p>This seeks to mimic IOOS SOS servers like ndbcSosWind.
          * See https://sdf.ndbc.noaa.gov/sos/ .
@@ -15639,24 +15637,24 @@ public abstract class EDDTable extends EDD {
 
       writer.write(
           """
-                                          </gml:valueComponents>
-                                        </ioos:ContextArray>
-                                      </gml:valueComponents>
-                                    </ioos:CompositeContext>
-                      """);
+                              </gml:valueComponents>
+                            </ioos:ContextArray>
+                          </gml:valueComponents>
+                        </ioos:CompositeContext>
+          """);
 
       offering = keepBitset.nextSetBit(offering + 1);
     } // end of offering loop
 
     writer.write(
         """
-                                </gml:valueComponents>
-                              </ioos:ContextArray>
-                            </gml:valueComponents>
-                          </ioos:CompositeContext>
-                        </om:Process>
-                      </om:procedure>
-                    """);
+                    </gml:valueComponents>
+                  </ioos:ContextArray>
+                </gml:valueComponents>
+              </ioos:CompositeContext>
+            </om:Process>
+          </om:procedure>
+        """);
 
     writer.write(
         // use a local phenomenaDictionary
@@ -16017,16 +16015,16 @@ public abstract class EDDTable extends EDD {
         }
         writer.write(
             """
-                                            </gml:valueComponents>
-                                          </ioos:ContextArray>
-                        """);
+                                </gml:valueComponents>
+                              </ioos:ContextArray>
+            """);
       }
 
       writer.write(
           """
-                                      </gml:valueComponents>
-                                    </ioos:CompositeContext>
-                      """);
+                          </gml:valueComponents>
+                        </ioos:CompositeContext>
+          """);
 
       firstStationRow = nextFirstStationRow;
       prevID = currID;
@@ -16349,15 +16347,15 @@ public abstract class EDDTable extends EDD {
         if (nTimesThisTime > 1)
           writer.write(
               """
-                                                    </gml:valueComponents>
-                                                  </ioos:ValueArray">
-                          """);
+                                        </gml:valueComponents>
+                                      </ioos:ValueArray">
+              """);
 
         writer.write(
             """
-                                              </gml:valueComponents>
-                                            </ioos:Composite>
-                        """);
+                                  </gml:valueComponents>
+                                </ioos:Composite>
+            """);
 
         // prepare for next time value
         sTimeStartRow = sRow + 1;
@@ -16366,11 +16364,11 @@ public abstract class EDDTable extends EDD {
       // end of station info
       writer.write(
           """
-                                        </gml:valueComponents>
-                                      </ioos:Array>
-                                    </gml:valueComponents>
-                                  </ioos:Composite>
-                      """);
+                            </gml:valueComponents>
+                          </ioos:Array>
+                        </gml:valueComponents>
+                      </ioos:Composite>
+          """);
 
       firstStationRow = nextFirstStationRow;
       prevID = currID;
@@ -16378,13 +16376,13 @@ public abstract class EDDTable extends EDD {
 
     writer.write(
         """
-                              </gml:valueComponents>
-                            </ioos:Array>
-                          </gml:valueComponents>
-                        </ioos:Composite>
-                      </om:result>
-                    </om:CompositeObservation>
-                    """);
+                  </gml:valueComponents>
+                </ioos:Array>
+              </gml:valueComponents>
+            </ioos:Composite>
+          </om:result>
+        </om:CompositeObservation>
+        """);
 
     // temporary
     // if (reallyVerbose) String2.log(table.saveAsCsvASCIIString());
@@ -16576,9 +16574,9 @@ public abstract class EDDTable extends EDD {
               + "    </gml:Envelope>\n");
     writer.write(
         """
-              </gml:location>
-              <om:time>
-            """);
+          </gml:location>
+          <om:time>
+        """);
     if (minTime.compareTo(maxTime) == 0)
       writer.write(
           // use TimeInstant for a single measurement
@@ -16719,21 +16717,21 @@ public abstract class EDDTable extends EDD {
       }
       writer.write(
           """
-                                              </swe:Quantity>
-                                          </swe:field>
-                      """);
+                                  </swe:Quantity>
+                              </swe:field>
+          """);
     }
     writer.write(
         """
-                                    </swe:DataRecord>
-                                </swe:components>
-                                <swe:encoding>
-                                    <swe:AsciiBlock tokenSeparator="," blockSeparator=" " decimalSeparator="."/>
-                                </swe:encoding>
-                            </swe:DataBlockDefinition>
-                        </om:resultDefinition>
-                        <om:result>\
-                    """);
+                        </swe:DataRecord>
+                    </swe:components>
+                    <swe:encoding>
+                        <swe:AsciiBlock tokenSeparator="," blockSeparator=" " decimalSeparator="."/>
+                    </swe:encoding>
+                </swe:DataBlockDefinition>
+            </om:resultDefinition>
+            <om:result>\
+        """);
 
     // rows of data
     String mvString = ""; // 2009-09-21 Eric Bridger says Oostethys servers use ""
@@ -17364,9 +17362,9 @@ public abstract class EDDTable extends EDD {
     writer.write(".\n");
     writer.write(
         """
-            <br>The image file formats are:
-            <ul>
-            """);
+        <br>The image file formats are:
+        <ul>
+        """);
 
     // image: kml
     writer.write(
@@ -17390,10 +17388,10 @@ public abstract class EDDTable extends EDD {
               + "</a>");
       writer.write(
           """
-                      .
-                        <br>(For many datasets, requesting data for all stations will time out,
-                        <br>or fail for some other reason.)
-                      """);
+          .
+            <br>(For many datasets, requesting data for all stations will time out,
+            <br>or fail for some other reason.)
+          """);
     }
 
     // image: all stations, 1 var
@@ -17420,10 +17418,10 @@ public abstract class EDDTable extends EDD {
                 + "</a>");
       writer.write(
           """
-                      .
-                        <br>(For many datasets, requesting data for all stations will time out,
-                        <br>or fail for some other reason.)
-                      """);
+          .
+            <br>(For many datasets, requesting data for all stations will time out,
+            <br>or fail for some other reason.)
+          """);
     }
 
     // image: all stations, 2 var: vectors
@@ -17452,20 +17450,20 @@ public abstract class EDDTable extends EDD {
                 + "</a>");
       writer.write(
           """
-                      .
-                        <br>(For many datasets, requesting data for all stations will timeout,
-                        <br>or fail for some other reason.)
-                      """);
+          .
+            <br>(For many datasets, requesting data for all stations will timeout,
+            <br>or fail for some other reason.)
+          """);
     }
 
     // image: 1 station, 1 var
     writer.write(
         """
-                    <li><a class="selfLink" id="timeSeries" href="#timeSeries" rel="bookmark"><strong>Time Series</strong></a>
-                      - If the request's <kbd>offering</kbd> is a specific station
-                      <br>and the <kbd>observedProperty</kbd> is one simple phenomenon,
-                      <br>you will get a time series graph (with data from the time range you request).
-                    """);
+        <li><a class="selfLink" id="timeSeries" href="#timeSeries" rel="bookmark"><strong>Time Series</strong></a>
+          - If the request's <kbd>offering</kbd> is a specific station
+          <br>and the <kbd>observedProperty</kbd> is one simple phenomenon,
+          <br>you will get a time series graph (with data from the time range you request).
+        """);
     if (fdv < 0) {
       writer.write("  <br>Sorry, there are no examples for this dataset.\n");
     } else {
@@ -17486,11 +17484,11 @@ public abstract class EDDTable extends EDD {
     // image: 1 station, scatterplot
     writer.write(
         """
-                    <li><a class="selfLink" id="scatterplot" href="#scatterplot" rel="bookmark"><strong>Scatter Plot / Phase Plot</strong></a>
-                      - If the request's <kbd>offering</kbd> is a specific station
-                      <br>and the <kbd>observedProperty</kbd> lists two simple phenomenon with the different units,
-                      <br>you will get a scatter plot (with data from the time range you request).
-                    """);
+        <li><a class="selfLink" id="scatterplot" href="#scatterplot" rel="bookmark"><strong>Scatter Plot / Phase Plot</strong></a>
+          - If the request's <kbd>offering</kbd> is a specific station
+          <br>and the <kbd>observedProperty</kbd> lists two simple phenomenon with the different units,
+          <br>you will get a scatter plot (with data from the time range you request).
+        """);
     if (dvu < 0) writer.write("  <br>Sorry, there are no examples for this dataset.\n");
     else {
       writer.write("  <br>For example:");
@@ -17510,13 +17508,13 @@ public abstract class EDDTable extends EDD {
     // image: 1 station, 2 var - sticks
     writer.write(
         """
-                    <li><a class="selfLink" id="sticks" href="#sticks" rel="bookmark"><strong>Sticks</strong></a>\
-                      - If the request's <kbd>offering</kbd> is a specific station
-                      <br>and the <kbd>observedProperty</kbd> lists two simple phenomenon with the same units
-                      <br>(representing the x and y components of a vector),
-                      <br>you will get a sticks graph (with data from the time range you request).
-                      <br>Each stick is a vector associated with one time point.
-                    """);
+        <li><a class="selfLink" id="sticks" href="#sticks" rel="bookmark"><strong>Sticks</strong></a>\
+          - If the request's <kbd>offering</kbd> is a specific station
+          <br>and the <kbd>observedProperty</kbd> lists two simple phenomenon with the same units
+          <br>(representing the x and y components of a vector),
+          <br>you will get a sticks graph (with data from the time range you request).
+          <br>Each stick is a vector associated with one time point.
+        """);
     if (dvu < 0) writer.write("  <br>Sorry, there are no examples for this dataset.\n");
     else {
       writer.write("  <br>For example:");
@@ -17535,10 +17533,10 @@ public abstract class EDDTable extends EDD {
 
     writer.write(
         """
-                    </ul>
-                    (These examples were computer-generated, so they may not work well.)
+        </ul>
+        (These examples were computer-generated, so they may not work well.)
 
-                    """);
+        """);
 
     /*
     //responseMode=out-of-band
@@ -17716,11 +17714,11 @@ public abstract class EDDTable extends EDD {
     }
     writer.write(
         """
-                          <br>(The first two data responseFormat options are synonyms for the
-                          <br>IOOS SOS XML format.)
-                          <br>The image responseFormats are:
-                          <br>\
-                    """);
+              <br>(The first two data responseFormat options are synonyms for the
+              <br>IOOS SOS XML format.)
+              <br>The image responseFormats are:
+              <br>\
+        """);
     for (int f = 0; f < sosImageResponseFormats.size(); f++) {
       if (f > 0) writer.write(", ");
       writer.write("\"" + SSR.minimalPercentEncode(sosImageResponseFormats.get(f)) + "\"");
@@ -18134,9 +18132,9 @@ public abstract class EDDTable extends EDD {
 
     writer.write(
         """
-                  </citeinfo>
-                </citation>
-            """);
+              </citeinfo>
+            </citation>
+        """);
 
     // description
     writer.write(
@@ -18545,9 +18543,9 @@ public abstract class EDDTable extends EDD {
 
     writer.write(
         """
-                </lineage>
-              </dataqual>
-            """);
+            </lineage>
+          </dataqual>
+        """);
 
     // Spatial Data Organization information  (very different for EDDTable and EDDGrid)
     writer.write(
@@ -18725,10 +18723,10 @@ public abstract class EDDTable extends EDD {
 
     writer.write(
         """
-                  <fees>None</fees>
-                </stdorder>
-              </distinfo>
-            """);
+              <fees>None</fees>
+            </stdorder>
+          </distinfo>
+        """);
 
     writer.write(
         "  <metainfo>\n"
@@ -19149,34 +19147,34 @@ public abstract class EDDTable extends EDD {
             (altEdv == null && depthEdv == null
                 ? ""
                 : """
-                          <gmd:axisDimensionProperties>
-                            <gmd:MD_Dimension>
-                              <gmd:dimensionName>
-                                <gmd:MD_DimensionNameTypeCode \
-                    codeList="https://data.noaa.gov/resources/iso19139/schema/resources/Codelist/gmxCodelists.xml#gmd:MD_DimensionNameTypeCode" \
-                    codeListValue="vertical">vertical</gmd:MD_DimensionNameTypeCode>
-                              </gmd:dimensionName>
-                              <gmd:dimensionSize gco:nilReason="unknown"/>
-                            </gmd:MD_Dimension>
-                          </gmd:axisDimensionProperties>
-                    """)
+                      <gmd:axisDimensionProperties>
+                        <gmd:MD_Dimension>
+                          <gmd:dimensionName>
+                            <gmd:MD_DimensionNameTypeCode \
+                codeList="https://data.noaa.gov/resources/iso19139/schema/resources/Codelist/gmxCodelists.xml#gmd:MD_DimensionNameTypeCode" \
+                codeListValue="vertical">vertical</gmd:MD_DimensionNameTypeCode>
+                          </gmd:dimensionName>
+                          <gmd:dimensionSize gco:nilReason="unknown"/>
+                        </gmd:MD_Dimension>
+                      </gmd:axisDimensionProperties>
+                """)
             +
 
             // time is "temporal" dimension
             (timeEdv == null
                 ? ""
                 : """
-                          <gmd:axisDimensionProperties>
-                            <gmd:MD_Dimension>
-                              <gmd:dimensionName>
-                                <gmd:MD_DimensionNameTypeCode \
-                    codeList="https://data.noaa.gov/resources/iso19139/schema/resources/Codelist/gmxCodelists.xml#gmd:MD_DimensionNameTypeCode" \
-                    codeListValue="temporal">temporal</gmd:MD_DimensionNameTypeCode>
-                              </gmd:dimensionName>
-                              <gmd:dimensionSize gco:nilReason="unknown"/>
-                            </gmd:MD_Dimension>
-                          </gmd:axisDimensionProperties>
-                    """)
+                      <gmd:axisDimensionProperties>
+                        <gmd:MD_Dimension>
+                          <gmd:dimensionName>
+                            <gmd:MD_DimensionNameTypeCode \
+                codeList="https://data.noaa.gov/resources/iso19139/schema/resources/Codelist/gmxCodelists.xml#gmd:MD_DimensionNameTypeCode" \
+                codeListValue="temporal">temporal</gmd:MD_DimensionNameTypeCode>
+                          </gmd:dimensionName>
+                          <gmd:dimensionSize gco:nilReason="unknown"/>
+                        </gmd:MD_Dimension>
+                      </gmd:axisDimensionProperties>
+                """)
             +
 
             // cellGeometry
@@ -19523,9 +19521,9 @@ public abstract class EDDTable extends EDD {
           if (kar.size() > 0) {
             writer.write(
                 """
-                          <gmd:descriptiveKeywords>
-                            <gmd:MD_Keywords>
-                    """);
+                      <gmd:descriptiveKeywords>
+                        <gmd:MD_Keywords>
+                """);
 
             for (int i = 0; i < kar.size(); i++)
               writer.write(
@@ -19537,24 +19535,24 @@ public abstract class EDDTable extends EDD {
 
             writer.write(
                 """
-                                      <gmd:type>
-                                        <gmd:MD_KeywordTypeCode \
-                            codeList="https://data.noaa.gov/resources/iso19139/schema/resources/Codelist/gmxCodelists.xml#gmd:MD_KeywordTypeCode" \
-                            codeListValue="theme">theme</gmd:MD_KeywordTypeCode>
-                                      </gmd:type>
-                                      <gmd:thesaurusName gco:nilReason="unknown"/>
-                                    </gmd:MD_Keywords>
-                                  </gmd:descriptiveKeywords>
-                            """);
+                          <gmd:type>
+                            <gmd:MD_KeywordTypeCode \
+                codeList="https://data.noaa.gov/resources/iso19139/schema/resources/Codelist/gmxCodelists.xml#gmd:MD_KeywordTypeCode" \
+                codeListValue="theme">theme</gmd:MD_KeywordTypeCode>
+                          </gmd:type>
+                          <gmd:thesaurusName gco:nilReason="unknown"/>
+                        </gmd:MD_Keywords>
+                      </gmd:descriptiveKeywords>
+                """);
           }
 
           // gcmd keywords
           if (gcmdKeywords.size() > 0) {
             writer.write(
                 """
-                          <gmd:descriptiveKeywords>
-                            <gmd:MD_Keywords>
-                    """);
+                      <gmd:descriptiveKeywords>
+                        <gmd:MD_Keywords>
+                """);
 
             for (int i = 0; i < gcmdKeywords.size(); i++)
               writer.write(
@@ -19566,22 +19564,22 @@ public abstract class EDDTable extends EDD {
 
             writer.write(
                 """
-                                      <gmd:type>
-                                        <gmd:MD_KeywordTypeCode \
-                            codeList="https://data.noaa.gov/resources/iso19139/schema/resources/Codelist/gmxCodelists.xml#gmd:MD_KeywordTypeCode" \
-                            codeListValue="theme">theme</gmd:MD_KeywordTypeCode>
-                                      </gmd:type>
-                                      <gmd:thesaurusName>
-                                        <gmd:CI_Citation>
-                                          <gmd:title>
-                                            <gco:CharacterString>GCMD Science Keywords</gco:CharacterString>
-                                          </gmd:title>
-                                          <gmd:date gco:nilReason="unknown"/>
-                                        </gmd:CI_Citation>
-                                      </gmd:thesaurusName>
-                                    </gmd:MD_Keywords>
-                                  </gmd:descriptiveKeywords>
-                            """);
+                          <gmd:type>
+                            <gmd:MD_KeywordTypeCode \
+                codeList="https://data.noaa.gov/resources/iso19139/schema/resources/Codelist/gmxCodelists.xml#gmd:MD_KeywordTypeCode" \
+                codeListValue="theme">theme</gmd:MD_KeywordTypeCode>
+                          </gmd:type>
+                          <gmd:thesaurusName>
+                            <gmd:CI_Citation>
+                              <gmd:title>
+                                <gco:CharacterString>GCMD Science Keywords</gco:CharacterString>
+                              </gmd:title>
+                              <gmd:date gco:nilReason="unknown"/>
+                            </gmd:CI_Citation>
+                          </gmd:thesaurusName>
+                        </gmd:MD_Keywords>
+                      </gmd:descriptiveKeywords>
+                """);
           }
         }
 
@@ -19608,9 +19606,9 @@ public abstract class EDDTable extends EDD {
         if (standardNames.size() > 0) {
           writer.write(
               """
-                        <gmd:descriptiveKeywords>
-                          <gmd:MD_Keywords>
-                  """);
+                    <gmd:descriptiveKeywords>
+                      <gmd:MD_Keywords>
+              """);
           for (int sn = 0; sn < standardNames.size(); sn++)
             writer.write(
                 "          <gmd:keyword>\n"
@@ -19874,9 +19872,9 @@ public abstract class EDDTable extends EDD {
       if (ii == iiDataIdentification) {
         writer.write(
             """
-                      </gmd:extent>
-                    </gmd:MD_DataIdentification>
-                """);
+                  </gmd:extent>
+                </gmd:MD_DataIdentification>
+            """);
       }
 
       if (ii == iiERDDAP) {
@@ -20136,9 +20134,9 @@ public abstract class EDDTable extends EDD {
     }
     writer.write(
         """
-                </gmi:MI_CoverageDescription>
-              </gmd:contentInfo>
-            """);
+            </gmi:MI_CoverageDescription>
+          </gmd:contentInfo>
+        """);
 
     // distibutionInfo: erddap treats distributionInfo same as serviceInfo: use EDStatic.admin...
     //   ncISO uses creator

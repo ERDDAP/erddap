@@ -592,8 +592,8 @@ public class EDV {
 
   /**
    * This tries to extract scale_factor and add_offset attributes values from combinedAttributes and
-   * set scaleAddOffset accordingly. This removes the scale and addOffset attributes from source-
-   * add- and combinedAttributes. This sets destinationDataType and destinationDataPAType.
+   * set scaleAddOffset accordingly. This removes the scale and addOffset attributes from
+   * source-add- and combinedAttributes. This sets destinationDataType and destinationDataPAType.
    */
   protected void extractScaleAddOffset(int language) {
 

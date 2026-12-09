@@ -823,7 +823,6 @@ public class MetadataBuilder {
     }
     String project = attributes.getString(language, "project");
     if (project == null) project = attributes.getString(language, "institution");
-    ;
     String standardNameVocabulary = attributes.getString(language, "standard_name_vocabulary");
     if (keywords != null) {
       StringArray kar = StringArray.fromCSVNoBlanks(keywords);

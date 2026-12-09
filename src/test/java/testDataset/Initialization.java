@@ -24,15 +24,14 @@ public class Initialization {
 
     Runtime.getRuntime()
         .addShutdownHook(
-            new Thread(
-                () -> {
-                  try {
-                    System.out.println("Cleaning up files on JVM shutdown.");
-                    cleanup();
-                  } catch (Exception ignored) {
-                    System.out.println("Error deleting files");
-                  }
-                }));
+            new Thread(() -> {
+              try {
+                System.out.println("Cleaning up files on JVM shutdown.");
+                cleanup();
+              } catch (Exception ignored) {
+                System.out.println("Error deleting files");
+              }
+            }));
   }
 
   public static void cleanup() {

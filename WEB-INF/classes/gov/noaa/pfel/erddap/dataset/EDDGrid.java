@@ -2757,9 +2757,9 @@ public abstract class EDDGrid extends EDD {
             // then dap instructions
             writer.write(
                 """
-                            <br>&nbsp;
-                            <hr>
-                            """);
+                <br>&nbsp;
+                <hr>
+                """);
             writeGeneralDapHtmlInstructions(language, tErddapUrl, writer, false);
             writer.write("</div>\n");
             writer.write(EDStatic.endBodyHtml(request, language, tErddapUrl, loggedInAs));
@@ -3576,9 +3576,9 @@ public abstract class EDDGrid extends EDD {
                         + EDStatic.messages.get(Message.MAG_AXIS_VAR_HELP_GRID, language)));
         writer.write(
             """
-                  </td>
-                </tr>
-                """);
+              </td>
+            </tr>
+            """);
       }
 
       // end the Graph Type and vars table
@@ -3895,11 +3895,11 @@ public abstract class EDDGrid extends EDD {
         writer.write(widgets.select(paramName, "", 1, mSizes, mSize, ""));
         writer.write(
             """
-                </td>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                """);
+            </td>
+                <td></td>
+                <td></td>
+              </tr>
+            """);
 
         // add to graphQuery
         graphQuery.append("&.marker=" + SSR.minimalPercentEncode(mType + "|" + mSizes[mSize]));
@@ -3924,9 +3924,9 @@ public abstract class EDDGrid extends EDD {
         writer.write(widgets.color17("", paramName, "", colori, ""));
         writer.write(
             """
-                </td>
-                  </tr>
-                """);
+            </td>
+              </tr>
+            """);
 
         // add to graphQuery
         graphQuery.append("&.color=0x" + HtmlWidgets.PALETTE17.get(colori));
@@ -4004,9 +4004,9 @@ public abstract class EDDGrid extends EDD {
                 ""));
         writer.write(
             """
-                </td>
-                  </tr>
-                """);
+            </td>
+              </tr>
+            """);
 
         // new row
         paramName = "pMin";
@@ -4065,9 +4065,9 @@ public abstract class EDDGrid extends EDD {
                 ""));
         writer.write(
             """
-                </td>
-                  </tr>
-                """);
+            </td>
+              </tr>
+            """);
 
         // add to graphQuery
         graphQuery.append(
@@ -4109,13 +4109,13 @@ public abstract class EDDGrid extends EDD {
                 ""));
         writer.write(
             """
-                        </td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                          </tr>
-                        """);
+            </td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+              </tr>
+            """);
 
         // add to graphQuery
         if (vec.length() > 0) graphQuery.append("&.vec=" + SSR.minimalPercentEncode(vec));
@@ -4146,13 +4146,13 @@ public abstract class EDDGrid extends EDD {
                 ""));
         writer.write(
             """
-                        </td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        """);
+            </td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+            """);
 
         // add to graphQuery
         if (tLand > 0) graphQuery.append("&.land=" + SgtMap.drawLandMask_OPTIONS.get(tLand));
@@ -4269,12 +4269,12 @@ public abstract class EDDGrid extends EDD {
       // make javascript function to generate query    \\x26=& %5B=[ %5D=] %7C=|
       writer.write(
           """
-                      <script>\s
-                      function makeQuery(varsToo) {\s
-                        try {\s
-                          var d = document;\s
-                          var start, tv, c = "", q = "";\s
-                      """); // c=constraint  q=query
+          <script>\s
+          function makeQuery(varsToo) {\s
+            try {\s
+              var d = document;\s
+              var start, tv, c = "", q = "";\s
+          """); // c=constraint  q=query
       // gather constraints
       for (int av = 0; av < nAv; av++)
         writer.write(
@@ -4326,10 +4326,10 @@ public abstract class EDDGrid extends EDD {
       writer.write("    q += \"&.draw=\" + d.f1.draw.options[d.f1.draw.selectedIndex].text; \n");
       writer.write(
           """
-                          if (varsToo) {\s
-                            q += "&.vars=" + d.f1.var0.options[d.f1.var0.selectedIndex].text +\s
-                              "%7C" + d.f1.var1.options[d.f1.var1.selectedIndex].text;\s
-                      """);
+              if (varsToo) {\s
+                q += "&.vars=" + d.f1.var0.options[d.f1.var0.selectedIndex].text +\s
+                  "%7C" + d.f1.var1.options[d.f1.var1.selectedIndex].text;\s
+          """);
       if (nVars >= 3)
         writer.write("      q += \"%7C\" + d.f1.var2.options[d.f1.var2.selectedIndex].text; \n");
       if (nVars >= 4)
@@ -4338,9 +4338,9 @@ public abstract class EDDGrid extends EDD {
       if (drawLinesAndMarkers || drawMarkers)
         writer.write(
             """
-                            q += "&.marker=" + d.f1.mType.selectedIndex + "%7C" +\s
-                              d.f1.mSize.options[d.f1.mSize.selectedIndex].text;\s
-                        """);
+                q += "&.marker=" + d.f1.mType.selectedIndex + "%7C" +\s
+                  d.f1.mSize.options[d.f1.mSize.selectedIndex].text;\s
+            """);
       if (drawLines || drawLinesAndMarkers || drawMarkers || drawSticks || drawVectors)
         writer.write(
             "    q += \"&.color=0x\"; \n"
@@ -4353,13 +4353,13 @@ public abstract class EDDGrid extends EDD {
       if (drawLinesAndMarkers || drawMarkers || drawSurface)
         writer.write(
             """
-                            var tpc = d.f1.pc.options[d.f1.pc.selectedIndex].text;
-                            q += "&.colorBar=" + d.f1.p.options[d.f1.p.selectedIndex].text + "%7C" +\s
-                              (tpc.length > 0? tpc.charAt(0) : "") + "%7C" +\s
-                              d.f1.ps.options[d.f1.ps.selectedIndex].text + "%7C" +\s
-                              d.f1.pMin.value + "%7C" + d.f1.pMax.value + "%7C" +\s
-                              d.f1.pSec.options[d.f1.pSec.selectedIndex].text;\s
-                        """);
+                var tpc = d.f1.pc.options[d.f1.pc.selectedIndex].text;
+                q += "&.colorBar=" + d.f1.p.options[d.f1.p.selectedIndex].text + "%7C" +\s
+                  (tpc.length > 0? tpc.charAt(0) : "") + "%7C" +\s
+                  d.f1.ps.options[d.f1.ps.selectedIndex].text + "%7C" +\s
+                  d.f1.pMin.value + "%7C" + d.f1.pMax.value + "%7C" +\s
+                  d.f1.pSec.options[d.f1.pSec.selectedIndex].text;\s
+            """);
       if (drawVectors)
         writer.write("    if (d.f1.vec.value.length > 0) q += \"&.vec=\" + d.f1.vec.value; \n");
       if (drawSurface && isMap)
@@ -4369,13 +4369,13 @@ public abstract class EDDGrid extends EDD {
       if (true)
         writer.write(
             """
-                            var yRMin=d.f1.yRangeMin.value;\s
-                            var yRMax=d.f1.yRangeMax.value;\s
-                            var yRAsc=d.f1.yRangeAscending.selectedIndex;\s
-                            var yScl =d.f1.yScale.options[d.f1.yScale.selectedIndex].text;\s
-                            if (yRMin.length > 0 || yRMax.length > 0 || yRAsc == 1 || yScl.length > 0)
-                              q += "\\x26.yRange=" + yRMin + "%7C" + yRMax + "%7C" + (yRAsc==0) + "%7C" + yScl;\s
-                        """);
+                var yRMin=d.f1.yRangeMin.value;\s
+                var yRMax=d.f1.yRangeMax.value;\s
+                var yRAsc=d.f1.yRangeAscending.selectedIndex;\s
+                var yScl =d.f1.yScale.options[d.f1.yScale.selectedIndex].text;\s
+                if (yRMin.length > 0 || yRMax.length > 0 || yRAsc == 1 || yScl.length > 0)
+                  q += "\\x26.yRange=" + yRMin + "%7C" + yRMax + "%7C" + (yRAsc==0) + "%7C" + yScl;\s
+            """);
       if (zoomTime)
         writer.write(
             "    q += \"&.timeRange=\" + d.f1.timeN.value + \",\" + d.f1.timeUnits.value; \n");
@@ -4514,10 +4514,10 @@ public abstract class EDDGrid extends EDD {
               + ")\n");
       writer.write(
           """
-              </td></tr>
-              </table>
+          </td></tr>
+          </table>
 
-              """);
+          """);
 
       // end form
       writer.write(widgets.endForm());
@@ -5297,9 +5297,9 @@ public abstract class EDDGrid extends EDD {
       // then write DAP instructions
       writer.write(
           """
-              <br>&nbsp;
-              <hr>
-              """);
+          <br>&nbsp;
+          <hr>
+          """);
       writeGeneralDapHtmlInstructions(language, tErddapUrl, writer, false);
 
       // the javascript for the sliders
@@ -6772,11 +6772,8 @@ public abstract class EDDGrid extends EDD {
         EDD.getFileTypeOptions(true /* isGrid */, FileCategory.BOTH);
     List<String> fileTypeDescriptions =
         availableFileTypes.stream()
-            .map(
-                fileTypeInfo ->
-                    fileTypeInfo.getFileTypeName()
-                        + " - "
-                        + fileTypeInfo.getGridDescription(language))
+            .map(fileTypeInfo ->
+                fileTypeInfo.getFileTypeName() + " - " + fileTypeInfo.getGridDescription(language))
             .toList();
     int defaultIndex =
         availableFileTypes.stream()
@@ -8757,9 +8754,9 @@ public abstract class EDDGrid extends EDD {
 
       writer.write(
           """
-                </ContentMetadata>
-              </WCS_Capabilities>
-              """);
+            </ContentMetadata>
+          </WCS_Capabilities>
+          """);
 
       // **** getCapabilities 1.1.2
       // based on WCS 1.1.2 spec, Annex C
@@ -9006,15 +9003,15 @@ public abstract class EDDGrid extends EDD {
       if (version == null) version = "1.0.0";
       writer.write( // WCS 1.0.0
           """
-                      <?xml version="1.0" encoding="UTF-8"?>
-                      <CoverageDescription version="1.0.0"
-                        xmlns="http://www.opengis.net/wcs"
-                        xmlns:xlink="https://www.w3.org/1999/xlink"
-                        xmlns:gml="http://www.opengis.net/gml"
-                        xmlns:xsi="https://www.w3.org/2001/XMLSchema-instance"
-                        xsi:schemaLocation="http://www.opengis.net/wcs http://schemas.opengis.net/wcs/1.0.0/describeCoverage.xsd"
-                        >
-                      """);
+          <?xml version="1.0" encoding="UTF-8"?>
+          <CoverageDescription version="1.0.0"
+            xmlns="http://www.opengis.net/wcs"
+            xmlns:xlink="https://www.w3.org/1999/xlink"
+            xmlns:gml="http://www.opengis.net/gml"
+            xmlns:xsi="https://www.w3.org/2001/XMLSchema-instance"
+            xsi:schemaLocation="http://www.opengis.net/wcs http://schemas.opengis.net/wcs/1.0.0/describeCoverage.xsd"
+            >
+          """);
 
       // for each requested
       //// ???
@@ -9104,11 +9101,11 @@ public abstract class EDDGrid extends EDD {
             rsPrinted = true;
             writer.write(
                 """
-                                        <rangeSet>
-                                          <RangeSet>
-                                            <name>RangeSetName</name>
-                                            <label>RangeSetLabel</label>
-                                    """);
+                    <rangeSet>
+                      <RangeSet>
+                        <name>RangeSetName</name>
+                        <label>RangeSetLabel</label>
+                """);
           }
 
           EDVGridAxis edvga = axisVariables[av];
@@ -9155,29 +9152,29 @@ public abstract class EDDGrid extends EDD {
         if (rsPrinted)
           writer.write(
               """
-                          </RangeSet>
-                        </rangeSet>
-                    """);
+                    </RangeSet>
+                  </rangeSet>
+              """);
 
         writer.write(
             """
-                                <supportedCRSs>
-                                  <requestCRSs>urn:ogc:def:crs:EPSG:4326</requestCRSs>
-                                  <responseCRSs>urn:ogc:def:crs:EPSG:4326</responseCRSs>
-                                  <nativeCRSs>urn:ogc:def:crs:EPSG:4326</nativeCRSs>
-                                </supportedCRSs>
-                                <supportedFormats>
-                            """);
+                <supportedCRSs>
+                  <requestCRSs>urn:ogc:def:crs:EPSG:4326</requestCRSs>
+                  <responseCRSs>urn:ogc:def:crs:EPSG:4326</responseCRSs>
+                  <nativeCRSs>urn:ogc:def:crs:EPSG:4326</nativeCRSs>
+                </supportedCRSs>
+                <supportedFormats>
+            """);
         for (int f = 0; f < wcsRequestFormats100.size(); f++)
           writer.write("      <formats>" + wcsRequestFormats100.get(f) + "</formats>\n");
         writer.write(
             """
-                                </supportedFormats>
-                                <supportedInterpolations>
-                                  <interpolationMethod>none</interpolationMethod>
-                                </supportedInterpolations>
-                              </CoverageOffering>
-                            """);
+                </supportedFormats>
+                <supportedInterpolations>
+                  <interpolationMethod>none</interpolationMethod>
+                </supportedInterpolations>
+              </CoverageOffering>
+            """);
       } // end of cov loop
 
       writer.write("</CoverageDescription>\n");
@@ -10639,9 +10636,9 @@ public abstract class EDDGrid extends EDD {
 
     writer.write(
         """
-                  </citeinfo>
-                </citation>
-            """);
+              </citeinfo>
+            </citation>
+        """);
 
     // description
     writer.write(
@@ -11061,9 +11058,9 @@ public abstract class EDDGrid extends EDD {
 
     writer.write(
         """
-                </lineage>
-              </dataqual>
-            """);
+            </lineage>
+          </dataqual>
+        """);
 
     // Spatial Data Organization information
     writer.write(
@@ -11270,10 +11267,10 @@ public abstract class EDDGrid extends EDD {
 
     writer.write(
         """
-                  <fees>None</fees>
-                </stdorder>
-              </distinfo>
-            """);
+              <fees>None</fees>
+            </stdorder>
+          </distinfo>
+        """);
 
     writer.write(
         "  <metainfo>\n"
@@ -11796,15 +11793,15 @@ public abstract class EDDGrid extends EDD {
     // cellGeometry
     writer.write(
         """
-                          <gmd:cellGeometry>
-                            <gmd:MD_CellGeometryCode \
-                    codeList="https://data.noaa.gov/resources/iso19139/schema/resources/Codelist/gmxCodelists.xml#gmd:MD_CellGeometryCode" \
-                    codeListValue="area">area</gmd:MD_CellGeometryCode>
-                          </gmd:cellGeometry>
-                          <gmd:transformationParameterAvailability gco:nilReason="unknown"/>
-                        </gmd:MD_GridSpatialRepresentation>
-                      </gmd:spatialRepresentationInfo>
-                    """);
+              <gmd:cellGeometry>
+                <gmd:MD_CellGeometryCode \
+        codeList="https://data.noaa.gov/resources/iso19139/schema/resources/Codelist/gmxCodelists.xml#gmd:MD_CellGeometryCode" \
+        codeListValue="area">area</gmd:MD_CellGeometryCode>
+              </gmd:cellGeometry>
+              <gmd:transformationParameterAvailability gco:nilReason="unknown"/>
+            </gmd:MD_GridSpatialRepresentation>
+          </gmd:spatialRepresentationInfo>
+        """);
 
     // *** IdentificationInfo loop
     int iiDataIdentification = 0;
@@ -12132,9 +12129,9 @@ public abstract class EDDGrid extends EDD {
           if (kar.size() > 0) {
             writer.write(
                 """
-                          <gmd:descriptiveKeywords>
-                            <gmd:MD_Keywords>
-                    """);
+                      <gmd:descriptiveKeywords>
+                        <gmd:MD_Keywords>
+                """);
 
             for (int i = 0; i < kar.size(); i++)
               writer.write(
@@ -12146,24 +12143,24 @@ public abstract class EDDGrid extends EDD {
 
             writer.write(
                 """
-                                      <gmd:type>
-                                        <gmd:MD_KeywordTypeCode \
-                            codeList="https://data.noaa.gov/resources/iso19139/schema/resources/Codelist/gmxCodelists.xml#gmd:MD_KeywordTypeCode" \
-                            codeListValue="theme">theme</gmd:MD_KeywordTypeCode>
-                                      </gmd:type>
-                                      <gmd:thesaurusName gco:nilReason="unknown"/>
-                                    </gmd:MD_Keywords>
-                                  </gmd:descriptiveKeywords>
-                            """);
+                          <gmd:type>
+                            <gmd:MD_KeywordTypeCode \
+                codeList="https://data.noaa.gov/resources/iso19139/schema/resources/Codelist/gmxCodelists.xml#gmd:MD_KeywordTypeCode" \
+                codeListValue="theme">theme</gmd:MD_KeywordTypeCode>
+                          </gmd:type>
+                          <gmd:thesaurusName gco:nilReason="unknown"/>
+                        </gmd:MD_Keywords>
+                      </gmd:descriptiveKeywords>
+                """);
           }
 
           // gcmd keywords
           if (gcmdKeywords.size() > 0) {
             writer.write(
                 """
-                          <gmd:descriptiveKeywords>
-                            <gmd:MD_Keywords>
-                    """);
+                      <gmd:descriptiveKeywords>
+                        <gmd:MD_Keywords>
+                """);
 
             for (int i = 0; i < gcmdKeywords.size(); i++)
               writer.write(
@@ -12175,22 +12172,22 @@ public abstract class EDDGrid extends EDD {
 
             writer.write(
                 """
-                                      <gmd:type>
-                                        <gmd:MD_KeywordTypeCode \
-                            codeList="https://data.noaa.gov/resources/iso19139/schema/resources/Codelist/gmxCodelists.xml#gmd:MD_KeywordTypeCode" \
-                            codeListValue="theme">theme</gmd:MD_KeywordTypeCode>
-                                      </gmd:type>
-                                      <gmd:thesaurusName>
-                                        <gmd:CI_Citation>
-                                          <gmd:title>
-                                            <gco:CharacterString>GCMD Science Keywords</gco:CharacterString>
-                                          </gmd:title>
-                                          <gmd:date gco:nilReason="unknown"/>
-                                        </gmd:CI_Citation>
-                                      </gmd:thesaurusName>
-                                    </gmd:MD_Keywords>
-                                  </gmd:descriptiveKeywords>
-                            """);
+                          <gmd:type>
+                            <gmd:MD_KeywordTypeCode \
+                codeList="https://data.noaa.gov/resources/iso19139/schema/resources/Codelist/gmxCodelists.xml#gmd:MD_KeywordTypeCode" \
+                codeListValue="theme">theme</gmd:MD_KeywordTypeCode>
+                          </gmd:type>
+                          <gmd:thesaurusName>
+                            <gmd:CI_Citation>
+                              <gmd:title>
+                                <gco:CharacterString>GCMD Science Keywords</gco:CharacterString>
+                              </gmd:title>
+                              <gmd:date gco:nilReason="unknown"/>
+                            </gmd:CI_Citation>
+                          </gmd:thesaurusName>
+                        </gmd:MD_Keywords>
+                      </gmd:descriptiveKeywords>
+                """);
           }
         }
 
@@ -12217,9 +12214,9 @@ public abstract class EDDGrid extends EDD {
         if (standardNames.size() > 0) {
           writer.write(
               """
-                        <gmd:descriptiveKeywords>
-                          <gmd:MD_Keywords>
-                  """);
+                    <gmd:descriptiveKeywords>
+                      <gmd:MD_Keywords>
+              """);
           for (int sn = 0; sn < standardNames.size(); sn++)
             writer.write(
                 "          <gmd:keyword>\n"
@@ -12455,9 +12452,9 @@ public abstract class EDDGrid extends EDD {
       if (ii == iiDataIdentification) {
         writer.write(
             """
-                      </gmd:extent>
-                    </gmd:MD_DataIdentification>
-                """);
+                  </gmd:extent>
+                </gmd:MD_DataIdentification>
+            """);
       }
 
       if (ii == iiERDDAP) {
@@ -12897,9 +12894,9 @@ public abstract class EDDGrid extends EDD {
   public String findTimeGaps() {
     if (timeIndex < 0)
       return """
-              Time gaps: (none, because there is no time axis variable)
-              nGaps=0
-              """;
+      Time gaps: (none, because there is no time axis variable)
+      nGaps=0
+      """;
 
     PrimitiveArray pa = axisVariables[timeIndex].destinationValues();
     DoubleArray times =

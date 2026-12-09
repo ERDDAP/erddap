@@ -1056,9 +1056,9 @@ public class KmlFiles extends ImageTypes {
       if (drawOrder == 1) writer.write(getKmlIconScreenOverlay());
       writer.write(
           """
-                  </Document>
-                  </kml>
-                  """);
+          </Document>
+          </kml>
+          """);
       writer.flush(); // essential
     }
 

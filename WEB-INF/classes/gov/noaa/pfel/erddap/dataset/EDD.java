@@ -518,23 +518,20 @@ public abstract class EDD {
 
   public static List<EDDFileTypeInfo> getFileTypeOptions(boolean isGrid, FileCategory category) {
     return EDD_FILE_TYPE_INFO.values().stream()
-        .sorted(
-            (o1, o2) -> {
-              if (o1.getIsImage() != o2.getIsImage()) {
-                return o1.getIsImage() ? 100 : -100;
-              }
-              return o1.getFileTypeName().compareTo(o2.getFileTypeName());
+        .sorted((o1, o2) -> {
+          if (o1.getIsImage() != o2.getIsImage()) {
+            return o1.getIsImage() ? 100 : -100;
+          }
+          return o1.getFileTypeName().compareTo(o2.getFileTypeName());
+        })
+        .filter(fileTypeInfo ->
+            isGrid ? fileTypeInfo.getAvailableGrid() : fileTypeInfo.getAvailableTable())
+        .filter(fileTypeInfo ->
+            switch (category) {
+              case IMAGE -> fileTypeInfo.getIsImage();
+              case DATA -> !fileTypeInfo.getIsImage();
+              case BOTH -> true;
             })
-        .filter(
-            fileTypeInfo ->
-                isGrid ? fileTypeInfo.getAvailableGrid() : fileTypeInfo.getAvailableTable())
-        .filter(
-            fileTypeInfo ->
-                switch (category) {
-                  case IMAGE -> fileTypeInfo.getIsImage();
-                  case DATA -> !fileTypeInfo.getIsImage();
-                  case BOTH -> true;
-                })
         .toList();
   }
 
@@ -680,21 +677,19 @@ public abstract class EDD {
     return classInfo.getMethodInfo("fromXml").stream()
         .filter(mi -> mi.hasAnnotation(EDDFromXmlMethod.class.getName()))
         .findFirst()
-        .map(
-            mi -> {
-              try {
-                Class<?> declaringClass =
-                    Class.forName(mi.getClassInfo().getName(), false, webappClassLoader);
-                Method m =
-                    declaringClass.getDeclaredMethod(
-                        "fromXml", Erddap.class, SimpleXMLReader.class);
-                m.setAccessible(true);
-                return m;
-              } catch (Exception e) {
-                throw new RuntimeException(
-                    "Failed to load method fromXml for " + classInfo.getName(), e);
-              }
-            });
+        .map(mi -> {
+          try {
+            Class<?> declaringClass =
+                Class.forName(mi.getClassInfo().getName(), false, webappClassLoader);
+            Method m =
+                declaringClass.getDeclaredMethod("fromXml", Erddap.class, SimpleXMLReader.class);
+            m.setAccessible(true);
+            return m;
+          } catch (Exception e) {
+            throw new RuntimeException(
+                "Failed to load method fromXml for " + classInfo.getName(), e);
+          }
+        });
   }
 
   /**
@@ -11698,11 +11693,11 @@ public abstract class EDD {
    */
   public static String cdmSuggestion() {
     return """
-                <!-- Please specify the actual cdm_data_type (TimeSeries?) and related info below, for example...
-                    <att name="cdm_timeseries_variables">station_id, longitude, latitude</att>
-                    <att name="subsetVariables">station_id, longitude, latitude</att>
-                -->
-            """;
+        <!-- Please specify the actual cdm_data_type (TimeSeries?) and related info below, for example...
+            <att name="cdm_timeseries_variables">station_id, longitude, latitude</att>
+            <att name="subsetVariables">station_id, longitude, latitude</att>
+        -->
+    """;
   }
 
   /**
@@ -13138,11 +13133,11 @@ public abstract class EDD {
     // end of support roles
     sb.append(
         """
-                      </support-roles>
-                      <extents mode="replace">
-                        <extent>
-                          <description></description>
-                    """);
+          </support-roles>
+          <extents mode="replace">
+            <extent>
+              <description></description>
+        """);
     // Enter a general description of the extent, if any.
 
     // time-frame

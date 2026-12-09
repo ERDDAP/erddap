@@ -4834,117 +4834,117 @@ class JettyTests extends WireMockLifecycle {
     // newline \n and quote \" characters must be double escaped to \\n and \\" respectively
     String expectedTestEDDGridFromNcFilesUnpackedNcoJsonResponse =
         """
-      {
-        "attributes": {
-          "cdm_data_type": {"type": "char", "data": "Grid"},
-          "comment": {"type": "char", "data": "Interim-MUR(nrt) will be replaced by MUR-Final in about 3 days; MUR = \\"Multi-scale Ultra-high Resolution\\"; produced under NASA MEaSUREs program."},
-          "contact": {"type": "char", "data": "ghrsst@podaac.jpl.nasa.gov"},
-          "Conventions": {"type": "char", "data": "CF-1.6, COARDS, ACDD-1.3"},
-          "creation_date": {"type": "char", "data": "2015-10-06"},
-          "creator_email": {"type": "char", "data": "ghrsst@podaac.jpl.nasa.gov"},
-          "creator_name": {"type": "char", "data": "GHRSST"},
-          "creator_url": {"type": "char", "data": "https://podaac.jpl.nasa.gov/"},
-          "DSD_entry_id": {"type": "char", "data": "JPL-L4UHfnd-GLOB-MUR"},
-          "Easternmost_Easting": {"type": "float", "data": -134.896},
-          "file_quality_index": {"type": "char", "data": "0"},
-          "GDS_version_id": {"type": "char", "data": "GDS-v1.0-rev1.6"},
-          "geospatial_lat_max": {"type": "float", "data": 20.0995},
-          "geospatial_lat_min": {"type": "float", "data": 20.0006},
-          "geospatial_lat_units": {"type": "char", "data": "degrees_north"},
-          "geospatial_lon_max": {"type": "float", "data": -134.896},
-          "geospatial_lon_min": {"type": "float", "data": -134.995},
-          "geospatial_lon_resolution": {"type": "double", "data": 0.011000000000001996},
-          "geospatial_lon_units": {"type": "char", "data": "degrees_east"},
-          "history": {"type": "char", "data": "Interim near-real-time (nrt) version created at nominal 1-day latency."},
-          "infoUrl": {"type": "char", "data": "https://podaac.jpl.nasa.gov/"},
-          "institution": {"type": "char", "data": "Jet Propulsion Laboratory"},
-          "keywords": {"type": "char", "data": "analysed, analysed_sst, daily, data, day, earth, Earth Science > Oceans > Ocean Temperature > Sea Surface Temperature, environments, foundation, high, interim, jet, laboratory, making, measures, multi, multi-scale, mur, near, near real time, near-real-time, nrt, ocean, oceans, product, propulsion, real, records, research, resolution, scale, sea, sea_surface_foundation_temperature, sst, surface, system, temperature, time, ultra, ultra-high, use"},
-          "keywords_vocabulary": {"type": "char", "data": "GCMD Science Keywords"},
-          "license": {"type": "char", "data": "The data may be used and redistributed for free but is not intended\\nfor legal use, since it may contain inaccuracies. Neither the data\\nContributor, ERD, NOAA, nor the United States Government, nor any\\nof their employees or contractors, makes any warranty, express or\\nimplied, including warranties of merchantability and fitness for a\\nparticular purpose, or assumes any legal liability for the accuracy,\\ncompleteness, or usefulness, of this information."},
-          "netcdf_version_id": {"type": "char", "data": "3.5"},
-          "Northernmost_Northing": {"type": "float", "data": 20.0995},
-          "product_version": {"type": "char", "data": "04nrt"},
-          "references": {"type": "char", "data": "ftp://mariana.jpl.nasa.gov/mur_sst/tmchin/docs/ATBD/"},
-          "source_data": {"type": "char", "data": "AVHRR19_G-NAVO, AVHRR_METOP_A-EUMETSAT, MODIS_A-JPL, MODIS_T-JPL, WSAT-REMSS, iQUAM-NOAA/NESDIS, Ice_Conc-OSISAF"},
-          "sourceUrl": {"type": "char", "data": "(local files)"},
-          "Southernmost_Northing": {"type": "float", "data": 20.0006},
-          "spatial_resolution": {"type": "char", "data": "0.011 degrees"},
-          "standard_name_vocabulary": {"type": "char", "data": "CF Standard Name Table v70"},
-          "summary": {"type": "char", "data": "Interim-Multi-scale Ultra-high Resolution (MUR)(nrt) will be replaced by MUR-Final in about 3 days; MUR = \\"Multi-scale Ultra-high Resolution\\"; produced under NASA Making Earth System Data Records for Use in Research Environments (MEaSUREs) program."},
-          "time_coverage_end": {"type": "char", "data": "2015-10-06T09:00:00Z"},
-          "time_coverage_start": {"type": "char", "data": "2015-10-05T09:00:00Z"},
-          "title": {"type": "char", "data": "Daily MUR SST, Interim near-real-time (nrt) product"},
-          "Westernmost_Easting": {"type": "float", "data": -134.995}
-        },
-        "dimensions": {
-          "time": 2,
-          "latitude": 10,
-          "longitude": 10
-        },
-        "variables": {
-          "time": {
-            "shape": ["time"],
-            "type": "double",
-            "attributes": {
-              "_CoordinateAxisType": {"type": "char", "data": "Time"},
-              "actual_range": {"type": "double", "data": [1.4440356E9, 1.444122E9]},
-              "axis": {"type": "char", "data": "T"},
-              "ioos_category": {"type": "char", "data": "Time"},
-              "long_name": {"type": "char", "data": "reference time of sst field"},
-              "standard_name": {"type": "char", "data": "time"},
-              "time_origin": {"type": "char", "data": "01-JAN-1970 00:00:00"},
-              "units": {"type": "char", "data": "seconds since 1970-01-01T00:00:00Z"}
-            }
+        {
+          "attributes": {
+            "cdm_data_type": {"type": "char", "data": "Grid"},
+            "comment": {"type": "char", "data": "Interim-MUR(nrt) will be replaced by MUR-Final in about 3 days; MUR = \\"Multi-scale Ultra-high Resolution\\"; produced under NASA MEaSUREs program."},
+            "contact": {"type": "char", "data": "ghrsst@podaac.jpl.nasa.gov"},
+            "Conventions": {"type": "char", "data": "CF-1.6, COARDS, ACDD-1.3"},
+            "creation_date": {"type": "char", "data": "2015-10-06"},
+            "creator_email": {"type": "char", "data": "ghrsst@podaac.jpl.nasa.gov"},
+            "creator_name": {"type": "char", "data": "GHRSST"},
+            "creator_url": {"type": "char", "data": "https://podaac.jpl.nasa.gov/"},
+            "DSD_entry_id": {"type": "char", "data": "JPL-L4UHfnd-GLOB-MUR"},
+            "Easternmost_Easting": {"type": "float", "data": -134.896},
+            "file_quality_index": {"type": "char", "data": "0"},
+            "GDS_version_id": {"type": "char", "data": "GDS-v1.0-rev1.6"},
+            "geospatial_lat_max": {"type": "float", "data": 20.0995},
+            "geospatial_lat_min": {"type": "float", "data": 20.0006},
+            "geospatial_lat_units": {"type": "char", "data": "degrees_north"},
+            "geospatial_lon_max": {"type": "float", "data": -134.896},
+            "geospatial_lon_min": {"type": "float", "data": -134.995},
+            "geospatial_lon_resolution": {"type": "double", "data": 0.011000000000001996},
+            "geospatial_lon_units": {"type": "char", "data": "degrees_east"},
+            "history": {"type": "char", "data": "Interim near-real-time (nrt) version created at nominal 1-day latency."},
+            "infoUrl": {"type": "char", "data": "https://podaac.jpl.nasa.gov/"},
+            "institution": {"type": "char", "data": "Jet Propulsion Laboratory"},
+            "keywords": {"type": "char", "data": "analysed, analysed_sst, daily, data, day, earth, Earth Science > Oceans > Ocean Temperature > Sea Surface Temperature, environments, foundation, high, interim, jet, laboratory, making, measures, multi, multi-scale, mur, near, near real time, near-real-time, nrt, ocean, oceans, product, propulsion, real, records, research, resolution, scale, sea, sea_surface_foundation_temperature, sst, surface, system, temperature, time, ultra, ultra-high, use"},
+            "keywords_vocabulary": {"type": "char", "data": "GCMD Science Keywords"},
+            "license": {"type": "char", "data": "The data may be used and redistributed for free but is not intended\\nfor legal use, since it may contain inaccuracies. Neither the data\\nContributor, ERD, NOAA, nor the United States Government, nor any\\nof their employees or contractors, makes any warranty, express or\\nimplied, including warranties of merchantability and fitness for a\\nparticular purpose, or assumes any legal liability for the accuracy,\\ncompleteness, or usefulness, of this information."},
+            "netcdf_version_id": {"type": "char", "data": "3.5"},
+            "Northernmost_Northing": {"type": "float", "data": 20.0995},
+            "product_version": {"type": "char", "data": "04nrt"},
+            "references": {"type": "char", "data": "ftp://mariana.jpl.nasa.gov/mur_sst/tmchin/docs/ATBD/"},
+            "source_data": {"type": "char", "data": "AVHRR19_G-NAVO, AVHRR_METOP_A-EUMETSAT, MODIS_A-JPL, MODIS_T-JPL, WSAT-REMSS, iQUAM-NOAA/NESDIS, Ice_Conc-OSISAF"},
+            "sourceUrl": {"type": "char", "data": "(local files)"},
+            "Southernmost_Northing": {"type": "float", "data": 20.0006},
+            "spatial_resolution": {"type": "char", "data": "0.011 degrees"},
+            "standard_name_vocabulary": {"type": "char", "data": "CF Standard Name Table v70"},
+            "summary": {"type": "char", "data": "Interim-Multi-scale Ultra-high Resolution (MUR)(nrt) will be replaced by MUR-Final in about 3 days; MUR = \\"Multi-scale Ultra-high Resolution\\"; produced under NASA Making Earth System Data Records for Use in Research Environments (MEaSUREs) program."},
+            "time_coverage_end": {"type": "char", "data": "2015-10-06T09:00:00Z"},
+            "time_coverage_start": {"type": "char", "data": "2015-10-05T09:00:00Z"},
+            "title": {"type": "char", "data": "Daily MUR SST, Interim near-real-time (nrt) product"},
+            "Westernmost_Easting": {"type": "float", "data": -134.995}
           },
-          "latitude": {
-            "shape": ["latitude"],
-            "type": "float",
-            "attributes": {
-              "_CoordinateAxisType": {"type": "char", "data": "Lat"},
-              "actual_range": {"type": "float", "data": [20.0006, 20.0995]},
-              "axis": {"type": "char", "data": "Y"},
-              "ioos_category": {"type": "char", "data": "Location"},
-              "long_name": {"type": "char", "data": "Latitude"},
-              "standard_name": {"type": "char", "data": "latitude"},
-              "units": {"type": "char", "data": "degrees_north"},
-              "valid_max": {"type": "float", "data": 90.0},
-              "valid_min": {"type": "float", "data": -90.0}
-            }
+          "dimensions": {
+            "time": 2,
+            "latitude": 10,
+            "longitude": 10
           },
-          "longitude": {
-            "shape": ["longitude"],
-            "type": "float",
-            "attributes": {
-              "_CoordinateAxisType": {"type": "char", "data": "Lon"},
-              "actual_range": {"type": "float", "data": [-134.995, -134.896]},
-              "axis": {"type": "char", "data": "X"},
-              "ioos_category": {"type": "char", "data": "Location"},
-              "long_name": {"type": "char", "data": "Longitude"},
-              "standard_name": {"type": "char", "data": "longitude"},
-              "units": {"type": "char", "data": "degrees_east"},
-              "valid_max": {"type": "float", "data": 180.0},
-              "valid_min": {"type": "float", "data": -180.0}
-            }
-          },
-          "analysed_sst": {
-            "shape": ["time", "latitude", "longitude"],
-            "type": "double",
-            "attributes": {
-              "_FillValue": {"type": "double", "data": null},
-              "colorBarMaximum": {"type": "double", "data": 305.0},
-              "colorBarMinimum": {"type": "double", "data": 273.0},
-              "comment": {"type": "char", "data": "Interim near-real-time (nrt) version; to be replaced by Final version"},
-              "ioos_category": {"type": "char", "data": "Temperature"},
-              "long_name": {"type": "char", "data": "analysed sea surface temperature"},
-              "standard_name": {"type": "char", "data": "sea_surface_foundation_temperature"},
-              "units": {"type": "char", "data": "degree_K"},
-              "valid_max": {"type": "double", "data": 330.917},
-              "valid_min": {"type": "double", "data": 265.383}
+          "variables": {
+            "time": {
+              "shape": ["time"],
+              "type": "double",
+              "attributes": {
+                "_CoordinateAxisType": {"type": "char", "data": "Time"},
+                "actual_range": {"type": "double", "data": [1.4440356E9, 1.444122E9]},
+                "axis": {"type": "char", "data": "T"},
+                "ioos_category": {"type": "char", "data": "Time"},
+                "long_name": {"type": "char", "data": "reference time of sst field"},
+                "standard_name": {"type": "char", "data": "time"},
+                "time_origin": {"type": "char", "data": "01-JAN-1970 00:00:00"},
+                "units": {"type": "char", "data": "seconds since 1970-01-01T00:00:00Z"}
+              }
+            },
+            "latitude": {
+              "shape": ["latitude"],
+              "type": "float",
+              "attributes": {
+                "_CoordinateAxisType": {"type": "char", "data": "Lat"},
+                "actual_range": {"type": "float", "data": [20.0006, 20.0995]},
+                "axis": {"type": "char", "data": "Y"},
+                "ioos_category": {"type": "char", "data": "Location"},
+                "long_name": {"type": "char", "data": "Latitude"},
+                "standard_name": {"type": "char", "data": "latitude"},
+                "units": {"type": "char", "data": "degrees_north"},
+                "valid_max": {"type": "float", "data": 90.0},
+                "valid_min": {"type": "float", "data": -90.0}
+              }
+            },
+            "longitude": {
+              "shape": ["longitude"],
+              "type": "float",
+              "attributes": {
+                "_CoordinateAxisType": {"type": "char", "data": "Lon"},
+                "actual_range": {"type": "float", "data": [-134.995, -134.896]},
+                "axis": {"type": "char", "data": "X"},
+                "ioos_category": {"type": "char", "data": "Location"},
+                "long_name": {"type": "char", "data": "Longitude"},
+                "standard_name": {"type": "char", "data": "longitude"},
+                "units": {"type": "char", "data": "degrees_east"},
+                "valid_max": {"type": "float", "data": 180.0},
+                "valid_min": {"type": "float", "data": -180.0}
+              }
+            },
+            "analysed_sst": {
+              "shape": ["time", "latitude", "longitude"],
+              "type": "double",
+              "attributes": {
+                "_FillValue": {"type": "double", "data": null},
+                "colorBarMaximum": {"type": "double", "data": 305.0},
+                "colorBarMinimum": {"type": "double", "data": 273.0},
+                "comment": {"type": "char", "data": "Interim near-real-time (nrt) version; to be replaced by Final version"},
+                "ioos_category": {"type": "char", "data": "Temperature"},
+                "long_name": {"type": "char", "data": "analysed sea surface temperature"},
+                "standard_name": {"type": "char", "data": "sea_surface_foundation_temperature"},
+                "units": {"type": "char", "data": "degree_K"},
+                "valid_max": {"type": "double", "data": 330.917},
+                "valid_min": {"type": "double", "data": 265.383}
+              }
             }
           }
         }
-      }
-      """;
+        """;
     assertEquals(
         expectedTestEDDGridFromNcFilesUnpackedNcoJsonResponse,
         testEDDGridFromNcFilesUnpackedNcoJsonResponseStr,
@@ -5110,7 +5110,8 @@ class JettyTests extends WireMockLifecycle {
         HttpStatus.SC_OK,
         "application/javascript;charset=iso-8859-1",
         """
-        jsonpcallback({"variables":{"sea_water_temperature":{"attributes":{"ioos_category":"Temperature","standard_name":"sea_water_temperature","long_name":"Sea Water Temperature"}}}});""");
+        jsonpcallback({"variables":{"sea_water_temperature":{"attributes":{"ioos_category":"Temperature","standard_name":"sea_water_temperature","long_name":"Sea Water Temperature"}}}});\
+        """);
 
     verifySuggestVariableAttributes(
         client,
@@ -5125,7 +5126,8 @@ class JettyTests extends WireMockLifecycle {
         HttpStatus.SC_OK,
         "application/javascript;charset=iso-8859-1",
         """
-        jsonpcallback({"variables":{"sea_water_temperature":{"attributes":{"ioos_category":"Temperature","standard_name":"sea_water_temperature","long_name":"Sea Water Temperature"}}}});""");
+        jsonpcallback({"variables":{"sea_water_temperature":{"attributes":{"ioos_category":"Temperature","standard_name":"sea_water_temperature","long_name":"Sea Water Temperature"}}}});\
+        """);
 
     verifySuggestVariableAttributes(
         client,
@@ -5140,7 +5142,8 @@ class JettyTests extends WireMockLifecycle {
         HttpStatus.SC_OK,
         "application/javascript;charset=iso-8859-1",
         """
-        callback({"variables":{"sea_water_temperature":{"attributes":{"ioos_category":"Temperature","standard_name":"sea_water_temperature","long_name":"Sea Water Temperature"}}}});""");
+        callback({"variables":{"sea_water_temperature":{"attributes":{"ioos_category":"Temperature","standard_name":"sea_water_temperature","long_name":"Sea Water Temperature"}}}});\
+        """);
 
     verifySuggestVariableAttributes(
         client,
@@ -7452,7 +7455,7 @@ class JettyTests extends WireMockLifecycle {
 <option>.smallPdf - View a small .pdf image file with a graph or map.
 <option>.smallPng - View a small .png image file with a graph or map.
 <option>.transparentPng - View a .png image file (just the data, without axes, landmask, or legend).
-            """),
+"""),
         "results=\n" + results);
 
     results =
@@ -7506,7 +7509,7 @@ class JettyTests extends WireMockLifecycle {
 <option>.smallPdf - View a small .pdf image file with a graph or map.
 <option>.smallPng - View a small .png image file with a graph or map.
 <option>.transparentPng - View a .png image file (just the data, without axes, landmask, or legend).
-            """),
+"""),
         "results=\n" + results);
   }
 
@@ -8465,7 +8468,7 @@ class JettyTests extends WireMockLifecycle {
   ]
 }
 </script>
-                """;
+""";
     po = Math.max(0, results.indexOf(expected.substring(0, 30)));
     Test.ensureEqual(
         results.substring(po, po + expected.length()), expected, "results=\n" + results);
@@ -8916,7 +8919,7 @@ class JettyTests extends WireMockLifecycle {
   }
 }
 </script>
-            """;
+""";
     results =
         results.replaceAll(
             "time_coverage_end=....-..-..T09:00:00Z", "time_coverage_end=yyyy-mm-ddT09:00:00Z");
@@ -10997,7 +11000,8 @@ netcdf EDDTableFromNcFiles_Data.nc {
   :geospatial_vertical_min = 0.0; // double
   :geospatial_vertical_positive = "up";
   :geospatial_vertical_units = "m";
-  :history = """;
+  :history =\
+""";
     tHeader1 = tHeader1.replaceAll("\r\n", "\n");
     tResults = results.substring(0, tHeader1.length());
     Test.ensureEqual(tResults, tHeader1, "\nresults=\n" + results);
@@ -11020,7 +11024,7 @@ netcdf EDDTableFromNcFiles_Data.nc {
   :title = "GLOBEC NEP Rosette Bottle Data (2002)";
   :Westernmost_Easting = -126.0f; // float
 }
-                """;
+""";
     results =
         results.substring(0, results.indexOf("  :license = "))
             + results.substring(results.indexOf("  :Northernmost_Northing = "));
@@ -13098,7 +13102,6 @@ netcdf EDDTableFromNcFiles_Data.nc {
             + "  </ScreenOverlay>\n"
             + "</Document>\n"
             + "</kml>\n";
-    ;
     Test.ensureEqual(results, expected, "results=\n" + results);
   }
 
@@ -17947,7 +17950,8 @@ Attributes {
     Float64 geospatial_lon_min -179.979;
     Float64 geospatial_lon_resolution 0.041666628081953934;
     String geospatial_lon_units "degrees_east";
-    String history""";
+    String history\
+""";
     Test.ensureEqual(results.substring(0, expected.length()), expected, "results=\n" + results);
 
     expected =
@@ -17999,7 +18003,8 @@ completeness, or usefulness, of this information.";
     String title "MODIS Aqua, Level-3 SMI, Global, 4km, Particulate Organic Carbon, 2003-present (1 Day Composite) as Table";
     Float64 Westernmost_Easting -179.979;
   }
-}""";
+}\
+""";
     tPo = results.indexOf("    String id ");
     Test.ensureTrue(tPo >= 0, "tPo=-1 results=\n" + results);
     Test.ensureTrue(tPo + expected.length() <= results.length(), "results too short=\n" + results);

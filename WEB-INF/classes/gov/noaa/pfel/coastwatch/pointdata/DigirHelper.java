@@ -304,12 +304,12 @@ public class DigirHelper {
     if (filterVariables == null || filterVariables.length == 0)
       return // a simple filter that is always true
       """
-                          <filter>
-                           <greaterThanOrEquals>
-                              <darwin:Latitude>-90</darwin:Latitude>
-                            </greaterThanOrEquals>
-                          </filter>
-                      """;
+          <filter>
+           <greaterThanOrEquals>
+              <darwin:Latitude>-90</darwin:Latitude>
+            </greaterThanOrEquals>
+          </filter>
+      """;
     Test.ensureTrue(
         filterCops != null && filterCops.length == filterVariables.length,
         errorInMethod + "filterCops.length != filterVariables.length.");
@@ -730,11 +730,11 @@ public class DigirHelper {
       request2sb.append("              <xsd:element ref=\"" + resultsVariable + "\"/>\n");
     request2sb.append(
         """
-                                </xsd:sequence>
-                              </xsd:complexType>
-                            </xsd:element>
-                          </structure>
-                    """);
+                    </xsd:sequence>
+                  </xsd:complexType>
+                </xsd:element>
+              </structure>
+        """);
 
     // NO LEADING SPACES, TO SAVE SPACE, TO AVOID HTTP REQUEST-TOO-LONG ERROR
     request2sb.append(

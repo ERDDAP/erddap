@@ -163,13 +163,14 @@ public class EDDGridFromMergeIRFiles extends EDDGridFromFiles {
       sourceGlobalAttributes.add(
           "summary",
           """
-                      The Climate Prediction Center/NCEP/NWS is now making available
-                      globally-merged (60N-60S) pixel-resolution IR brightness
-                      temperature data (equivalent blackbody temps), merged from all
-                      available geostationary satellites (GOES-8/10, METEOSAT-7/5 and
-                      GMS).  The availability of data from METEOSAT-7, which is
-                      located at 57E at the present time, yields a unique opportunity
-                      for total global (60N-60S) coverage.""");
+          The Climate Prediction Center/NCEP/NWS is now making available
+          globally-merged (60N-60S) pixel-resolution IR brightness
+          temperature data (equivalent blackbody temps), merged from all
+          available geostationary satellites (GOES-8/10, METEOSAT-7/5 and
+          GMS).  The availability of data from METEOSAT-7, which is
+          located at 57E at the present time, yields a unique opportunity
+          for total global (60N-60S) coverage.\
+          """);
       sourceGlobalAttributes.add("title", "NCEP/CPC 4km Global (60N - 60S) IR Dataset");
 
       // This is cognizant of special axis0
@@ -607,29 +608,29 @@ public class EDDGridFromMergeIRFiles extends EDDGridFromFiles {
         + "    <metadataFrom>last</metadataFrom>\n"
         + "    <fileTableInMemory>false</fileTableInMemory>\n"
         + """
-                        <addAttributes>
-                            <att name="cdm_data_type">Grid</att>
-                            <att name="Conventions">COARDS, CF-1.10, ACDD-1.3</att>
-                            <att name="creator_name">Bob Joyce</att>
-                            <att name="creator_email">robert.joyce@noaa.gov</att>
-                            <att name="creator_url">https://www.cpc.ncep.noaa.gov/</att>
-                            <att name="drawLandMask">under</att>
-                            <att name="infoUrl">https://www.cpc.ncep.noaa.gov/products/global_precip/html/README</att>
-                            <att name="institution">NOAA NWS NCEP CPC</att>
-                            <att name="keywords">4km, brightness, cpc, flux, global, ir, merge, ncep, noaa, nws, temperature</att>
-                            <att name="keywords_vocabulary">GCMD Science Keywords</att>
-                            <att name="license">[standard]</att>
-                            <att name="summary">\
-                    The Climate Prediction Center/NCEP/NWS is now making available
-                    globally-merged (60N-60S) pixel-resolution IR brightness
-                    temperature data (equivalent blackbody temps), merged from all
-                    available geostationary satellites (GOES-8/10, METEOSAT-7/5 and
-                    GMS).  The availability of data from METEOSAT-7, which is
-                    located at 57E at the present time, yields a unique opportunity
-                    for total global (60N-60S) coverage.</att>
-                            <att name="title">NCEP/CPC 4km Global (60N - 60S) IR Dataset</att>
-                        </addAttributes>
-                    """
+            <addAttributes>
+                <att name="cdm_data_type">Grid</att>
+                <att name="Conventions">COARDS, CF-1.10, ACDD-1.3</att>
+                <att name="creator_name">Bob Joyce</att>
+                <att name="creator_email">robert.joyce@noaa.gov</att>
+                <att name="creator_url">https://www.cpc.ncep.noaa.gov/</att>
+                <att name="drawLandMask">under</att>
+                <att name="infoUrl">https://www.cpc.ncep.noaa.gov/products/global_precip/html/README</att>
+                <att name="institution">NOAA NWS NCEP CPC</att>
+                <att name="keywords">4km, brightness, cpc, flux, global, ir, merge, ncep, noaa, nws, temperature</att>
+                <att name="keywords_vocabulary">GCMD Science Keywords</att>
+                <att name="license">[standard]</att>
+                <att name="summary">\
+        The Climate Prediction Center/NCEP/NWS is now making available
+        globally-merged (60N-60S) pixel-resolution IR brightness
+        temperature data (equivalent blackbody temps), merged from all
+        available geostationary satellites (GOES-8/10, METEOSAT-7/5 and
+        GMS).  The availability of data from METEOSAT-7, which is
+        located at 57E at the present time, yields a unique opportunity
+        for total global (60N-60S) coverage.</att>
+                <att name="title">NCEP/CPC 4km Global (60N - 60S) IR Dataset</att>
+            </addAttributes>
+        """
         + "    <axisVariable>\n"
         + "        <sourceName>time</sourceName>\n"
         + "        <destinationName>time</destinationName>\n"
@@ -692,8 +693,8 @@ public class EDDGridFromMergeIRFiles extends EDDGridFromFiles {
         + "        </addAttributes>\n"
         + "    </dataVariable>\n"
         + """
-                    </dataset>
+        </dataset>
 
-                    """;
+        """;
   }
 }

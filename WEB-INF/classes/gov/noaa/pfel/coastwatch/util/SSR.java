@@ -992,10 +992,9 @@ public class SSR {
       try {
         S3TransferManager tm = EDStatic.buildS3TransferManager(bro[1]);
         FileDownload download =
-            tm.downloadFile(
-                d ->
-                    d.getObjectRequest(g -> g.bucket(bro[0]).key(bro[2]))
-                        .destination(Paths.get(fullFileName + random)));
+            tm.downloadFile(d ->
+                d.getObjectRequest(g -> g.bucket(bro[0]).key(bro[2]))
+                    .destination(Paths.get(fullFileName + random)));
         download.completionFuture().join(); // exception if trouble
         File2.rename(fullFileName + random, fullFileName); // exception if trouble
 

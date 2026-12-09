@@ -1786,9 +1786,8 @@ public abstract class PrimitiveArray {
   public static final int IO_BYTES = 65536; // 64 KB
 
   protected static final ThreadLocal<ByteBuffer> IO_BUFFER =
-      ThreadLocal.withInitial(
-          () ->
-              ByteBuffer.allocateDirect(IO_BYTES).order(ByteOrder.BIG_ENDIAN)); // always big-endian
+      ThreadLocal.withInitial(() ->
+          ByteBuffer.allocateDirect(IO_BYTES).order(ByteOrder.BIG_ENDIAN)); // always big-endian
 
   /** Returns a clean, thread-local off-heap ByteBuffer with position=0 and limit=capacity. */
   protected static ByteBuffer getCleanIoBuffer() {

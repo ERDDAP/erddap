@@ -239,19 +239,17 @@ public class TableWriterOrderBySum extends TableWriterAll {
     }
     rounders
         .keySet()
-        .forEach(
-            (columnName) -> {
-              PrimitiveArray column = table.getColumn(columnName);
-              if (!(column.isIntegerType() || column.isFloatingPointType())) {
-                throw new SimpleException(
-                    EDStatic.bilingual(
-                            language, Message.QUERY_ERROR, Message.QUERY_ERROR_ORDER_BY_SUM)
-                        + (language == 0 ? " " : "\n")
-                        + "Cannot group numerically for column="
-                        + columnName
-                        + ".");
-              }
-            });
+        .forEach(columnName -> {
+          PrimitiveArray column = table.getColumn(columnName);
+          if (!(column.isIntegerType() || column.isFloatingPointType())) {
+            throw new SimpleException(
+                EDStatic.bilingual(language, Message.QUERY_ERROR, Message.QUERY_ERROR_ORDER_BY_SUM)
+                    + (language == 0 ? " " : "\n")
+                    + "Cannot group numerically for column="
+                    + columnName
+                    + ".");
+          }
+        });
     keyCols = tKeyCols.stream().mapToInt(i -> i).toArray();
     String colName[] = new String[ncols];
     String dataType[] = new String[ncols];

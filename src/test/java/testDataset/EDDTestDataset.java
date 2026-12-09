@@ -34228,7 +34228,7 @@ public class EDDTestDataset {
             <reloadEveryNMinutes>10080</reloadEveryNMinutes>
             <updateEveryNMillis>10000</updateEveryNMillis>
             <fileDir>
-            """
+    """
         + Path.of(EDDTestDataset.class.getResource("/data/grib/").toURI()).toString()
         +
 """
@@ -44730,7 +44730,8 @@ public class EDDTestDataset {
 <dataset type="EDDGridFromNcFiles" datasetID="noaa_goes17_abi_l1b_radc" active="true">
     <reloadEveryNMinutes>60</reloadEveryNMinutes>
     <updateEveryNMillis>-1</updateEveryNMillis>
-    <fileDir>"""
+    <fileDir>\
+"""
         + EDStatic.config.fullTestCacheDirectory
         +
 """
@@ -44798,7 +44799,7 @@ public class EDDTestDataset {
         <att name="summary">GOES-17 Advanced Baseline Imager (ABI) Level 1b Radiances CONUS sector from 2019 day 001 hour 00, cached from S3.</att>
     </addAttributes>
 </dataset>
-        """;
+""";
   }
 
   public static EDD getGrid_NC_1D_2D() throws Throwable {
@@ -44809,7 +44810,8 @@ public class EDDTestDataset {
     return
 """
 <dataset type="EDDGridFromNcFiles" datasetID="Grid_NC_1D_2D" active="true">
-    <fileDir>"""
+    <fileDir>\
+"""
         + Path.of(EDDTestDataset.class.getResource("/largePoints/dfoGlider").toURI()).toString()
         +
 """
@@ -45103,7 +45105,7 @@ public class EDDTestDataset {
         </addAttributes>
     </dataVariable>
 </dataset>
-            """;
+""";
   }
 
   public static EDD getbinnedCUGN90() throws Throwable {
@@ -45116,7 +45118,8 @@ public class EDDTestDataset {
 <dataset type="EDDGridFromNcFiles" datasetID="binnedCUGN90" active="true">
     <reloadEveryNMinutes>180</reloadEveryNMinutes>
     <updateEveryNMillis>10000</updateEveryNMillis>
-        <fileDir>"""
+        <fileDir>\
+"""
         + Path.of(EDDTestDataset.class.getResource("/largePoints/binnedCUGN90/").toURI()).toString()
         +
 """
@@ -45357,7 +45360,7 @@ public class EDDTestDataset {
         </addAttributes>
     </dataVariable>
 </dataset>
-        """;
+""";
   }
 
   public static EDD gettestMyDatabaseNo() throws Throwable {
@@ -45994,34 +45997,34 @@ public class EDDTestDataset {
 
   private static String xmlFragment_ucarD4tsTest01() {
     return """
-      <dataset type="EDDGridFromDap" datasetID="ucar_d4ts_test01" active="true">
-          <reloadEveryNMinutes>10080</reloadEveryNMinutes>
-          <updateEveryNMillis>10000</updateEveryNMillis>
-          <defaultDataQuery>t[0:1]</defaultDataQuery>
-          <sourceUrl>dap4:http://remotetest.unidata.ucar.edu/d4ts/testfiles/test_one_vararray.nc</sourceUrl>
-          <addAttributes>
-              <att name="title">D4TS Test 01 Dataset</att>
-              <att name="summary">D4TS Test 01 Dataset summary.</att>
-              <att name="institution">UCAR</att>
-              <att name="infoUrl">https://remotetest.unidata.ucar.edu/d4ts/</att>
-          </addAttributes>
-          <axisVariable>
-              <sourceName>d2</sourceName>
-              <destinationName>d2</destinationName>
-              <addAttributes>
-                  <att name="ioos_category">Unknown</att>
-              </addAttributes>
-          </axisVariable>
-          <dataVariable>
-              <sourceName>t</sourceName>
-              <destinationName>t</destinationName>
-              <dataType>int</dataType>
-              <addAttributes>
-                  <att name="ioos_category">Unknown</att>
-              </addAttributes>
-          </dataVariable>
-      </dataset>
-      """;
+    <dataset type="EDDGridFromDap" datasetID="ucar_d4ts_test01" active="true">
+        <reloadEveryNMinutes>10080</reloadEveryNMinutes>
+        <updateEveryNMillis>10000</updateEveryNMillis>
+        <defaultDataQuery>t[0:1]</defaultDataQuery>
+        <sourceUrl>dap4:http://remotetest.unidata.ucar.edu/d4ts/testfiles/test_one_vararray.nc</sourceUrl>
+        <addAttributes>
+            <att name="title">D4TS Test 01 Dataset</att>
+            <att name="summary">D4TS Test 01 Dataset summary.</att>
+            <att name="institution">UCAR</att>
+            <att name="infoUrl">https://remotetest.unidata.ucar.edu/d4ts/</att>
+        </addAttributes>
+        <axisVariable>
+            <sourceName>d2</sourceName>
+            <destinationName>d2</destinationName>
+            <addAttributes>
+                <att name="ioos_category">Unknown</att>
+            </addAttributes>
+        </axisVariable>
+        <dataVariable>
+            <sourceName>t</sourceName>
+            <destinationName>t</destinationName>
+            <dataType>int</dataType>
+            <addAttributes>
+                <att name="ioos_category">Unknown</att>
+            </addAttributes>
+        </dataVariable>
+    </dataset>
+    """;
   }
 
   public static EDD getosisafGhrsstDap4() throws Throwable {

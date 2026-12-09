@@ -642,9 +642,9 @@ public class EDDTableFromAsciiFiles extends EDDTableFromFiles {
         writeVariablesForDatasetsXml(dataSourceTable, dataAddTable, "dataVariable", true, false));
     sb.append(
         """
-            </dataset>
+        </dataset>
 
-            """);
+        """);
 
     String2.log("\n\n*** generateDatasetsXml finished successfully.\n\n");
     return sb.toString();
@@ -2029,9 +2029,9 @@ public class EDDTableFromAsciiFiles extends EDDTableFromFiles {
             false)); // includeDataType, questionDestinationName
     results.append(
         """
-            </dataset>
+        </dataset>
 
-            """);
+        """);
 
     // background
     String2.log("\n-----");
@@ -2869,9 +2869,9 @@ public class EDDTableFromAsciiFiles extends EDDTableFromFiles {
         sb.append(writeVariablesForDatasetsXml(sourceTable, addTable, "dataVariable", true, false));
         sb.append(
             """
-                </dataset>
+            </dataset>
 
-                """);
+            """);
 
         // success
         results.append(sb.toString());

@@ -490,15 +490,14 @@ public class EDDGridFromZarr extends EDDGrid implements AutoCloseable {
             Set<String> topDirs = new HashSet<>();
             listable
                 .listChildren()
-                .forEach(
-                    c -> {
-                      String clean = c.startsWith("/") ? c.substring(1) : c;
-                      int slash = clean.indexOf('/');
-                      String top = slash > 0 ? clean.substring(0, slash) : clean;
-                      if (String2.isSomething(top) && !top.startsWith(".")) {
-                        topDirs.add(top);
-                      }
-                    });
+                .forEach(c -> {
+                  String clean = c.startsWith("/") ? c.substring(1) : c;
+                  int slash = clean.indexOf('/');
+                  String top = slash > 0 ? clean.substring(0, slash) : clean;
+                  if (String2.isSomething(top) && !top.startsWith(".")) {
+                    topDirs.add(top);
+                  }
+                });
             if (topDirs.size() == 1) {
               String singleChild = topDirs.iterator().next();
               StoreHandle childHandle = store.resolve(singleChild);

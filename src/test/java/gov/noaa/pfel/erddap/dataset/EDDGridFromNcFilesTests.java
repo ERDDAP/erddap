@@ -24821,7 +24821,7 @@ NaN,2025-11-27T18:40:45Z
 NaN,2025-11-27T20:21:05Z
 NaN,2025-11-27T22:06:26Z
 NaN,2025-11-27T23:54:18Z
-                """;
+""";
     Test.ensureEqual(results, expected, "\nresults=\n" + results);
 
     userDapQuery =
@@ -24856,7 +24856,7 @@ m,UTC,,degrees_east,degrees_north,UTC,UTC
 15.0,2025-11-26T21:14:22Z,NaN,NaN,NaN,,
 15.0,2025-11-26T22:59:42Z,NaN,NaN,NaN,,
 15.0,2025-11-27T00:45:03Z,NaN,NaN,NaN,,
-                """;
+""";
     Test.ensureEqual(results, expected, "\nresults=\n" + results);
 
     userDapQuery =
@@ -24891,7 +24891,7 @@ m,UTC,rad,rad,rad,degrees_north,degrees_east,S m-1,degree_C,dbar,mg m-3,ppb,1,km
 15.0,2025-11-26T21:14:22Z,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,
 15.0,2025-11-26T22:59:42Z,2.999996276285387,0.35714096960257224,-0.009340467389870538,48.25221666666666,-126.63588333333333,3.6160978343751697,10.909116797977024,13.630049741542383,NaN,NaN,NaN,1577.8583455485164,32.211821323088714,1024.6214871285986,1024.5716915953285,10.907692861939445,1002.0,1.0,NaN,NaN,NaN,,
 15.0,2025-11-27T00:45:03Z,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,
-            """;
+""";
     Test.ensureEqual(results, expected, "\nresults=\n" + results);
 
     eddGrid = (EDDGrid) EDDTestDataset.getbinnedCUGN90();
@@ -25033,7 +25033,6 @@ Dataset {
   } v_depth_mean;
 } binnedCUGN90;
 """;
-    ;
     Test.ensureEqual(results, expected, "\nresults=\n" + results);
 
     userDapQuery = "depth%5B(10.0):1:(500.0)%5D,profile%5B(33400):1:(33500)%5D";
@@ -25152,7 +25151,7 @@ NaN,33497
 NaN,33498
 NaN,33499
 NaN,33500
-                """;
+""";
     Test.ensureEqual(results, expected, "\nresults=\n" + results);
 
     userDapQuery =
@@ -25193,7 +25192,7 @@ m,,UTC,,degrees_north,degrees_east,UTC,degrees_north,degrees_east,m s-1,m s-1
 20,33498,,2147483647,NaN,NaN,,NaN,NaN,NaN,NaN
 20,33499,,2147483647,NaN,NaN,,NaN,NaN,NaN,NaN
 20,33500,,2147483647,NaN,NaN,,NaN,NaN,NaN,NaN
-                """;
+""";
     Test.ensureEqual(results, expected, "\nresults=\n" + results);
 
     userDapQuery =
@@ -25234,7 +25233,7 @@ m,,UTC,,degrees_north,degrees_east,degree_C,1,mg m-3,micromol kg-1,dB,,m s-1,m s
 20,33498,,2147483647,NaN,NaN,14.485750000000001,33.485166666666665,0.9863998246038562,247.1304781290071,77.00547151366962,1.0,-0.0250434664253219,0.06530984334856509,,NaN,NaN,NaN,NaN
 20,33499,,2147483647,NaN,NaN,14.961181818181819,33.508,0.5957988324242507,248.85756536951604,75.74141983363387,1.0,-0.02430323176656768,-0.0157950656645654,,NaN,NaN,NaN,NaN
 20,33500,,2147483647,NaN,NaN,14.905916666666664,33.523250000000004,0.439573323050042,252.89512484848524,75.20584671264554,1.0,0.14234735661168763,0.011912184060236804,,NaN,NaN,NaN,NaN
-            """;
+""";
     Test.ensureEqual(results, expected, "\nresults=\n" + results);
   }
 }

@@ -1565,8 +1565,7 @@ http://localhost:8080/erddap/files/awsS3NoaaGoes17/SUVI-L1b-Fe171/,,,NaN,
 http://localhost:8080/erddap/files/awsS3NoaaGoes17/SUVI-L1b-Fe195/,,,NaN,
 http://localhost:8080/erddap/files/awsS3NoaaGoes17/SUVI-L1b-Fe284/,,,NaN,
 http://localhost:8080/erddap/files/awsS3NoaaGoes17/SUVI-L1b-He303/,,,NaN,
-                """;
-    ;
+""";
     Test.ensureEqual(results, expected, "results=\n" + results);
 
     tName =
@@ -1595,7 +1594,7 @@ http://localhost:8080/erddap/files/awsS3NoaaGoes17/SUVI-L1b-Fe171/,,,NaN,
 http://localhost:8080/erddap/files/awsS3NoaaGoes17/SUVI-L1b-Fe195/,,,NaN,
 http://localhost:8080/erddap/files/awsS3NoaaGoes17/SUVI-L1b-Fe284/,,,NaN,
 http://localhost:8080/erddap/files/awsS3NoaaGoes17/SUVI-L1b-He303/,,,NaN,
-            """;
+""";
     Test.ensureEqual(results, expected, "results=\n" + results);
   }
 

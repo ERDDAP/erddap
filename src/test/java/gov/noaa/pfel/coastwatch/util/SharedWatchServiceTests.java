@@ -72,15 +72,14 @@ class SharedWatchServiceTests {
     File2.copy(sourceDir + file2, subDirNS + file2); // won't notice
     await()
         .atMost(5, SECONDS)
-        .until(
-            () -> {
-              try {
-                SharedWatchService.processEvents();
-              } catch (Throwable t) {
-                throw new RuntimeException(t);
-              }
-              return eventHandler.contexts.size() >= 1;
-            });
+        .until(() -> {
+          try {
+            SharedWatchService.processEvents();
+          } catch (Throwable t) {
+            throw new RuntimeException(t);
+          }
+          return eventHandler.contexts.size() >= 1;
+        });
     contexts = eventHandler.contexts;
     for (int i = 0; i < contexts.size(); i++) {
       results = contexts.get(i);
@@ -97,15 +96,14 @@ class SharedWatchServiceTests {
     RegexFilenameFilter.regexDelete(watchDir, ".*", true);
     await()
         .atMost(5, SECONDS)
-        .until(
-            () -> {
-              try {
-                SharedWatchService.processEvents();
-              } catch (Throwable t) {
-                throw new RuntimeException(t);
-              }
-              return eventHandler.contexts.size() >= 1;
-            });
+        .until(() -> {
+          try {
+            SharedWatchService.processEvents();
+          } catch (Throwable t) {
+            throw new RuntimeException(t);
+          }
+          return eventHandler.contexts.size() >= 1;
+        });
     contexts = eventHandler.contexts;
     for (int i = 0; i < contexts.size(); i++) {
       results = contexts.get(i);
@@ -128,15 +126,14 @@ class SharedWatchServiceTests {
     File2.copy(sourceDir + file2, subDirNS + file2);
     await()
         .atMost(5, SECONDS)
-        .until(
-            () -> {
-              try {
-                SharedWatchService.processEvents();
-              } catch (Throwable t) {
-                throw new RuntimeException(t);
-              }
-              return eventHandler.contexts.size() >= 4;
-            });
+        .until(() -> {
+          try {
+            SharedWatchService.processEvents();
+          } catch (Throwable t) {
+            throw new RuntimeException(t);
+          }
+          return eventHandler.contexts.size() >= 4;
+        });
     contexts = eventHandler.contexts;
     for (int i = 0; i < contexts.size(); i++) {
       results = contexts.get(i);
@@ -155,15 +152,14 @@ class SharedWatchServiceTests {
     RegexFilenameFilter.regexDelete(watchDir, ".*", true);
     await()
         .atMost(5, SECONDS)
-        .until(
-            () -> {
-              try {
-                SharedWatchService.processEvents();
-              } catch (Throwable t) {
-                throw new RuntimeException(t);
-              }
-              return eventHandler.contexts.size() >= 2;
-            });
+        .until(() -> {
+          try {
+            SharedWatchService.processEvents();
+          } catch (Throwable t) {
+            throw new RuntimeException(t);
+          }
+          return eventHandler.contexts.size() >= 2;
+        });
     contexts = eventHandler.contexts;
     for (int i = 0; i < contexts.size(); i++) {
       results = contexts.get(i);

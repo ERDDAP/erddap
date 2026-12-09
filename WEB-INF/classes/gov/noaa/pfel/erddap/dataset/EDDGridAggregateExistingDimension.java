@@ -827,9 +827,9 @@ public class EDDGridAggregateExistingDimension extends EDDGrid {
     sb.append(
         """
 
-            </dataset>
+        </dataset>
 
-            """);
+        """);
 
     String2.log(
         "\n\n*** generateDatasetsXml finished successfully; time="

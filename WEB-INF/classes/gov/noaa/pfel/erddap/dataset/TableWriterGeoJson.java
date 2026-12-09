@@ -145,17 +145,18 @@ public class TableWriterGeoJson extends TableWriter {
         // write as MultiPoint
         writer.write(
             """
-                {
-                  "type": "MultiPoint",
-                  "coordinates": [
-                """);
+            {
+              "type": "MultiPoint",
+              "coordinates": [
+            """);
       } else {
         // write as FeatureCollection
         writer.write(
             """
-                {
-                  "type": "FeatureCollection",
-                  "propertyNames": [""");
+            {
+              "type": "FeatureCollection",
+              "propertyNames": [\
+            """);
         boolean somethingWritten = false;
         for (int col = 0; col < nColumns; col++) {
           PAType cPAType = table.getColumn(col).elementType();
@@ -183,9 +184,9 @@ public class TableWriterGeoJson extends TableWriter {
         }
         writer.write(
             """
-                ],
-                  "features": [
-                """);
+            ],
+              "features": [
+            """);
       }
     }
 

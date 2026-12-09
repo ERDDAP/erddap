@@ -46,25 +46,24 @@ public class File2TransferTests {
       Arrays.fill(expectedData, threadByteValue);
       Files.write(src, expectedData);
 
-      pool.submit(
-          () -> {
-            try {
-              startGate.await();
-              boolean ok = File2.copy(src.toString(), dst.toString());
-              if (!ok) {
-                corruptionDetected.set(true);
-              }
+      pool.submit(() -> {
+        try {
+          startGate.await();
+          boolean ok = File2.copy(src.toString(), dst.toString());
+          if (!ok) {
+            corruptionDetected.set(true);
+          }
 
-              byte[] result = Files.readAllBytes(dst);
-              if (!Arrays.equals(expectedData, result)) {
-                corruptionDetected.set(true);
-              }
-            } catch (Exception e) {
-              corruptionDetected.set(true);
-            } finally {
-              endGate.countDown();
-            }
-          });
+          byte[] result = Files.readAllBytes(dst);
+          if (!Arrays.equals(expectedData, result)) {
+            corruptionDetected.set(true);
+          }
+        } catch (Exception e) {
+          corruptionDetected.set(true);
+        } finally {
+          endGate.countDown();
+        }
+      });
     }
 
     startGate.countDown();

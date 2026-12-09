@@ -279,17 +279,15 @@ public class EDDTableFromMqtt extends EDDTableFromFiles {
         .applySimpleAuth()
         .send()
         .orTimeout(connectionTimeout, TimeUnit.SECONDS)
-        .thenApply(
-            connAck -> {
-              String2.log("ERDDAP MQTT Client connected successfully!");
-              String2.log("Connection ACK Reason Code: " + connAck.getReasonCode());
-              return client;
-            })
-        .exceptionally(
-            throwable -> {
-              String2.log("Failed to connect ERDDAP MQTT client: " + throwable.getMessage());
-              throw new RuntimeException("MQTT connection failed", throwable);
-            });
+        .thenApply(connAck -> {
+          String2.log("ERDDAP MQTT Client connected successfully!");
+          String2.log("Connection ACK Reason Code: " + connAck.getReasonCode());
+          return client;
+        })
+        .exceptionally(throwable -> {
+          String2.log("Failed to connect ERDDAP MQTT client: " + throwable.getMessage());
+          throw new RuntimeException("MQTT connection failed", throwable);
+        });
   }
 
   // The client.subscribeWith chain is handled in the callback handler.
@@ -303,32 +301,29 @@ public class EDDTableFromMqtt extends EDDTableFromFiles {
           .subscribeWith()
           .topicFilter(topic)
           .qos(qosLevel)
-          .callback(
-              publish -> {
-                try {
-                  processMqttData(publish);
-                } catch (Throwable t) {
-                  String2.log(
-                      String2.ERROR
-                          + " processing MQTT message for datasetID="
-                          + datasetID
-                          + " from topic="
-                          + publish.getTopic()
-                          + "\n"
-                          + MustBe.throwableToString(t));
-                }
-              })
+          .callback(publish -> {
+            try {
+              processMqttData(publish);
+            } catch (Throwable t) {
+              String2.log(
+                  String2.ERROR
+                      + " processing MQTT message for datasetID="
+                      + datasetID
+                      + " from topic="
+                      + publish.getTopic()
+                      + "\n"
+                      + MustBe.throwableToString(t));
+            }
+          })
           .send()
-          .whenComplete(
-              (suback, throwable) -> {
-                if (throwable != null) {
-                  String2.log(
-                      "Failed to subscribe to topic " + topic + ": " + throwable.getMessage());
-                } else {
-                  String2.log("Successfully subscribed to topic: " + topic);
-                  String2.log("Subscription result: " + suback.getReasonCodes().get(0));
-                }
-              });
+          .whenComplete((suback, throwable) -> {
+            if (throwable != null) {
+              String2.log("Failed to subscribe to topic " + topic + ": " + throwable.getMessage());
+            } else {
+              String2.log("Successfully subscribed to topic: " + topic);
+              String2.log("Subscription result: " + suback.getReasonCodes().get(0));
+            }
+          });
     }
   }
 

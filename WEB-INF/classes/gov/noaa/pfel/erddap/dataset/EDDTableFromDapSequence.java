@@ -965,9 +965,9 @@ public class EDDTableFromDapSequence extends EDDTable {
             writeVariablesForDatasetsXml(
                 dataSourceTable, dataAddTable, "dataVariable", false, false)
             + """
-                      </dataset>
+            </dataset>
 
-                      """;
+            """;
 
     String2.log("\n\n*** generateDatasetsXml finished successfully.\n\n");
     return sb;

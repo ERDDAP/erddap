@@ -1167,9 +1167,9 @@ public class Erddap extends HttpServlet {
             HttpServletResponse.SC_BAD_REQUEST,
             "Request body must not be empty.",
             """
-                Provide an ncoJson style request body containing a "variables" object with attributes. Example:
-                {"variables": {"air_temp": {"name": "Air Temperature", "units": "degrees_Celsius"}}}
-                """);
+            Provide an ncoJson style request body containing a "variables" object with attributes. Example:
+            {"variables": {"air_temp": {"name": "Air Temperature", "units": "degrees_Celsius"}}}
+            """);
         return;
       }
       requestJson = new JSONObject(tokener);
@@ -1631,10 +1631,10 @@ public class Erddap extends HttpServlet {
               + "  </tr>\n");
       writer.write(
           """
-              </table>
-              &nbsp;
+          </table>
+          &nbsp;
 
-              """);
+          """);
 
       // connections to OpenSearch and SRU
       writer.write(
@@ -1675,9 +1675,9 @@ public class Erddap extends HttpServlet {
       writer.write(
           """
 
-              </ul>
-              <p>&nbsp;<hr>
-              """);
+          </ul>
+          <p>&nbsp;<hr>
+          """);
 
       // converters
       writer.write(
@@ -4586,9 +4586,9 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
                   + "    </dataVariable>\n");
         content.append(
             """
-                </dataset>
+            </dataset>
 
-                """);
+            """);
 
         // log the content to /logs/dataProviderForm.log
         String error =
@@ -5873,9 +5873,9 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
               + "</a>\n");
       writer.write(
           """
-                    <br>&nbsp;
-                    </ul>
-                """);
+              <br>&nbsp;
+              </ul>
+          """);
       String subscriptionOfferRss =
           EDStatic.messages
               .get(Message.SUBSCRIPTION_OFFER_RSS, language)
@@ -6938,8 +6938,8 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
         writer.write(
             """
 
-                </div>
-                """);
+            </div>
+            """);
         endHtmlWriter(request, language, out, writer, tErddapUrl, loggedInAs, false);
       } catch (Exception e) {
         EDStatic.rethrowClientAbortException(e); // first thing in catch{}
@@ -6947,8 +6947,8 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
         writer.write(
             """
 
-                </div>
-                """);
+            </div>
+            """);
         endHtmlWriter(request, language, out, writer, tErddapUrl, loggedInAs, false);
         throw e;
       }
@@ -10657,29 +10657,29 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
         case "1.1.0" ->
             writer.write(
                 """
-                              <?xml version='1.0' encoding="UTF-8" standalone="no" ?>
-                              <!DOCTYPE WMT_MS_Capabilities SYSTEM
-                                "http://schemas.opengis.net/wms/1.1.0/capabilities_1_1_0.dtd"\s
-                               [
-                               <!ELEMENT VendorSpecificCapabilities EMPTY>
-                               ]>  <!-- end of DOCTYPE declaration -->
-                              <WMT_MS_Capabilities version="1.1.0">
-                                <Service>
-                                  <Name>GetMap</Name>
-                              """);
+                <?xml version='1.0' encoding="UTF-8" standalone="no" ?>
+                <!DOCTYPE WMT_MS_Capabilities SYSTEM
+                  "http://schemas.opengis.net/wms/1.1.0/capabilities_1_1_0.dtd"\s
+                 [
+                 <!ELEMENT VendorSpecificCapabilities EMPTY>
+                 ]>  <!-- end of DOCTYPE declaration -->
+                <WMT_MS_Capabilities version="1.1.0">
+                  <Service>
+                    <Name>GetMap</Name>
+                """);
         case "1.1.1" ->
             writer.write(
                 """
-                              <?xml version='1.0' encoding="UTF-8" standalone="no" ?>
-                              <!DOCTYPE WMT_MS_Capabilities SYSTEM
-                                "http://schemas.opengis.net/wms/1.1.1/capabilities_1_1_1.dtd"\s
-                               [
-                               <!ELEMENT VendorSpecificCapabilities EMPTY>
-                               ]>  <!-- end of DOCTYPE declaration -->
-                              <WMT_MS_Capabilities version="1.1.1">
-                                <Service>
-                                  <Name>OGC:WMS</Name>
-                              """);
+                <?xml version='1.0' encoding="UTF-8" standalone="no" ?>
+                <!DOCTYPE WMT_MS_Capabilities SYSTEM
+                  "http://schemas.opengis.net/wms/1.1.1/capabilities_1_1_1.dtd"\s
+                 [
+                 <!ELEMENT VendorSpecificCapabilities EMPTY>
+                 ]>  <!-- end of DOCTYPE declaration -->
+                <WMT_MS_Capabilities version="1.1.1">
+                  <Service>
+                    <Name>OGC:WMS</Name>
+                """);
         case "1.3.0" ->
             writer.write(
                 "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
@@ -10831,19 +10831,19 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
       if (tVersion.equals("1.1.0") || tVersion.equals("1.1.1"))
         writer.write(
             """
-                                    <Format>application/vnd.ogc.se_xml</Format>
-                                    <Format>application/vnd.ogc.se_inimage</Format>
-                                    <Format>application/vnd.ogc.se_blank</Format>
-                                  </Exception>
-                              """);
+                  <Format>application/vnd.ogc.se_xml</Format>
+                  <Format>application/vnd.ogc.se_inimage</Format>
+                  <Format>application/vnd.ogc.se_blank</Format>
+                </Exception>
+            """);
       else
         writer.write(
             """
-                                    <Format>XML</Format>
-                                    <Format>INIMAGE</Format>
-                                    <Format>BLANK</Format>
-                                  </Exception>
-                              """);
+                  <Format>XML</Format>
+                  <Format>INIMAGE</Format>
+                  <Format>BLANK</Format>
+                </Exception>
+            """);
 
       if (tVersion.equals("1.1.0") || tVersion.equals("1.1.1"))
         writer.write("    <VendorSpecificCapabilities />\n");
@@ -10908,9 +10908,9 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
                       ? "        <SRS>EPSG:4326</SRS>\n"
                       : // >1? use separate tags
                       """
-                                                          <CRS>CRS:84</CRS>
-                                                          <CRS>EPSG:4326</CRS>
-                                                  """)
+                              <CRS>CRS:84</CRS>
+                              <CRS>EPSG:4326</CRS>
+                      """)
               + // 1.3.0
               (tVersion.equals("1.1.0") || tVersion.equals("1.1.1")
                   ? "        <LatLonBoundingBox "
@@ -11252,9 +11252,9 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
                       ? "        <SRS>EPSG:4326</SRS>\n"
                       : // >1? use separate tags
                       """
-                                          <CRS>CRS:84</CRS>
-                                          <CRS>EPSG:4326</CRS>
-                                  """)
+                              <CRS>CRS:84</CRS>
+                              <CRS>EPSG:4326</CRS>
+                      """)
               + (tVersion.equals("1.1.0") || tVersion.equals("1.1.1")
                   ? "        <LatLonBoundingBox minx=\""
                       + safeMinX
@@ -11497,10 +11497,10 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
 
       scripts.append(
           """
-                }
+            }
 
-                var overlays = {
-              """);
+            var overlays = {
+          """);
 
       StringArray olNames =
           StringArray.fromCSV(
@@ -11652,17 +11652,17 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
 
             writer.write(
                 """
-                        </td>
-                      </tr>
-                    """);
+                    </td>
+                  </tr>
+                """);
           } // end of gai loop
           // System.out.println(">> tAxisConstraints=" + tAxisConstraintsSB.toString());
 
           writer.write(
               """
-                  </table>
-                  </form>
-                  """);
+              </table>
+              </form>
+              """);
         } else {
           writer.write("&nbsp;(none for this dataset)\n<br>");
         }
@@ -12555,9 +12555,9 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
                     + "\n");
           writer.write(
               """
-                        ]
-                      }
-                      """);
+                ]
+              }
+              """);
         }
         // it calls writer.flush then out.close();
 
@@ -14084,11 +14084,12 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
       if (isJsonResponse) {
         writer.write(
             """
-        {
-          "version": "%s",
-          "version_full": "%s",
-          "deployment_info": "%s"
-        }"""
+            {
+              "version": "%s",
+              "version_full": "%s",
+              "deployment_info": "%s"
+            }\
+            """
                 .formatted(
                     ev, EDStatic.erddapVersion.getVersion(), EDStatic.config.deploymentInfo));
       } else {
@@ -14631,10 +14632,10 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
           // table for buttons
           writer.write( // width=20 makes it as narrow as possible
               """
-                            <table class="compact" style="width:20px;">
-                            <tr>
+                <table class="compact" style="width:20px;">
+                <tr>
 
-                          """);
+              """);
 
           // data button
           if (dataUrl != null)
@@ -14670,10 +14671,10 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
           // end button's table
           writer.write(
               """
-                    </tr>
-                    </table>
+                </tr>
+                </table>
 
-                  """);
+              """);
 
           // end slide top/center cell; start top/right
           writer.write(
@@ -14712,20 +14713,20 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
                   + ".submit();}\">\n\n");
         writer.write(
             """
-                  </td>
-                </tr>
+              </td>
+            </tr>
 
-                """);
+            """);
 
         // Add a Slide
         if (oldSlide == nSlides)
           writer.write(
               """
-                          <tr><td>&nbsp;</td>
-                            <td class="N"><strong>Add a Slide</strong></td>
-                          </tr>
+              <tr><td>&nbsp;</td>
+                <td class="N"><strong>Add a Slide</strong></td>
+              </tr>
 
-                          """);
+              """);
 
         // gap
         writer.write(
@@ -14847,10 +14848,10 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
       // setHidden is called by widgets before submit() so position info is stored
       writer.write(
           """
-                      <script>
-                      <!--
-                      function setHidden() {\s
-                      """
+          <script>
+          <!--
+          function setHidden() {\s
+          """
           // + "alert('x0='+ dd.elements.div0.x);"
           );
       for (int i = 0; i < newSlide; i++)
@@ -14887,9 +14888,9 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
               + "}\n");
       writer.write(
           """
-              //-->
-              </script>\s
-              """);
+          //-->
+          </script>\s
+          """);
 
       // make space in document for slides, before end matter
       int nP = (maxY + 30) / 30; // /30px = avg height of <p>&nbsp;  +30=round up
@@ -14915,9 +14916,10 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
       // write the end stuff / set up drag'n'drop
       writer.write(
           """
-                      <script>
-                      <!--
-                      SET_DHTML(CURSOR_MOVE"""); // the default cursor for the div's
+          <script>
+          <!--
+          SET_DHTML(CURSOR_MOVE\
+          """); // the default cursor for the div's
       for (int i = 0; i < newSlide; i++) writer.write(",\"div" + i + "\"");
       writer.write(otherSetDhtml + ");\n");
       for (int i = 0; i < newSlide; i++)
@@ -15903,9 +15905,9 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
 
       writer.write(
           """
-                    </channel>
-                  </rss>
-                  """);
+            </channel>
+          </rss>
+          """);
     }
     // it calls writer.flush then out.close();
   }
@@ -16889,9 +16891,10 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
     // you are here
 
     return """
-            <table class="compact" style="width:100%; border-spacing:2px;">
-            <tr>
-            <td class="B" style="width:90%;">"""
+    <table class="compact" style="width:100%; border-spacing:2px;">
+    <tr>
+    <td class="B" style="width:90%;">\
+    """
         + leftSide
         + "</td>\n"
         + "<td style=\"white-space:nowrap; width:10%;\">"
@@ -16903,10 +16906,10 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
 
         // end table
         """
-                    </td>
-                    </tr>
-                    </table>
-                    """;
+        </td>
+        </tr>
+        </table>
+        """;
   }
 
   /**
@@ -18551,10 +18554,10 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
 
     writer.write(
         """
-              ]
-            }
-            </script>
-            """);
+          ]
+        }
+        </script>
+        """);
   }
 
   /**
@@ -18720,13 +18723,13 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
     try {
       writer.write(
           """
-          "recordSet": [
-            {
-              "@type": "cr:RecordSet",
-              "@id": "default",
-              "name": "default",
-              "field": [
-        """);
+            "recordSet": [
+              {
+                "@type": "cr:RecordSet",
+                "@id": "default",
+                "name": "default",
+                "field": [
+          """);
       if (edd instanceof EDDGrid grid) {
         for (int i = 0; i < grid.axisVariables().length; i++) {
           EDV axisVariable = grid.axisVariables()[i];
@@ -21698,12 +21701,12 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
     if (tRequestCSV == null) tRequestCSV = "";
     String sampleTLL =
         """
-                    time,latitude,longitude
-                    2020-01-01T06:00:00Z,35.580,-122.550
-                    2020-01-01T12:00:00Z,35.576,-122.553
-                    2020-01-01T18:00:00Z,35.572,-122.568
-                    2020-01-02T00:00:00Z,35.569,-122.571
-                    """;
+        time,latitude,longitude
+        2020-01-01T06:00:00Z,35.580,-122.550
+        2020-01-01T12:00:00Z,35.576,-122.553
+        2020-01-01T18:00:00Z,35.572,-122.568
+        2020-01-02T00:00:00Z,35.569,-122.571
+        """;
 
     // do the .plainFileType response
 
@@ -21923,16 +21926,17 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
           MessageFormat.format(
                   EDStatic.messages.get(Message.CONVERT_INTERPOLATE_SERVICE, language),
                   """
-                          <pre><a rel="help" \
-                          href="https://coastwatch.pfeg.noaa.gov/erddap/convert/interpolate.htmlTable?TimeLatLonTable=time%2Clatitude%2Clongitude%0A2020-01-01T06%3A00%3A00Z%2C35.580%2C-122.550%0A2020-01-01T12%3A00%3A00Z%2C35.576%2C-122.553%0A2020-01-01T18%3A00%3A00Z%2C35.572%2C-122.568%0A2020-01-02T00%3A00%3A00Z%2C35.569%2C-122.571%0A&amp;requestCSV=jplMURSST41%2Fanalysed_sst%2FBilinear%2F4"\
-                          >https://coastwatch.pfeg.noaa.gov/erddap/convert/interpolate.htmlTable?TimeLatLonTable=
-                          time%2Clatitude%2Clongitude%0A
-                          2020-01-01T06%3A00%3A00Z%2C35.580%2C-122.550%0A
-                          2020-01-01T12%3A00%3A00Z%2C35.576%2C-122.553%0A
-                          2020-01-01T18%3A00%3A00Z%2C35.572%2C-122.568%0A
-                          2020-01-02T00%3A00%3A00Z%2C35.569%2C-122.571%0A
-                          &amp;requestCSV=jplMURSST41%2Fanalysed_sst%2FBilinear%2F4</a>\s
-                          </pre>""")
+                  <pre><a rel="help" \
+                  href="https://coastwatch.pfeg.noaa.gov/erddap/convert/interpolate.htmlTable?TimeLatLonTable=time%2Clatitude%2Clongitude%0A2020-01-01T06%3A00%3A00Z%2C35.580%2C-122.550%0A2020-01-01T12%3A00%3A00Z%2C35.576%2C-122.553%0A2020-01-01T18%3A00%3A00Z%2C35.572%2C-122.568%0A2020-01-02T00%3A00%3A00Z%2C35.569%2C-122.571%0A&amp;requestCSV=jplMURSST41%2Fanalysed_sst%2FBilinear%2F4"\
+                  >https://coastwatch.pfeg.noaa.gov/erddap/convert/interpolate.htmlTable?TimeLatLonTable=
+                  time%2Clatitude%2Clongitude%0A
+                  2020-01-01T06%3A00%3A00Z%2C35.580%2C-122.550%0A
+                  2020-01-01T12%3A00%3A00Z%2C35.576%2C-122.553%0A
+                  2020-01-01T18%3A00%3A00Z%2C35.572%2C-122.568%0A
+                  2020-01-02T00%3A00%3A00Z%2C35.569%2C-122.571%0A
+                  &amp;requestCSV=jplMURSST41%2Fanalysed_sst%2FBilinear%2F4</a>\s
+                  </pre>\
+                  """)
               + "\n");
       writer.write('\n');
 

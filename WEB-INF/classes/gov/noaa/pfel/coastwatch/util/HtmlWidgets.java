@@ -32,11 +32,11 @@ public class HtmlWidgets {
    */
   public static final String DOCTYPE_HTML =
       """
-                  <!DOCTYPE html>
-                  <html lang="en-US">
-                  <head>
-                    <meta charset="UTF-8">
-                  """;
+      <!DOCTYPE html>
+      <html lang="en-US">
+      <head>
+        <meta charset="UTF-8">
+      """;
 
   /**
    * This is the standard start of an XHTML 1.0 document up to and including the 'head' tag. This is
@@ -69,9 +69,9 @@ public class HtmlWidgets {
    */
   public static final String BACK_BUTTON =
       """
-                  &nbsp;
-                  <br><button type="button" onClick="history.go(-1);return true;">Back</button>
-                  """;
+      &nbsp;
+      <br><button type="button" onClick="history.go(-1);return true;">Back</button>
+      """;
 
   public static final int BUTTONS_0n = -1, BUTTONS_1 = -2, BUTTONS_100 = -8, BUTTONS_1000 = -16;
 
@@ -823,9 +823,9 @@ public class HtmlWidgets {
     StringBuilder sb = new StringBuilder();
     sb.append(
         """
-            <table class="compact">
-              <tr>
-            """);
+        <table class="compact">
+          <tr>
+        """);
     boolean hasLabel = htmlLabel != null && htmlLabel.length() > 0;
     if (hasLabel) sb.append("<td class=\"N\">" + htmlLabel + "</td>\n");
     int inRow = 0;
@@ -854,9 +854,9 @@ public class HtmlWidgets {
     }
     sb.append(
         """
-              </tr>
-            </table>
-            """);
+          </tr>
+        </table>
+        """);
     return sb.toString();
   }
 
@@ -1150,9 +1150,9 @@ public class HtmlWidgets {
       sb.append(
           """
 
-                </tr>
-              </table>
-              """);
+            </tr>
+          </table>
+          """);
     }
     return sb.toString();
   }
@@ -1656,10 +1656,11 @@ public class HtmlWidgets {
     sb.append(
         """
 
-                    <!-- start of sliderScript -->
-                    <script>\s
-                    <!--
-                    var fromTextFields = [""");
+        <!-- start of sliderScript -->
+        <script>\s
+        <!--
+        var fromTextFields = [\
+        """);
     for (int s = 0; s < nSliders; s++)
       sb.append(String2.toJson(fromTextFields[s]) + (s < nSliders - 1 ? ", " : "];\n"));
     sb.append("var toTextFields = [");
@@ -1693,11 +1694,11 @@ public class HtmlWidgets {
     sb.setLength(sb.length() - 2); // remove ,\n
     sb.append(
         """
-            );
+        );
 
-            var el = dd.elements;
+        var el = dd.elements;
 
-            """);
+        """);
 
     // log
     sb.append("function log(msg) {\n");
@@ -1706,9 +1707,9 @@ public class HtmlWidgets {
           "  if (typeof(console) != \"undefined\") console.log(msg);\n"); // for debugging only
     sb.append(
         """
-            }
+        }
 
-            """);
+        """);
 
     // toUserValue
     sb.append(
@@ -1751,9 +1752,9 @@ public class HtmlWidgets {
     // my_DragFunc
     sb.append(
         """
-            function my_DragFunc() {
-              try {
-            """);
+        function my_DragFunc() {
+          try {
+        """);
     for (int s = 0; s < nSliders; s++) {
       if (nThumbs[s] > 0)
         sb.append("    if (dd.obj.name == 'sliderLeft" + s + "') updateUI(true, " + s + ");\n");
@@ -1933,19 +1934,19 @@ public class HtmlWidgets {
     String sb2 =
         """
 
-              <!-- start of twoClickMap[2] -->
-              <div id="rubberBand" style="position:absolute; visibility:hidden; width:0px; height:0px; \
-              font-size:1px; line-height:0; border:1px solid red; cursor:crosshair;"\s
-                    onClick="return rubber(true, event)"\s
-                onMouseMove="return rubber(false, event)" ></div>
+        <!-- start of twoClickMap[2] -->
+        <div id="rubberBand" style="position:absolute; visibility:hidden; width:0px; height:0px; \
+        font-size:1px; line-height:0; border:1px solid red; cursor:crosshair;"\s
+              onClick="return rubber(true, event)"\s
+          onMouseMove="return rubber(false, event)" ></div>
 
-              <script>
-              <!--
-              var tcNextI = 0;
-              var tcCx = new Array(0,0);
-              var tcCy = new Array(0,0);
+        <script>
+        <!--
+        var tcNextI = 0;
+        var tcCx = new Array(0,0);
+        var tcCy = new Array(0,0);
 
-              """
+        """
             +
 
             // basically, this finds the offsetXY of an element by adding up the offsets of all
