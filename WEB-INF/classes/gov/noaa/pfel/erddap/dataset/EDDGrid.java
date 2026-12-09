@@ -35,6 +35,7 @@ import gov.noaa.pfel.coastwatch.sgt.SgtMap;
 import gov.noaa.pfel.coastwatch.sgt.SgtUtil;
 import gov.noaa.pfel.coastwatch.util.HtmlWidgets;
 import gov.noaa.pfel.coastwatch.util.SSR;
+import gov.noaa.pfel.erddap.Erddap;
 import gov.noaa.pfel.erddap.dataset.metadata.LocalizedAttributes;
 import gov.noaa.pfel.erddap.dataset.metadata.MetadataBuilder;
 import gov.noaa.pfel.erddap.filetypes.DapRequestInfo;
@@ -2710,7 +2711,7 @@ public abstract class EDDGrid extends EDD {
           OutputStream out = outputStreamSource.outputStream(File2.UTF_8);
           Writer writer = File2.getBufferedWriterUtf8(out);
           try {
-            if (EDStatic.config.useHtmlTemplates) {
+            if (Erddap.useHtmlTemplates(request)) {
               renderGriddapFormJte(request, language, loggedInAs, requestUrl, userDapQuery, writer);
               writer.close();
               return;
@@ -2913,7 +2914,8 @@ public abstract class EDDGrid extends EDD {
           new HtmlWidgets(true, EDStatic.imageDirUrl(request, loggedInAs, language));
 
       String origUserDapQuery = userDapQuery;
-      if (!EDStatic.config.useHtmlTemplates) {
+      boolean useTemplates = Erddap.useHtmlTemplates(request);
+      if (!useTemplates) {
         // write the header
         writer.write(
             EDStatic.startHeadHtml(
@@ -2954,7 +2956,7 @@ public abstract class EDDGrid extends EDD {
       if (userDapQuery.length() == 0)
         userDapQuery =
             defaultGraphQuery(); // after writeHtmlDatasetInfo and before Table.getDapQueryParts
-      if (!EDStatic.config.useHtmlTemplates) {
+      if (!useTemplates) {
         writer.write(HtmlWidgets.ifJavaScriptDisabled + "\n");
 
         // make the big table
@@ -3522,7 +3524,7 @@ public abstract class EDDGrid extends EDD {
             idealTimeN * Calendar2.IDEAL_UNITS_SECONDS.get(idealTimeUnits); // sometimes too low
       }
 
-      if (EDStatic.config.useHtmlTemplates) {
+      if (useTemplates) {
         renderGriddapGraphJte(
             language,
             request,
