@@ -521,9 +521,9 @@ public class TableWriterHtmlTable extends TableWriter {
       if (xhtmlMode)
         writer.write(
             """
-              </body>
-              </html>
-              """);
+            </body>
+            </html>
+            """);
       else
         writer.write(
             EDStatic.endBodyHtml(

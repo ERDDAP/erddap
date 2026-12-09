@@ -110,7 +110,7 @@ public class TableWriterOrderByCount extends TableWriterAll {
         cumTable.keyColumnNamesToNumbers(
             "orderByCount",
             // just get the column names, ignoring rounding e.g. time not time/1day
-            Arrays.stream(orderBy).map((s) -> s.split("/")[0]).toArray(String[]::new));
+            Arrays.stream(orderBy).map(s -> s.split("/")[0]).toArray(String[]::new));
     int nKeyCols = keyCols.length;
 
     // sort based on keys

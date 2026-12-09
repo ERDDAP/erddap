@@ -1964,10 +1964,10 @@ public class EDStatic {
     if (majorLoadDatasetsTimeSeriesSB.length() > 0) {
       sb.append(
           """
-                      Major LoadDatasets Time Series: MLD    Datasets Loaded               Requests (median times in ms)                Number of Threads      MB    gc   Open
-                        timestamp                    time   nTry nFail nTotal  nSuccess (median) nFail (median) shed memFail tooMany  tomWait inotify other  inUse Calls Files
-                      ----------------------------  -----   -----------------  -----------------------------------------------------  ---------------------  ----- ----- -----
-                      """);
+          Major LoadDatasets Time Series: MLD    Datasets Loaded               Requests (median times in ms)                Number of Threads      MB    gc   Open
+            timestamp                    time   nTry nFail nTotal  nSuccess (median) nFail (median) shed memFail tooMany  tomWait inotify other  inUse Calls Files
+          ----------------------------  -----   -----------------  -----------------------------------------------------  ---------------------  ----- ----- -----
+          """);
       sb.append(majorLoadDatasetsTimeSeriesSB);
       sb.append("\n\n");
     }

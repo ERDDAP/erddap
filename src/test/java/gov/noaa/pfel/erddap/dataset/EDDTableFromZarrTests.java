@@ -1624,32 +1624,30 @@ class EDDTableFromZarrTests {
 
       for (int i = 0; i < numThreads; i++) {
         final int threadIdx = i;
-        executor.submit(
-            () -> {
-              int queryNum = 0;
-              while (running.get()) {
-                try {
-                  TableWriterAllWithMetadata tw =
-                      new TableWriterAllWithMetadata(
-                          0,
-                          dataset,
-                          "",
-                          dataset.cacheDirectory(),
-                          "concurrent_" + threadIdx + "_" + (queryNum++) + ".twawm");
-                  dataset.getDataForDapQuery(0, null, "", "time,salinity", tw);
-                  Table t = tw.cumulativeTable();
-                  if (t == null || (t.nRows() != 3 && t.nRows() != 5)) {
-                    com.cohort.util.String2.log(
-                        "Unexpected nRows=" + (t == null ? "null" : t.nRows()));
-                    queryErrorCount.incrementAndGet();
-                  }
-                } catch (Throwable ex) {
-                  com.cohort.util.String2.log(
-                      "Query exception: " + com.cohort.util.MustBe.throwableToString(ex));
-                  queryErrorCount.incrementAndGet();
-                }
+        executor.submit(() -> {
+          int queryNum = 0;
+          while (running.get()) {
+            try {
+              TableWriterAllWithMetadata tw =
+                  new TableWriterAllWithMetadata(
+                      0,
+                      dataset,
+                      "",
+                      dataset.cacheDirectory(),
+                      "concurrent_" + threadIdx + "_" + (queryNum++) + ".twawm");
+              dataset.getDataForDapQuery(0, null, "", "time,salinity", tw);
+              Table t = tw.cumulativeTable();
+              if (t == null || (t.nRows() != 3 && t.nRows() != 5)) {
+                com.cohort.util.String2.log("Unexpected nRows=" + (t == null ? "null" : t.nRows()));
+                queryErrorCount.incrementAndGet();
               }
-            });
+            } catch (Throwable ex) {
+              com.cohort.util.String2.log(
+                  "Query exception: " + com.cohort.util.MustBe.throwableToString(ex));
+              queryErrorCount.incrementAndGet();
+            }
+          }
+        });
       }
 
       Thread.sleep(100);

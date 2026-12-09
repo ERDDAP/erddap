@@ -1660,50 +1660,50 @@ public class EDDTableFromFileNames extends EDDTable {
             + writeVariablesForDatasetsXml(sourceTable, addTable, "dataVariable", true, false)
             + // includeDataType, questionDestinationName
             """
-                          <dataVariable>
-                              <sourceName>fileType</sourceName>
-                              <destinationName>fileType</destinationName>
-                              <dataType>String</dataType>
-                              <addAttributes>
-                                  <att name="extractRegex">.*(\\..+?)</att>
-                                  <att name="extractGroup" type="int">1</att>
-                                  <att name="ioos_category">Identifier</att>
-                                  <att name="long_name">File Type</att>
-                              </addAttributes>
-                          </dataVariable>
-                          <!-- You can create other variables which are derived from extracts
-                               from the file names.  Use an extractRegex attribute to specify a
-                               regular expression with a capturing group (in parentheses). The
-                               part of the file name which matches the specified capturing group
-                               (usually group #1) will be extracted to make the new data variable.
-                               fileType above shows how to extract a String. Below are examples
-                               showing how to extract a date, and how to extract an integer.
-                          <dataVariable>
-                              <sourceName>time</sourceName>
-                              <destinationName>time</destinationName>
-                              <dataType>String</dataType>
-                              <addAttributes>
-                                  <att name="extractRegex">jplMURSST(.*)\\.png</att>
-                                  <att name="extractGroup" type="int">1</att>
-                                  <att name="units">yyyyMMddHHmmss</att>
-                              </addAttributes>
-                          </dataVariable>
-                          <dataVariable>
-                              <sourceName>day</sourceName>
-                              <destinationName>day</destinationName>
-                              <dataType>int</dataType>
-                              <addAttributes>
-                                  <att name="extractRegex">jplMURSST.{6}(..).{6}\\.png</att>
-                                  <att name="extractGroup" type="int">1</att>
-                                  <att name="ioos_category">Time</att>
-                              </addAttributes>
-                          </dataVariable>
-                          -->
-                      """
+                <dataVariable>
+                    <sourceName>fileType</sourceName>
+                    <destinationName>fileType</destinationName>
+                    <dataType>String</dataType>
+                    <addAttributes>
+                        <att name="extractRegex">.*(\\..+?)</att>
+                        <att name="extractGroup" type="int">1</att>
+                        <att name="ioos_category">Identifier</att>
+                        <att name="long_name">File Type</att>
+                    </addAttributes>
+                </dataVariable>
+                <!-- You can create other variables which are derived from extracts
+                     from the file names.  Use an extractRegex attribute to specify a
+                     regular expression with a capturing group (in parentheses). The
+                     part of the file name which matches the specified capturing group
+                     (usually group #1) will be extracted to make the new data variable.
+                     fileType above shows how to extract a String. Below are examples
+                     showing how to extract a date, and how to extract an integer.
+                <dataVariable>
+                    <sourceName>time</sourceName>
+                    <destinationName>time</destinationName>
+                    <dataType>String</dataType>
+                    <addAttributes>
+                        <att name="extractRegex">jplMURSST(.*)\\.png</att>
+                        <att name="extractGroup" type="int">1</att>
+                        <att name="units">yyyyMMddHHmmss</att>
+                    </addAttributes>
+                </dataVariable>
+                <dataVariable>
+                    <sourceName>day</sourceName>
+                    <destinationName>day</destinationName>
+                    <dataType>int</dataType>
+                    <addAttributes>
+                        <att name="extractRegex">jplMURSST.{6}(..).{6}\\.png</att>
+                        <att name="extractGroup" type="int">1</att>
+                        <att name="ioos_category">Time</att>
+                    </addAttributes>
+                </dataVariable>
+                -->
+            """
             + """
-                      </dataset>
+            </dataset>
 
-                      """;
+            """;
 
     String2.log("\n\n*** generateDatasetsXml finished successfully.\n\n");
     return sb;

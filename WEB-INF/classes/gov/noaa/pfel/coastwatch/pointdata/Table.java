@@ -4861,9 +4861,9 @@ public class Table {
     writer.write(postTableHtml);
     writer.write(
         """
-            </body>
-            </html>
-            """);
+        </body>
+        </html>
+        """);
 
     writer.flush(); // essential
 
@@ -11758,7 +11758,7 @@ public class Table {
         "orderByCount",
         keyColumnNames,
         true,
-        (keyColNames) -> orderByCount(keyColumnNamesToNumbers("orderByCount", keyColNames)));
+        keyColNames -> orderByCount(keyColumnNamesToNumbers("orderByCount", keyColNames)));
   }
 
   /**
@@ -11772,7 +11772,7 @@ public class Table {
         "orderByMax",
         keyColumnNames,
         false,
-        (keyColNames) -> orderByMax(keyColumnNamesToNumbers("orderByMax", keyColNames)));
+        keyColNames -> orderByMax(keyColumnNamesToNumbers("orderByMax", keyColNames)));
   }
 
   /**
@@ -11786,7 +11786,7 @@ public class Table {
         "orderByMin",
         keyColumnNames,
         false,
-        (keyColNames) -> orderByMin(keyColumnNamesToNumbers("orderByMin", keyColNames)));
+        keyColNames -> orderByMin(keyColumnNamesToNumbers("orderByMin", keyColNames)));
   }
 
   /**
@@ -11800,7 +11800,7 @@ public class Table {
         "orderByMinMax",
         keyColumnNames,
         false,
-        (keyColNames) -> orderByMinMax(keyColumnNamesToNumbers("orderByMinMax", keyColNames)));
+        keyColNames -> orderByMinMax(keyColumnNamesToNumbers("orderByMinMax", keyColNames)));
   }
 
   /**
@@ -12269,8 +12269,7 @@ public class Table {
         "orderByLimit",
         orderBy,
         false,
-        (keyColNames) ->
-            orderByLimit(keyColumnNamesToNumbers("orderByLimit", keyColNames), limitN));
+        keyColNames -> orderByLimit(keyColumnNamesToNumbers("orderByLimit", keyColNames), limitN));
   }
 
   /**
@@ -15110,7 +15109,7 @@ public class Table {
   public static Table.Rounder createRounder(final String responsible, final String param) {
     String[] split = splitColNameForRounders(param);
     if (split.length == 1) {
-      return (d) -> d; // nothing to be done.
+      return d -> d; // nothing to be done.
     }
     String str = split[1];
     try {
@@ -15131,9 +15130,9 @@ public class Table {
         final double numberOfUnits = Double.parseDouble(parts[0]);
         if (parts.length == 2) {
           final double offset = Double.parseDouble(parts[1]);
-          return (d) -> Math.floor((d - offset) / numberOfUnits);
+          return d -> Math.floor((d - offset) / numberOfUnits);
         }
-        return (d) -> Math.floor(d / numberOfUnits);
+        return d -> Math.floor(d / numberOfUnits);
       }
     } catch (IllegalArgumentException e) {
       throw e;
@@ -15183,9 +15182,9 @@ public class Table {
               + ". (The number of months must be one of 1,2,3,4, or 6.)");
 
     if (field == Integer.MAX_VALUE) {
-      return (d) -> d - d % simpleInterval;
+      return d -> d - d % simpleInterval;
     } else {
-      return (d) -> {
+      return d -> {
         ZonedDateTime dt = Calendar2.epochSecondsToZdt(d);
         dt = Calendar2.clearSmallerFields(dt, field);
         ChronoField chronoField = Calendar2.getChronoFieldFromCalendarField(field);

@@ -431,9 +431,9 @@ public class EDDTableFromWFSFiles extends EDDTableFromAsciiFiles {
                 dataSourceTable, dataAddTable, "dataVariable", true, false)
             + // includeDataType, questionDestinationName
             """
-                      </dataset>
+            </dataset>
 
-                      """;
+            """;
 
     String2.log("\n\n*** generateDatasetsXml finished successfully.\n\n");
     return sb;

@@ -466,9 +466,9 @@ public class EDDTableFromAwsXmlFiles extends EDDTableFromFiles {
         writeVariablesForDatasetsXml(dataSourceTable, dataAddTable, "dataVariable", true, false));
     sb.append(
         """
-            </dataset>
+        </dataset>
 
-            """);
+        """);
 
     String2.log("\n\n*** generateDatasetsXml finished successfully.\n\n");
     return sb.toString();

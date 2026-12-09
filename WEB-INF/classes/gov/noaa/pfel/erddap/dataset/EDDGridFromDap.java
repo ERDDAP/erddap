@@ -1765,9 +1765,9 @@ public class EDDGridFromDap extends EDDGrid {
               dataSourceTable, dataAddTable, "dataVariable", false, false));
       results.append(
           """
-              </dataset>
+          </dataset>
 
-              """);
+          """);
 
       String2.log("\n\n*** generateDatasetsXml finished successfully.\n\n");
       return results.toString();

@@ -229,42 +229,40 @@ class EDDGridFromZarrTests {
       // 1. Submit reader tasks that perform getSourceDataFromFile repeatedly
       for (int i = 0; i < numThreads; i++) {
         futures.add(
-            executor.submit(
-                () -> {
-                  startLatch.await();
-                  EDV edv = dataset.dataVariables()[0];
-                  while (!stopFlag.get()) {
-                    // Query time index 0 (overlapping index present in both old and new store)
-                    try {
-                      com.cohort.array.PrimitiveArray pa =
-                          dataset.getSourceDataFromFile(
-                              edv, new int[] {0, 0, 0}, new int[] {1, 1, 1}, new int[] {0, 1, 1});
-                      assertNotNull(pa);
-                      assertEquals(4, pa.size());
-                      // Assert data consistency on overlapping time index 0
-                      assertEquals(15.0, pa.getDouble(0), 1e-6);
-                      assertEquals(16.0, pa.getDouble(1), 1e-6);
-                      assertEquals(17.0, pa.getDouble(2), 1e-6);
-                      assertEquals(18.0, pa.getDouble(3), 1e-6);
-                    } catch (Throwable t) {
-                      throw new RuntimeException(t);
-                    }
-                  }
-                  return null;
-                }));
+            executor.submit(() -> {
+              startLatch.await();
+              EDV edv = dataset.dataVariables()[0];
+              while (!stopFlag.get()) {
+                // Query time index 0 (overlapping index present in both old and new store)
+                try {
+                  com.cohort.array.PrimitiveArray pa =
+                      dataset.getSourceDataFromFile(
+                          edv, new int[] {0, 0, 0}, new int[] {1, 1, 1}, new int[] {0, 1, 1});
+                  assertNotNull(pa);
+                  assertEquals(4, pa.size());
+                  // Assert data consistency on overlapping time index 0
+                  assertEquals(15.0, pa.getDouble(0), 1e-6);
+                  assertEquals(16.0, pa.getDouble(1), 1e-6);
+                  assertEquals(17.0, pa.getDouble(2), 1e-6);
+                  assertEquals(18.0, pa.getDouble(3), 1e-6);
+                } catch (Throwable t) {
+                  throw new RuntimeException(t);
+                }
+              }
+              return null;
+            }));
       }
 
       // 2. Submit lowUpdate background task that swaps store concurrently with reader threads
       java.util.concurrent.Future<Boolean> updateFuture =
-          executor.submit(
-              () -> {
-                startLatch.await();
-                try {
-                  return dataset.lowUpdate(0, "concurrentSwap", System.currentTimeMillis());
-                } catch (Throwable t) {
-                  throw new RuntimeException(t);
-                }
-              });
+          executor.submit(() -> {
+            startLatch.await();
+            try {
+              return dataset.lowUpdate(0, "concurrentSwap", System.currentTimeMillis());
+            } catch (Throwable t) {
+              throw new RuntimeException(t);
+            }
+          });
 
       // Release all threads to run concurrently
       startLatch.countDown();
@@ -2119,44 +2117,61 @@ class EDDGridFromZarrTests {
       List<DataVariableInfo> dataVars = new ArrayList<>();
       dataVars.add(new DataVariableInfo("temperature", "temperature", tempLocAtts, "double"));
 
-      EDDGridFromZarr dataset =
-          new EDDGridFromZarr(
-              "zarr_rethrow_network_id",
-              null,
-              null,
-              true,
-              new StringArray(),
-              null,
-              null,
-              null,
-              null,
-              addGlobalAtts,
-              axisVars,
-              dataVars,
-              10080,
-              0,
-              tempDir.toString(),
-              "",
-              -1,
-              -1,
-              true);
+      com.sun.net.httpserver.HttpServer server =
+          com.sun.net.httpserver.HttpServer.create(
+              new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+      server.createContext(
+          "/",
+          exchange -> {
+            String relPath = exchange.getRequestURI().getPath().replaceFirst("^/", "");
+            Path file = tempDir.resolve(relPath);
+            if (Files.isRegularFile(file)) {
+              byte[] bytes = Files.readAllBytes(file);
+              exchange.sendResponseHeaders(200, bytes.length);
+              exchange.getResponseBody().write(bytes);
+            } else {
+              exchange.sendResponseHeaders(404, -1);
+            }
+            exchange.close();
+          });
+      server.start();
 
-      // Create a directory where the chunk file should be: reading a directory as a file throws an
-      // IOException
-      Path chunkPath = tempDir.resolve("temperature").resolve("c").resolve("0");
-      if (Files.exists(chunkPath)) {
-        Files.delete(chunkPath);
+      try {
+        String baseUrl = "http://127.0.0.1:" + server.getAddress().getPort();
+        // Pass baseUrl instead of tempDir.toString() into EDDGridFromZarr(...)
+        EDDGridFromZarr dataset =
+            new EDDGridFromZarr(
+                "zarr_rethrow_network_id",
+                null,
+                null,
+                true,
+                new StringArray(),
+                null,
+                null,
+                null,
+                null,
+                addGlobalAtts,
+                axisVars,
+                dataVars,
+                10080,
+                0,
+                baseUrl,
+                "",
+                -1,
+                -1,
+                true);
+
+        // Shut down the server to simulate a real network failure during data read
+        server.stop(0);
+
+        assertThrows(
+            Throwable.class,
+            () ->
+                dataset.getSourceDataFromFile(
+                    dataset.dataVariables()[0], new int[] {0}, new int[] {1}, new int[] {0}));
+      } finally {
+        server.stop(0);
       }
-      Files.createDirectory(chunkPath);
-
-      // getSourceDataFromFile should rethrow the IOException rather than swallowing it into
-      // null/NaN
-      assertThrows(
-          Throwable.class,
-          () ->
-              dataset.getSourceDataFromFile(
-                  dataset.dataVariables()[0], new int[] {0}, new int[] {1}, new int[] {0}));
-
     } finally {
       com.cohort.util.File2.deleteAllFiles(tempDir.toString(), true, true);
     }

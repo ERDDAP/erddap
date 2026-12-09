@@ -219,12 +219,11 @@ public class HybridSearchEngine {
       pendingTableDatasets = tableDatasets;
       if (rebuildExecutor == null || rebuildExecutor.isShutdown()) {
         rebuildExecutor =
-            Executors.newSingleThreadScheduledExecutor(
-                r -> {
-                  Thread t = new Thread(r, "erddap-hybrid-search-rebuilder");
-                  t.setDaemon(true);
-                  return t;
-                });
+            Executors.newSingleThreadScheduledExecutor(r -> {
+              Thread t = new Thread(r, "erddap-hybrid-search-rebuilder");
+              t.setDaemon(true);
+              return t;
+            });
       }
       if (pendingRebuildTask != null && !pendingRebuildTask.isDone()) {
         pendingRebuildTask.cancel(false);

@@ -450,11 +450,10 @@ public class EDDTableAggregateRows extends EDDTable {
             .reduce(
                 (a, b) -> Pair.of(a.getLeft().min(b.getLeft()), a.getRight().max(b.getRight())));
 
-    return optionalRange.orElseGet(
-        () -> {
-          PAOne defaultPAOne = new PAOne(paType, "");
-          return Pair.of(defaultPAOne, defaultPAOne);
-        });
+    return optionalRange.orElseGet(() -> {
+      PAOne defaultPAOne = new PAOne(paType, "");
+      return Pair.of(defaultPAOne, defaultPAOne);
+    });
   }
 
   /**

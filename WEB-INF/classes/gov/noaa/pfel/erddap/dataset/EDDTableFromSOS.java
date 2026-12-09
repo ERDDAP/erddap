@@ -173,8 +173,9 @@ public class EDDTableFromSOS extends EDDTable {
       """
 
 
-                  The source SOS server for this dataset is very slow, so requests will \
-                  take minutes to be fulfilled or will fail because of a timeout.""";
+      The source SOS server for this dataset is very slow, so requests will \
+      take minutes to be fulfilled or will fail because of a timeout.\
+      """;
   protected boolean ioos52NServer = false;
   protected boolean ioosNdbcServer = false;
   protected boolean ioosNcSOSServer = false;
@@ -3231,9 +3232,9 @@ public class EDDTableFromSOS extends EDDTable {
     sb.append(
         """
 
-                     id  ObservedProperty
-                    ---  --------------------------------------------------
-                    """);
+         id  ObservedProperty
+        ---  --------------------------------------------------
+        """);
     for (int op = 0; op < uniqueObsProp.size(); op++)
       sb.append(String2.right("" + (char) (65 + op), 3) + "  " + uniqueObsProp.get(op) + "\n");
 
@@ -3294,12 +3295,12 @@ public class EDDTableFromSOS extends EDDTable {
     sb.append(
         """
 
-                    NOTE! For SOS datasets, you must look at the observedProperty's
-                    phenomenaDictionary URL (or an actual GetObservations response)
-                    to see which dataVariables will be returned for a given phenomenon.
-                    (longitude, latitude, altitude, and time are handled separately.)
-                    -->
-                    """);
+        NOTE! For SOS datasets, you must look at the observedProperty's
+        phenomenaDictionary URL (or an actual GetObservations response)
+        to see which dataVariables will be returned for a given phenomenon.
+        (longitude, latitude, altitude, and time are handled separately.)
+        -->
+        """);
 
     sb.append(
         "<dataset type=\"EDDTableFromSOS\" datasetID=\""
@@ -3604,14 +3605,14 @@ public class EDDTableFromSOS extends EDDTable {
     StringBuilder sb = new StringBuilder();
     sb.append(
         """
-                    <!-- NOTE! Some of the standard_names below probably aren't CF standard names!
-                       Check them and delete the ones that aren't CF standard names.
+        <!-- NOTE! Some of the standard_names below probably aren't CF standard names!
+           Check them and delete the ones that aren't CF standard names.
 
-                    NOTE! Be wary of suggested dataType=byte. It may just mean there was no
-                       data for that variable in the data that was sampled.
-                       Change it to short/int/float/double as needed.
+        NOTE! Be wary of suggested dataType=byte. It may just mean there was no
+           data for that variable in the data that was sampled.
+           Change it to short/int/float/double as needed.
 
-                    """);
+        """);
     int longestStationID = Math.max(7, stationIDs.maxStringLength());
     sb.append(
         String2.left("  n  Station", 5 + longestStationID)
@@ -3645,9 +3646,9 @@ public class EDDTableFromSOS extends EDDTable {
     sb.append(
         """
 
-                     id  observed_property
-                    ___  __________________________________________________
-                    """);
+         id  observed_property
+        ___  __________________________________________________
+        """);
     for (int op = 0; op < uniqueObsProp.size(); op++)
       sb.append(String2.right("" + (char) (65 + op), 3) + "  " + uniqueObsProp.get(op) + "\n");
     sb.append("-->\n");

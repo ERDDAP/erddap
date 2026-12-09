@@ -925,9 +925,9 @@ public class EDDGridLon0360 extends EDDGrid {
     } catch (Throwable t) {
       if (t.toString().indexOf("no data") >= 0)
         return """
-                <!-- No griddap datasets at that ERDDAP match that regex
-                     and have minLongitude values &lt;0. -->
-                """;
+        <!-- No griddap datasets at that ERDDAP match that regex
+             and have minLongitude values &lt;0. -->
+        """;
       throw t;
     }
     Table table = new Table();

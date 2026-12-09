@@ -6233,28 +6233,24 @@ class EDDTableFromNcFilesTests {
               baseName,
               ".largePng"); // to show it is irrelevant
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = globecBottle.className() + "_GraphS";
       tName =
           globecBottle.makeNewFileForDapQuery(
               language, null, null, userDapQuery, obsDir, baseName, ".smallPng");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = globecBottle.className() + "_GraphM";
       tName =
           globecBottle.makeNewFileForDapQuery(
               language, null, null, userDapQuery, obsDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = globecBottle.className() + "_GraphL";
       tName =
           globecBottle.makeNewFileForDapQuery(
               language, null, null, userDapQuery, obsDir, baseName, ".largePng");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = globecBottle.className() + "_GraphHuge";
       tName =
@@ -6267,7 +6263,6 @@ class EDDTableFromNcFilesTests {
               baseName,
               ".smallPng"); // to show it is irrelevant
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       tName =
           globecBottle.makeNewFileForDapQuery(
@@ -6310,21 +6305,18 @@ class EDDTableFromNcFilesTests {
           globecBottle.makeNewFileForDapQuery(
               language, null, null, mapDapQuery, obsDir, baseName, ".smallPng");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = globecBottle.className() + "_MapM";
       tName =
           globecBottle.makeNewFileForDapQuery(
               language, null, null, mapDapQuery, obsDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = globecBottle.className() + "_MapL";
       tName =
           globecBottle.makeNewFileForDapQuery(
               language, null, null, mapDapQuery, obsDir, baseName, ".largePng");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       tName =
           globecBottle.makeNewFileForDapQuery(
@@ -6371,28 +6363,24 @@ class EDDTableFromNcFilesTests {
               baseName,
               ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = globecBottle.className() + "_GraphSLegendOnly";
       tName =
           globecBottle.makeNewFileForDapQuery(
               language, null, null, userDapQuery + "&.legend=Only", obsDir, baseName, ".smallPng");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = globecBottle.className() + "_GraphMLegendOnly";
       tName =
           globecBottle.makeNewFileForDapQuery(
               language, null, null, userDapQuery + "&.legend=Only", obsDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = globecBottle.className() + "_GraphLLegendOnly";
       tName =
           globecBottle.makeNewFileForDapQuery(
               language, null, null, userDapQuery + "&.legend=Only", obsDir, baseName, ".largePng");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
     }
 
     // test of .graphics commands
@@ -6412,7 +6400,6 @@ class EDDTableFromNcFilesTests {
               baseName,
               ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       tQuery = "NO3,NH4,sal00&altitude>-5&time>=2002-08-03&NO3>=0";
       baseName = globecBottle.className() + "_GraphWithLines";
@@ -6420,7 +6407,6 @@ class EDDTableFromNcFilesTests {
           globecBottle.makeNewFileForDapQuery(
               language, null, null, tQuery + "&.draw=lines&.marker=9|7", obsDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       tQuery = "NO3,NH4,sal00&altitude>-5&time>=2002-08-03&NO3>=0";
       baseName = globecBottle.className() + "_GraphWithLinesAndMarkers";
@@ -6434,7 +6420,6 @@ class EDDTableFromNcFilesTests {
               baseName,
               ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       tQuery = "NO3,NH4,sal00&altitude>-5&time>=2002-08-03&NO3>=0";
       baseName = globecBottle.className() + "_GraphWithMarkers";
@@ -6451,7 +6436,6 @@ class EDDTableFromNcFilesTests {
               baseName,
               ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       tQuery = "longitude,latitude,sal00&altitude>-5&time>=2002-08-03";
       baseName = globecBottle.className() + "_MapWithLines";
@@ -6465,7 +6449,6 @@ class EDDTableFromNcFilesTests {
               baseName,
               ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       tQuery = "longitude,latitude,sal00&altitude>-5&time>=2002-08-03";
       baseName = globecBottle.className() + "_MapWithLinesAndMarkers";
@@ -6479,7 +6462,6 @@ class EDDTableFromNcFilesTests {
               baseName,
               ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       tQuery = "longitude,latitude,sal00&altitude>-5&time>=2002-08-03";
       baseName = globecBottle.className() + "_MapWithMarkers";
@@ -6493,7 +6475,6 @@ class EDDTableFromNcFilesTests {
               baseName,
               ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       tQuery = "time,sal00,sal11&altitude>-5&time>=2002-08-03&NO3>=0";
       baseName = globecBottle.className() + "_GraphWithSticks";
@@ -6507,7 +6488,6 @@ class EDDTableFromNcFilesTests {
               baseName,
               ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       tQuery = "longitude,latitude,sal00,sal11&altitude>-5&time>=2002-08-03";
       baseName = globecBottle.className() + "_MapWithVectors";
@@ -6521,7 +6501,6 @@ class EDDTableFromNcFilesTests {
               baseName,
               ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       tQuery = "longitude,latitude,sal00,sal11&altitude>-5&time>=2002-08-03&cast>200";
       baseName = globecBottle.className() + "_MapWithVectorsNoData";
@@ -6535,7 +6514,6 @@ class EDDTableFromNcFilesTests {
               baseName,
               ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
     }
   }
 
@@ -11901,7 +11879,6 @@ class EDDTableFromNcFilesTests {
           eddTable.makeNewFileForDapQuery(
               language, null, null, query + "&.xRange=|||Log", tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
     }
 
     if (whichChunk < 0 || whichChunk == 1) {
@@ -11911,49 +11888,42 @@ class EDDTableFromNcFilesTests {
       baseName = start + "DefaultIsLinear";
       tName = eddTable.makeNewFileForDapQuery(language, null, null, query, tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "0.1_100DefaultIsAscendingLinear";
       tName =
           eddTable.makeNewFileForDapQuery(
               language, null, null, query + "&.yRange=0.1|100||", tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "AscendingLinear";
       tName =
           eddTable.makeNewFileForDapQuery(
               language, null, null, query + "&.yRange=0.1|100|true|Linear", tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "AscendingLog";
       tName =
           eddTable.makeNewFileForDapQuery(
               language, null, null, query + "&.yRange=0.1|100|true|log", tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "DescendingLog";
       tName =
           eddTable.makeNewFileForDapQuery(
               language, null, null, query + "&.yRange=0.1|100|false|Log", tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "WideRangeLog";
       tName =
           eddTable.makeNewFileForDapQuery(
               language, null, null, query + "&.yRange=1e-5|1e5||Log", tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "Wide5RangeLog";
       tName =
           eddTable.makeNewFileForDapQuery(
               language, null, null, query + "&.yRange=5e-6|5e5||Log", tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "HardIntraDecadeLog";
       tName =
@@ -11977,7 +11947,6 @@ class EDDTableFromNcFilesTests {
               baseName,
               ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "SuperHardIntraDecadeLog";
       tName =
@@ -11998,7 +11967,6 @@ class EDDTableFromNcFilesTests {
               baseName,
               ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
       /* */
     }
 
@@ -12012,49 +11980,42 @@ class EDDTableFromNcFilesTests {
       baseName = start + "DefaultIsLinear";
       tName = eddTable.makeNewFileForDapQuery(language, null, null, query, tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "0.1_100DefaultIsAscendingLinear";
       tName =
           eddTable.makeNewFileForDapQuery(
               language, null, null, query + "&.xRange=0.1|100||", tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "AscendingLinear";
       tName =
           eddTable.makeNewFileForDapQuery(
               language, null, null, query + "&.xRange=0.1|100|true|Linear", tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "AscendingLog";
       tName =
           eddTable.makeNewFileForDapQuery(
               language, null, null, query + "&.xRange=0.1|100|true|log", tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "DescendingLog";
       tName =
           eddTable.makeNewFileForDapQuery(
               language, null, null, query + "&.xRange=0.1|100|false|Log", tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "WideRangeLog";
       tName =
           eddTable.makeNewFileForDapQuery(
               language, null, null, query + "&.xRange=1e-5|1e5||Log", tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "Wide5RangeLog";
       tName =
           eddTable.makeNewFileForDapQuery(
               language, null, null, query + "&.xRange=5e-6|5e5||Log", tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "HardIntraDecadeLog";
       tName =
@@ -12078,7 +12039,6 @@ class EDDTableFromNcFilesTests {
               baseName,
               ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "SuperHardIntraDecadeLog";
       tName =
@@ -12099,7 +12059,6 @@ class EDDTableFromNcFilesTests {
               baseName,
               ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
       /* */
     }
 
@@ -12113,49 +12072,42 @@ class EDDTableFromNcFilesTests {
       baseName = start + "DefaultIsLogButNegValues";
       tName = eddTable.makeNewFileForDapQuery(language, null, null, query, tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "DefaultIsAscendingLog";
       tName =
           eddTable.makeNewFileForDapQuery(
               language, null, null, query + "&.yRange=0.05|50||", tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "AscendingLinear";
       tName =
           eddTable.makeNewFileForDapQuery(
               language, null, null, query + "&.yRange=0.05|50|true|Linear", tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "AscendingLog";
       tName =
           eddTable.makeNewFileForDapQuery(
               language, null, null, query + "&.yRange=0.05|50|true|Log", tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "DescendingLog";
       tName =
           eddTable.makeNewFileForDapQuery(
               language, null, null, query + "&.yRange=0.05|50|false|Log", tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "WideRangeLog";
       tName =
           eddTable.makeNewFileForDapQuery(
               language, null, null, query + "&.yRange=1e-5|1e5||Log", tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
 
       baseName = start + "WideRangeLog5";
       tName =
           eddTable.makeNewFileForDapQuery(
               language, null, null, query + "&.yRange=5e-6|5e5||Log", tDir, baseName, ".png");
       Image2Tests.testImagesIdentical(tName, baseName + ".png", baseName + "_diff.png");
-      ;
       /* */
     }
   }

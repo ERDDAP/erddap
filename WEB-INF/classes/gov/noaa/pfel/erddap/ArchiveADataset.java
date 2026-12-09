@@ -351,9 +351,9 @@ public class ArchiveADataset {
         String2.log(
             """
 
-                        *** Creating the files to be archived...
-                            This may take a long time.
-                        """);
+            *** Creating the files to be archived...
+                This may take a long time.
+            """);
         Math2.sleep(5000);
 
         if (bagitMode) {
@@ -537,12 +537,13 @@ public class ArchiveADataset {
                 whichArg++,
                 "", // default
                 """
-                            For all but the largest tabular datasets, you can archive the dataset
-                            all at once.
-                            If you want to archive a subset of the dataset,
-                            enter an ERDDAP constraint expression to specify the subset,
-                            for example, &time>=2015-01-01&time<2015-02-01
-                            or press Enter for no constraints""");
+                For all but the largest tabular datasets, you can archive the dataset
+                all at once.
+                If you want to archive a subset of the dataset,
+                enter an ERDDAP constraint expression to specify the subset,
+                for example, &time>=2015-01-01&time<2015-02-01
+                or press Enter for no constraints\
+                """);
         // parse dataVars+constraints to ensure valid
         eddTable.parseUserDapQuery(
             language,
@@ -570,11 +571,12 @@ public class ArchiveADataset {
                 whichArg++,
                 cfRoleVars.toString(), // default
                 """
-                            Separate files will be made for each unique combination of values of some
-                            variables. Each of those files must be <2GB.
-                            If you don't specify any variables, everything will be put into one file --
-                            for some datasets, this will be >2GB and will fail.
-                            Which variables will be used for this""");
+                Separate files will be made for each unique combination of values of some
+                variables. Each of those files must be <2GB.
+                If you don't specify any variables, everything will be put into one file --
+                for some datasets, this will be >2GB and will fail.
+                Which variables will be used for this\
+                """);
         subsetByCSV = String2.replaceAll(subsetByCSV, " ", ""); // remove any spaces
         StringArray subsetBySA = StringArray.fromCSV(subsetByCSV);
 
@@ -628,9 +630,9 @@ public class ArchiveADataset {
         String2.log(
             """
 
-                        *** Creating the files to be archived...
-                            This may take a long time.
-                        """);
+            *** Creating the files to be archived...
+                This may take a long time.
+            """);
         Math2.sleep(5000);
 
         if (bagitMode) {
@@ -854,9 +856,9 @@ public class ArchiveADataset {
         try {
           tw.write(
               """
-                  BagIt-Version: 0.97
-                  Tag-File-Character-Encoding: UTF-8
-                  """);
+              BagIt-Version: 0.97
+              Tag-File-Character-Encoding: UTF-8
+              """);
         } finally {
           tw.close();
         }

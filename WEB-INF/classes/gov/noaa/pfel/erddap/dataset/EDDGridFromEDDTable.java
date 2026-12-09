@@ -948,17 +948,17 @@ public class EDDGridFromEDDTable extends EDDGrid {
             + writeAttsForDatasetsXml(true, addDataTable.globalAttributes(), "    ")
             + """
 
-                          <!-- *** If appropriate:
-                            * Change some of the <dataVariables> to be <axisVariables>.
-                            * Insert them here in the correct order.
-                            * For each one, add to its <addAttributes> one of:
-                              <att name="axisValues" type="doubleList">a CSV list of values</att>
-                              <att name="axisValuesStartStrideStop" type="doubleList">startValue, strideValue, stopValue</att>
-                            * For each one, if defaults aren't suitable, add
-                              <att name="precision" type="int">totalNumberOfDigitsToMatch</att>
-                          -->
+                <!-- *** If appropriate:
+                  * Change some of the <dataVariables> to be <axisVariables>.
+                  * Insert them here in the correct order.
+                  * For each one, add to its <addAttributes> one of:
+                    <att name="axisValues" type="doubleList">a CSV list of values</att>
+                    <att name="axisValuesStartStrideStop" type="doubleList">startValue, strideValue, stopValue</att>
+                  * For each one, if defaults aren't suitable, add
+                    <att name="precision" type="int">totalNumberOfDigitsToMatch</att>
+                -->
 
-                      """
+            """
             + writeVariablesForDatasetsXml(
                 sourceAxisTable,
                 addAxisTable,

@@ -817,11 +817,11 @@ public class EDDTableFromErddap extends EDDTable implements FromErddap {
       sb.append(
           """
 
-                      <!-- Of the datasets above, the following datasets are EDDTableFromErddap's at the remote ERDDAP.
-                      It would be best if you contacted the remote ERDDAP's administrator and requested the dataset XML
-                      that is being using for these datasets so your ERDDAP can access the original ERDDAP source.
-                      The remote EDDTableFromErddap datasets are:
-                      """);
+          <!-- Of the datasets above, the following datasets are EDDTableFromErddap's at the remote ERDDAP.
+          It would be best if you contacted the remote ERDDAP's administrator and requested the dataset XML
+          that is being using for these datasets so your ERDDAP can access the original ERDDAP source.
+          The remote EDDTableFromErddap datasets are:
+          """);
       if (datasetIdCol.size() == 0) sb.append("(none)");
       else sb.append(String2.noLongLinesAtSpace(datasetIdCol.toString(), 80, ""));
       sb.append("\n-->\n");

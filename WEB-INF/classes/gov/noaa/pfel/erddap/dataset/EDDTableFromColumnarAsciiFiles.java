@@ -623,9 +623,9 @@ public class EDDTableFromColumnarAsciiFiles extends EDDTableFromFiles {
         writeVariablesForDatasetsXml(dataSourceTable, dataAddTable, "dataVariable", true, false));
     sb.append(
         """
-            </dataset>
+        </dataset>
 
-            """);
+        """);
 
     String2.log("\n\n*** generateDatasetsXml finished successfully.\n\n");
     return sb.toString();
@@ -2487,9 +2487,9 @@ public class EDDTableFromColumnarAsciiFiles extends EDDTableFromFiles {
             // last 2 params: includeDataType, questionDestinationName
             writeVariablesForDatasetsXml(sourceTable, addTable, "dataVariable", true, false)
             + """
-                      </dataset>
+            </dataset>
 
-                      """;
+            """;
 
     String2.log("\n\n*** generateDatasetsXml finished successfully.\n\n");
     return sb;

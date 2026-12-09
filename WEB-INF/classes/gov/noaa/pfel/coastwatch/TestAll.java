@@ -1176,9 +1176,9 @@ public class TestAll {
     String2.log(
         """
 
-                    *** Before a release, spell check (copy to EditPlus, then spellcheck)
-                    and validate HTML the main web pages!
-                    """);
+        *** Before a release, spell check (copy to EditPlus, then spellcheck)
+        and validate HTML the main web pages!
+        """);
 
     // */
     // AFTER deploying browsers: test the experimental browser

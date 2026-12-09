@@ -889,9 +889,9 @@ public class EDDGridLonPM180 extends EDDGrid {
     } catch (Throwable t) {
       if (t.toString().indexOf("no data") >= 0)
         return """
-                <!-- No griddap datasets at that ERDDAP match that regex
-                     and have longitude values &gt;180. -->
-                """;
+        <!-- No griddap datasets at that ERDDAP match that regex
+             and have longitude values &gt;180. -->
+        """;
       throw t;
     }
     Table table = new Table();

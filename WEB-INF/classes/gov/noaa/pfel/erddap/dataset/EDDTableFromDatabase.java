@@ -1716,9 +1716,9 @@ public class EDDTableFromDatabase extends EDDTable {
         writeVariablesForDatasetsXml(dataSourceTable, dataAddTable, "dataVariable", true, false));
     sb.append(
         """
-            </dataset>
+        </dataset>
 
-            """);
+        """);
 
     // convert boolean var dataType from byte to boolean
     String search = "<dataType>byte";

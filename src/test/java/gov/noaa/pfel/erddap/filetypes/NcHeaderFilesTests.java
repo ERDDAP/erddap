@@ -146,7 +146,7 @@ completeness, or usefulness, of this information.";
   :title = "Test of JSON Lines CSV";
   :Westernmost_Easting = -132.0014f; // float
 }
-            """;
+""";
     expected = expected.replaceAll("\r\n", "\n");
     results = results.replaceAll("\r\n", "\n");
     expected =
@@ -264,7 +264,7 @@ completeness, or usefulness, of this information.";
   :title = "Test of JSON Lines CSV";
   :Westernmost_Easting = -132.0014; // double
 }
-            """;
+""";
     expected = expected.replaceAll("\r\n", "\n");
     results = results.replaceAll("\r\n", "\n");
     expected =
@@ -712,7 +712,7 @@ YYYY-MM-DDTHH:mm:ssZ http://localhost:8080/erddap/griddap/testGridCopy.ncHeader"
   :title = "Wind, QuikSCAT, Global, Science Quality (1 Day Composite)";
   :Westernmost_Easting = 0.125; // double
 }
-            """;
+""";
     expected = expected.replaceAll("\r\n", "\n");
     results = results.replaceAll("\r\n", "\n");
     expected =
@@ -867,7 +867,7 @@ YYYY-MM-DDTHH:mm:ssZ http://localhost:8080/erddap/griddap/testGridCopy.ncHeader?
   :title = "Wind, QuikSCAT, Global, Science Quality (1 Day Composite)";
   :Westernmost_Easting = 230.125; // double
 }
-            """;
+""";
     expected = expected.replaceAll("\r\n", "\n");
     results = results.replaceAll("\r\n", "\n");
     expected =
@@ -1055,7 +1055,7 @@ YYYY-MM-DDTHH:mm:ssZ http://localhost:8080/erddap/griddap/testGriddedNcFiles.ncH
   :title = "Wind, QuikSCAT, Global, Science Quality (1 Day Composite)";
   :Westernmost_Easting = 0.125; // double
 }
-            """;
+""";
     expected = expected.replaceAll("\r\n", "\n");
     results = results.replaceAll("\r\n", "\n");
     expected =
@@ -1210,7 +1210,7 @@ YYYY-MM-DDTHH:mm:ssZ http://localhost:8080/erddap/griddap/testGriddedNcFiles.ncH
   :title = "Wind, QuikSCAT, Global, Science Quality (1 Day Composite)";
   :Westernmost_Easting = 230.125; // double
 }
-            """;
+""";
     expected = expected.replaceAll("\r\n", "\n");
     results = results.replaceAll("\r\n", "\n");
     expected =
@@ -1382,7 +1382,7 @@ YYYY-MM-DDTHH:mm:ssZ http://localhost:8080/erddap/tabledap/erdCinpKfmSFNH.ncHead
   :title = "Channel Islands, Kelp Forest Monitoring, Size and Frequency, Natural Habitat, 1985-2007";
   :Westernmost_Easting = -120.4; // double
 }
-            """;
+""";
     expected = expected.replaceAll("\r\n", "\n");
     results = results.replaceAll("\r\n", "\n");
     expected =
@@ -1545,7 +1545,7 @@ YYYY-MM-DDTHH:mm:ssZ http://localhost:8080/erddap/tabledap/erdCinpKfmSFNH.ncHead
   :title = "Channel Islands, Kelp Forest Monitoring, Size and Frequency, Natural Habitat, 1985-2007";
   :Westernmost_Easting = -119.05; // double
 }
-            """;
+""";
     expected = expected.replaceAll("\r\n", "\n");
     results = results.replaceAll("\r\n", "\n");
     expected =

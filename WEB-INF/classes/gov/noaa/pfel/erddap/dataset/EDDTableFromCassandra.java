@@ -2089,9 +2089,9 @@ public class EDDTableFromCassandra extends EDDTable {
         writeVariablesForDatasetsXml(dataSourceTable, dataAddTable, "dataVariable", true, false));
     sb.append(
         """
-            </dataset>
+        </dataset>
 
-            """);
+        """);
 
     // convert boolean var dataType from byte to boolean
     String2.replaceAll(sb, "<dataType>byte", "<dataType>boolean");
