@@ -6775,9 +6775,7 @@ class JettyTests extends WireMockLifecycle {
     Test.ensureTrue(results.indexOf("Data Access Form") >= 0, "results=\n" + results);
     Test.ensureTrue(results.indexOf("(UTC)") >= 0, "results=\n" + results);
     Test.ensureTrue(results.indexOf("Particulate Organic Carbon") >= 0, "results=\n" + results);
-    Test.ensureTrue(
-        results.indexOf("Download&#x20;the&#x20;Data&#x20;or&#x20;an&#x20;Image") >= 0,
-        "results=\n" + results);
+    Test.ensureTrue(results.indexOf("Download the Data or an Image") >= 0, "results=\n" + results);
 
     // tabledap
     results =
@@ -16733,7 +16731,7 @@ netcdf EDDTableFromNcFiles_Data.nc {
         }; // 1703 //2359};
     int bytes[] =
         new int[] {
-          5875592, 23734053, 23734063, 23733974, 6006, 303, 2085486, 4701074, 60787, 60196,
+          5875592, 23734053, 23734063, 23733974, 6006, 303, 2085486, 4701074, 70787, 60196,
           11980027, 31827797, 28198736, 28198830, 54118736, 2085800, 2090600, 5285, 25961828, 5244,
           5877820, 26929890, 58, 23734053, 23734063, 23733974, 69372795, 523113, 3601, 478774,
           2189656, 2904880, 33930, 76777,

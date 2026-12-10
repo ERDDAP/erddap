@@ -39,6 +39,7 @@ import gov.noaa.pfel.coastwatch.sgt.SgtUtil;
 import gov.noaa.pfel.coastwatch.util.HtmlWidgets;
 import gov.noaa.pfel.coastwatch.util.RegexFilenameFilter;
 import gov.noaa.pfel.coastwatch.util.SSR;
+import gov.noaa.pfel.erddap.Erddap;
 import gov.noaa.pfel.erddap.dataset.metadata.LocalizedAttributes;
 import gov.noaa.pfel.erddap.dataset.metadata.MetadataBuilder;
 import gov.noaa.pfel.erddap.filetypes.DapRequestInfo;
@@ -2974,7 +2975,7 @@ public abstract class EDDTable extends EDD {
         OutputStream out = outputStreamSource.outputStream(File2.UTF_8);
         Writer writer = File2.getBufferedWriterUtf8(out);
         try {
-          if (EDStatic.config.useHtmlTemplates) {
+          if (Erddap.useHtmlTemplates(request)) {
             renderTabledapFormJte(request, language, loggedInAs, userDapQuery, table, writer);
             return;
           }
