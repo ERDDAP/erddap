@@ -1,5 +1,6 @@
 package testDataset;
 
+import com.cohort.util.XML;
 import gov.noaa.pfel.erddap.dataset.EDD;
 import gov.noaa.pfel.erddap.util.EDStatic;
 import java.io.FileNotFoundException;
@@ -44352,6 +44353,87 @@ public class EDDTestDataset {
 
   public static EDD gettestParquet() throws Throwable {
     return EDD.oneFromXmlFragment(null, xmlFragment_testParquet());
+  }
+
+  /** An EDDTableFromDuckDB dataset which reads the same Parquet files as testParquet. */
+  public static EDD gettestDuckDB() throws Throwable {
+    return EDD.oneFromXmlFragment(null, xmlFragment_testDuckDB(null, ""));
+  }
+
+  /**
+   * This makes an EDDTableFromDuckDB dataset fragment.
+   *
+   * @param source the DuckDB table expression, or null to read the Parquet files in /data/parquet/
+   * @param extraXml extra XML to add inside the dataset tag (e.g., initSql or dataVariable tags)
+   */
+  public static String xmlFragment_testDuckDB(String source, String extraXml)
+      throws URISyntaxException {
+    if (source == null) {
+      String dir =
+          Path.of(EDDTestDataset.class.getResource("/data/parquet/").toURI())
+              .toString()
+              .replace('\\', '/');
+      source = "read_parquet('" + dir + "/*.parquet', union_by_name = true)";
+    }
+    return "<dataset type=\"EDDTableFromDuckDB\" datasetID=\"testDuckDB\" active=\"true\">\n"
+        + "    <reloadEveryNMinutes>1440</reloadEveryNMinutes>\n"
+        + "    <source>"
+        + XML.encodeAsXML(source)
+        + "</source>\n"
+        + extraXml
+        + "    <addAttributes>\n"
+        + "        <att name=\"cdm_data_type\">Other</att>\n"
+        + "        <att name=\"Conventions\">COARDS, CF-1.10, ACDD-1.3</att>\n"
+        + "        <att name=\"infoUrl\">???</att>\n"
+        + "        <att name=\"institution\">???</att>\n"
+        + "        <att name=\"license\">[standard]</att>\n"
+        + "        <att name=\"standard_name_vocabulary\">CF Standard Name Table v70</att>\n"
+        + "        <att name=\"summary\">Parquet files read by DuckDB.</att>\n"
+        + "        <att name=\"title\">Parquet files read by DuckDB</att>\n"
+        + "    </addAttributes>\n"
+        + "    <dataVariable>\n"
+        + "        <sourceName>Flowable</sourceName>\n"
+        + "        <dataType>String</dataType>\n"
+        + "        <addAttributes>\n"
+        + "            <att name=\"ioos_category\">Unknown</att>\n"
+        + "        </addAttributes>\n"
+        + "    </dataVariable>\n"
+        + "    <dataVariable>\n"
+        + "        <sourceName>Class</sourceName>\n"
+        + "        <dataType>String</dataType>\n"
+        + "        <addAttributes>\n"
+        + "            <att name=\"ioos_category\">Unknown</att>\n"
+        + "        </addAttributes>\n"
+        + "    </dataVariable>\n"
+        + "    <dataVariable>\n"
+        + "        <sourceName>Location</sourceName>\n"
+        + "        <dataType>String</dataType>\n"
+        + "        <addAttributes>\n"
+        + "            <att name=\"ioos_category\">Unknown</att>\n"
+        + "        </addAttributes>\n"
+        + "    </dataVariable>\n"
+        + "    <dataVariable>\n"
+        + "        <sourceName>Year</sourceName>\n"
+        + "        <dataType>short</dataType>\n"
+        + "        <addAttributes>\n"
+        + "            <att name=\"ioos_category\">Unknown</att>\n"
+        + "        </addAttributes>\n"
+        + "    </dataVariable>\n"
+        + "    <dataVariable>\n"
+        + "        <sourceName>FlowAmount</sourceName>\n"
+        + "        <dataType>double</dataType>\n"
+        + "        <addAttributes>\n"
+        + "            <att name=\"ioos_category\">Unknown</att>\n"
+        + "        </addAttributes>\n"
+        + "    </dataVariable>\n"
+        + "    <dataVariable>\n"
+        + "        <sourceName>Unit</sourceName>\n"
+        + "        <dataType>String</dataType>\n"
+        + "        <addAttributes>\n"
+        + "            <att name=\"ioos_category\">Unknown</att>\n"
+        + "        </addAttributes>\n"
+        + "    </dataVariable>\n"
+        + "</dataset>\n";
   }
 
   private static String xmlFragment_testParquet() throws URISyntaxException {

@@ -661,6 +661,15 @@ public class EDDTableFromDatabase extends EDDTable {
   }
 
   /**
+   * This makes the Connection that getDataForDapQuery uses to get data. Subclasses which manage
+   * their own connections (e.g., EDDTableFromDuckDB) can override this.
+   */
+  protected Connection makeDataConnection() throws Throwable {
+    return makeConnection(
+        dataSourceName, dataSource, localSourceUrl, driverName, connectionProperties);
+  }
+
+  /**
    * This makes a new database Connection. If dataSource != null, it will be used to get the
    * connection; else via DriverManager. See the connectionProperties documentation for the class
    * constructor.
@@ -896,9 +905,7 @@ public class EDDTableFromDatabase extends EDDTable {
 
     // make a new connection
     try {
-      connection =
-          makeConnection(
-              dataSourceName, dataSource, localSourceUrl, driverName, connectionProperties);
+      connection = makeDataConnection();
     } catch (Throwable t) {
 
       EDStatic.rethrowClientAbortException(t); // first thing in catch{}
@@ -910,9 +917,7 @@ public class EDDTableFromDatabase extends EDDTable {
       String2.log(msg + "1=\n" + MustBe.throwableToString(t));
       Math2.sleep(5000);
       try {
-        connection =
-            makeConnection(
-                dataSourceName, dataSource, localSourceUrl, driverName, connectionProperties);
+        connection = makeDataConnection();
       } catch (Throwable t2) {
 
         EDStatic.rethrowClientAbortException(t2); // first thing in catch{}
