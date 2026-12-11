@@ -1,7 +1,7 @@
 version: 2
 updates:
   # ==========================================
-  # MAIN BRANCH (Active Development)
+  # MAIN BRANCH (All Updates + Short Cooldown)
   # ==========================================
   - package-ecosystem: "maven"
     directory: "/"
@@ -53,25 +53,47 @@ updates:
           - "*"
 
   # ==========================================
-  # MAINTENANCE BRANCH (Security Updates Only)
+  # RELEASE BRANCH (CVE Security + All Patch Fixes, No Cooldown)
   # ==========================================
   - package-ecosystem: "maven"
     directory: "/"
     target-branch: "2.31-maint" # <-- Update this when cutting a new release
     schedule:
       interval: "daily"
-    open-pull-requests-limit: 0 # 0 disables routine version bumps; security PRs still open automatically
+      time: "09:00"
+      timezone: "America/New_York"
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+    groups:
+      maven-security-and-patches:
+        update-types:
+          - "patch"
 
   - package-ecosystem: "docker"
     directory: "/"
     target-branch: "2.31-maint"
     schedule:
       interval: "daily"
-    open-pull-requests-limit: 0
+      time: "09:00"
+      timezone: "America/New_York"
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
 
   - package-ecosystem: "docker-compose"
     directory: "/"
     target-branch: "2.31-maint"
     schedule:
       interval: "daily"
-    open-pull-requests-limit: 0
+      time: "09:00"
+      timezone: "America/New_York"
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
