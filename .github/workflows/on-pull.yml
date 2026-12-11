@@ -5,7 +5,7 @@ permissions: {}
 
 on:
   pull_request:
-    branches: [ "main" ]
+    branches: [ "main", "jte", "2.31-maint" ]
 
 jobs:
   build:
