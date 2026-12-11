@@ -1,29 +1,77 @@
 version: 2
 updates:
+  # ==========================================
+  # MAIN BRANCH (Active Development)
+  # ==========================================
   - package-ecosystem: "maven"
     directory: "/"
+    target-branch: "main"
     schedule:
-      interval: "weekly"
+      interval: "daily"
+      time: "09:00"
+      timezone: "America/New_York"
     cooldown:
-      default-days: 7
+      default-days: 2
+    groups:
+      maven-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "docker"
     directory: "/"
+    target-branch: "main"
     schedule:
-      interval: "weekly"
+      interval: "daily"
+      time: "09:00"
+      timezone: "America/New_York"
     cooldown:
-      default-days: 7
+      default-days: 2
 
   - package-ecosystem: "docker-compose"
     directory: "/"
+    target-branch: "main"
     schedule:
-      interval: "weekly"
+      interval: "daily"
+      time: "09:00"
+      timezone: "America/New_York"
     cooldown:
-      default-days: 7
+      default-days: 2
 
   - package-ecosystem: "github-actions"
     directory: "/"
+    target-branch: "main"
     schedule:
-      interval: "weekly"
+      interval: "daily"
+      time: "09:00"
+      timezone: "America/New_York"
     cooldown:
-      default-days: 7
+      default-days: 2
+    groups:
+      actions:
+        patterns:
+          - "*"
+
+  # ==========================================
+  # MAINTENANCE BRANCH (Security Updates Only)
+  # ==========================================
+  - package-ecosystem: "maven"
+    directory: "/"
+    target-branch: "2.31-maint" # <-- Update this when cutting a new release
+    schedule:
+      interval: "daily"
+    open-pull-requests-limit: 0 # 0 disables routine version bumps; security PRs still open automatically
+
+  - package-ecosystem: "docker"
+    directory: "/"
+    target-branch: "2.31-maint"
+    schedule:
+      interval: "daily"
+    open-pull-requests-limit: 0
+
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    target-branch: "2.31-maint"
+    schedule:
+      interval: "daily"
+    open-pull-requests-limit: 0
