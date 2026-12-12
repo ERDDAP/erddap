@@ -11738,6 +11738,21 @@ public abstract class EDD {
     return sb.toString();
   }
 
+  /** Returns whether a DAP response should append its server-generated history. */
+  public static boolean modifiesHistory(String userDapQuery) {
+    try {
+      String[] parts = Table.getDapQueryParts(userDapQuery);
+      for (int i = 1; i < parts.length; i++) { // part 0 is the projection
+        if (parts[i].startsWith(".modifyhistory=")) {
+          return !parts[i].equals(".modifyhistory=false");
+        }
+      }
+    } catch (Exception e) {
+      // The normal DAP parser validates the request. Keep the default for malformed queries.
+    }
+    return true;
+  }
+
   /**
    * This is used by standardizeResultsTable (and places that bypass standardizeResultsTable) to
    * update the globalAttributes of a response table.
@@ -11747,9 +11762,9 @@ public abstract class EDD {
    */
   public String getNewHistory(int language, String requestUrl, String userDapQuery) {
     try {
-      String tHistory =
-          addToHistory(
-              combinedGlobalAttributes.getString(language, "history"), publicSourceUrl(language));
+      String tHistory = combinedGlobalAttributes.getString(language, "history");
+      if (!modifiesHistory(userDapQuery)) return tHistory;
+      tHistory = addToHistory(tHistory, publicSourceUrl(language));
       return addToHistory(
           tHistory,
           EDStatic.config.baseUrl
