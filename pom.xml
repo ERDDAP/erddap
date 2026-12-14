@@ -54,10 +54,10 @@
         <error-prone.version>2.53.0</error-prone.version>
         <prometheusVersion>1.10.0</prometheusVersion>
         <parquetVersion>1.18.2</parquetVersion>
-        <awssdkVersion>2.60.2</awssdkVersion>
+        <awssdkVersion>2.60.4</awssdkVersion>
         <luceneVersion>10.6.1</luceneVersion>
         <nettyVersion>4.2.22.Final</nettyVersion>
-        <mavenTestPluginVersion>3.6.1</mavenTestPluginVersion>
+        <mavenTestPluginVersion>3.7.0</mavenTestPluginVersion>
         <jacocoMavenVersion>0.8.16</jacocoMavenVersion>
         <download.unpackWhenChanged>true</download.unpackWhenChanged>
         <argLine.extra></argLine.extra>
@@ -495,7 +495,7 @@
             <plugin>
                 <groupId>com.cosium.code</groupId>
                 <artifactId>git-code-format-maven-plugin</artifactId>
-                <version>6.3</version>
+                <version>6.4</version>
                 <executions>
                     <!-- On commit, format the modified files -->
                     <execution>
@@ -519,7 +519,7 @@
                     <dependency>
                     <groupId>com.cosium.code</groupId>
                     <artifactId>google-java-format</artifactId>
-                    <version>6.3</version>
+                    <version>6.4</version>
                     </dependency>
                 </dependencies>
                 <configuration>
@@ -756,7 +756,7 @@
             <dependency>
                 <groupId>com.google.protobuf</groupId>
                 <artifactId>protobuf-java</artifactId>
-                <version>4.36.2</version>
+                <version>4.37.0</version>
             </dependency>
 
             <!-- updating indirect dependencies from hivemq -->
@@ -812,7 +812,7 @@
             <dependency>
                 <groupId>com.nimbusds</groupId>
                 <artifactId>nimbus-jose-jwt</artifactId>
-                <version>10.11</version>
+                <version>10.11.1</version>
             </dependency>
             <!-- https://mvnrepository.com/artifact/commons-beanutils/commons-beanutils -->
             <dependency>
@@ -1094,7 +1094,7 @@
         <dependency>
             <groupId>org.glassfish.jaxb</groupId>
             <artifactId>jaxb-runtime</artifactId>
-            <version>4.0.9</version>
+            <version>4.0.10</version>
             <scope>runtime</scope>
         </dependency>
 
@@ -1158,7 +1158,7 @@
         <dependency>
             <groupId>at.yawk.lz4</groupId>
             <artifactId>lz4-java</artifactId>
-            <version>1.15.0</version>
+            <version>1.16.0</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/io.dropwizard.metrics/metrics-core 
@@ -1229,7 +1229,7 @@
         <dependency>
             <groupId>com.google.auth</groupId>
             <artifactId>google-auth-library-oauth2-http</artifactId>
-            <version>1.59.0</version>
+            <version>1.60.0</version>
         </dependency>
 
         <dependency>
