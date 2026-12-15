@@ -48,7 +48,7 @@
         <error-prone.version>2.50.0</error-prone.version>
         <prometheusVersion>1.10.0</prometheusVersion>
         <parquetVersion>1.18.2</parquetVersion>
-        <awssdkVersion>2.60.1</awssdkVersion>
+        <awssdkVersion>2.60.4</awssdkVersion>
         <luceneVersion>10.6.1</luceneVersion>
         <nettyVersion>4.2.22.Final</nettyVersion>
         <mavenTestPluginVersion>3.6.1</mavenTestPluginVersion>
@@ -801,7 +801,7 @@
             <dependency>
                 <groupId>com.nimbusds</groupId>
                 <artifactId>nimbus-jose-jwt</artifactId>
-                <version>10.11</version>
+                <version>10.11.1</version>
             </dependency>
             <!-- https://mvnrepository.com/artifact/commons-beanutils/commons-beanutils -->
             <dependency>
@@ -1070,7 +1070,7 @@
         <dependency>
             <groupId>org.glassfish.jaxb</groupId>
             <artifactId>jaxb-runtime</artifactId>
-            <version>4.0.9</version>
+            <version>4.0.10</version>
             <scope>runtime</scope>
         </dependency>
 
