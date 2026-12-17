@@ -51,10 +51,10 @@
         <netcdfJavaVersion>5.11.1</netcdfJavaVersion>
         <test.resources.version>test1.06</test.resources.version>
         <jettyVersion>12.1.16</jettyVersion>
-        <error-prone.version>2.53.0</error-prone.version>
+        <error-prone.version>2.54.0</error-prone.version>
         <prometheusVersion>1.10.0</prometheusVersion>
         <parquetVersion>1.18.2</parquetVersion>
-        <awssdkVersion>2.60.4</awssdkVersion>
+        <awssdkVersion>2.61.0</awssdkVersion>
         <luceneVersion>10.6.1</luceneVersion>
         <nettyVersion>4.2.22.Final</nettyVersion>
         <mavenTestPluginVersion>3.7.0</mavenTestPluginVersion>
@@ -833,7 +833,7 @@
         <dependency>
             <groupId>org.wiremock</groupId>
             <artifactId>wiremock-standalone</artifactId>
-            <version>3.13.2</version>
+            <version>3.13.3</version>
             <scope>test</scope>
         </dependency>
 
