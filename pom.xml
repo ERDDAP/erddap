@@ -48,10 +48,10 @@
         <error-prone.version>2.50.0</error-prone.version>
         <prometheusVersion>1.10.0</prometheusVersion>
         <parquetVersion>1.18.2</parquetVersion>
-        <awssdkVersion>2.60.4</awssdkVersion>
+        <awssdkVersion>2.61.2</awssdkVersion>
         <luceneVersion>10.6.1</luceneVersion>
         <nettyVersion>4.2.22.Final</nettyVersion>
-        <mavenTestPluginVersion>3.6.1</mavenTestPluginVersion>
+        <mavenTestPluginVersion>3.7.0</mavenTestPluginVersion>
         <jacocoMavenVersion>0.8.16</jacocoMavenVersion>
         <download.unpackWhenChanged>true</download.unpackWhenChanged>
     </properties>
@@ -745,7 +745,7 @@
             <dependency>
                 <groupId>com.google.protobuf</groupId>
                 <artifactId>protobuf-java</artifactId>
-                <version>4.36.2</version>
+                <version>4.37.0</version>
             </dependency>
 
             <!-- updating indirect dependencies from hivemq -->
@@ -765,7 +765,7 @@
             <dependency>
                 <groupId>ch.qos.logback</groupId>
                 <artifactId>logback-core</artifactId>
-                <version>1.6.8</version>
+                <version>1.6.9</version>
             </dependency>
 
             <!--
@@ -822,7 +822,7 @@
         <dependency>
             <groupId>org.wiremock</groupId>
             <artifactId>wiremock-standalone</artifactId>
-            <version>3.13.2</version>
+            <version>3.13.3</version>
             <scope>test</scope>
         </dependency>
 
@@ -1134,7 +1134,7 @@
         <dependency>
             <groupId>at.yawk.lz4</groupId>
             <artifactId>lz4-java</artifactId>
-            <version>1.15.0</version>
+            <version>1.16.0</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/io.dropwizard.metrics/metrics-core 
@@ -1205,7 +1205,7 @@
         <dependency>
             <groupId>com.google.auth</groupId>
             <artifactId>google-auth-library-oauth2-http</artifactId>
-            <version>1.58.0</version>
+            <version>1.61.0</version>
         </dependency>
 
         <dependency>
@@ -1264,13 +1264,13 @@
         <dependency>
             <groupId>org.semver4j</groupId>
             <artifactId>semver4j</artifactId>
-            <version>6.1.0</version>
+            <version>6.2.0</version>
         </dependency>
 
         <dependency>
             <groupId>com.hivemq</groupId>
             <artifactId>hivemq-community-edition-embedded</artifactId>
-            <version>2026.5</version>
+            <version>2026.6</version>
         </dependency>
 
         <dependency>
