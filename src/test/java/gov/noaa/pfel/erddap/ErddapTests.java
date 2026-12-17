@@ -3367,4 +3367,262 @@ class ErddapTests {
     Test.ensureTrue(
         !result.contains("&amp;lt;script&amp;gt;"), "DAS content must not be double-escaped");
   }
+
+  private static java.util.Map<String, Object> createTabledapGraphTestParams(
+      int language, String datasetID, String graphQuery, String dasContent) {
+    String tErddapUrl = "http://localhost:8080/erddap";
+    gov.noaa.pfel.erddap.jte.YouAreHere youAreHere =
+        gov.noaa.pfel.erddap.util.EDStatic.getYouAreHere(
+            null,
+            language,
+            null,
+            java.util.List.of("tabledap", "Make A Graph"),
+            java.util.List.of(tErddapUrl + "/tabledap/index.html"),
+            "");
+
+    gov.noaa.pfel.erddap.jte.GraphSettingsModel graphSettings =
+        new gov.noaa.pfel.erddap.jte.GraphSettingsModel(
+            true, 0, 0, true, 0, true, 0, 0, 0, "0", "30", 0, false, "", true, 0, "", "", true, 0);
+
+    java.util.List<gov.noaa.pfel.erddap.jte.TabledapGraphVarSelector> varSelectors =
+        java.util.List.of(
+            new gov.noaa.pfel.erddap.jte.TabledapGraphVarSelector(
+                0,
+                "X Axis:",
+                java.util.List.of("longitude", "latitude", "time", "temp"),
+                0,
+                "Select X axis variable",
+                false),
+            new gov.noaa.pfel.erddap.jte.TabledapGraphVarSelector(
+                1,
+                "Y Axis:",
+                java.util.List.of("longitude", "latitude", "time", "temp"),
+                1,
+                "Select Y axis variable",
+                false),
+            new gov.noaa.pfel.erddap.jte.TabledapGraphVarSelector(
+                2,
+                "Color:",
+                java.util.List.of("", "longitude", "latitude", "time", "temp"),
+                4,
+                "Select marker color variable",
+                true));
+
+    java.util.List<gov.noaa.pfel.erddap.jte.TabledapGraphConstraintRow> constraintRows =
+        java.util.List.of(
+            new gov.noaa.pfel.erddap.jte.TabledapGraphConstraintRow(
+                0,
+                1,
+                "",
+                3,
+                "\"stationA\"",
+                "Enter constraint value",
+                4,
+                "",
+                "Enter constraint value",
+                true,
+                true,
+                java.util.List.of("", "stationA", "stationB"),
+                1));
+
+    java.util.List<gov.noaa.pfel.erddap.jte.GraphZoomButton> zoomLatLonButtons =
+        java.util.List.of(
+            gov.noaa.pfel.erddap.jte.GraphZoomButton.textButton(
+                "", "Out 8x", "Zoom out 8x", "window.location=\"?zoom=out8\";", false, "skinny"),
+            gov.noaa.pfel.erddap.jte.GraphZoomButton.textButton(
+                "", "In 2x", "Zoom in 2x", "window.location=\"?zoom=in2\";", false, "skinny"));
+
+    java.util.List<gov.noaa.pfel.erddap.jte.GraphZoomButton> zoomXButtons =
+        java.util.List.of(
+            gov.noaa.pfel.erddap.jte.GraphZoomButton.textButton(
+                "zoomXzoomIn", "Zoom In", "Zoom in", "mySubmit(true);", false, ""),
+            gov.noaa.pfel.erddap.jte.GraphZoomButton.textButton(
+                "zoomXzoomOut", "Zoom Out", "Zoom out", "mySubmit(true);", false, ""),
+            gov.noaa.pfel.erddap.jte.GraphZoomButton.imageButton(
+                tErddapUrl + "/images/arrowLL.gif", "|<", "Shift left", "mySubmit(true);"));
+
+    java.util.List<gov.noaa.pfel.erddap.jte.GraphZoomButton> zoomTimeButtons =
+        java.util.List.of(
+            gov.noaa.pfel.erddap.jte.GraphZoomButton.imageButton(
+                tErddapUrl + "/images/minus.gif", "-", "Previous time", "window.location=\"?\";"),
+            gov.noaa.pfel.erddap.jte.GraphZoomButton.spacerGap(4));
+
+    java.util.Map<String, Object> params = new java.util.HashMap<>();
+    params.put("youAreHere", youAreHere);
+    params.put("language", language);
+    params.put("tErddapUrl", tErddapUrl);
+    params.put("loggedInAs", "");
+    params.put("endOfRequest", "tabledap/" + datasetID + ".graph");
+    params.put("request", null);
+    params.put("datasetID", datasetID);
+    params.put("datasetInfoHtml", "<table><tr><td>Dataset Info</td></tr></table>");
+    params.put("formName", "f1");
+    params.put("imageDirUrl", tErddapUrl + "/images/");
+    params.put("distinctOptionsScript", "var distinctOptions=[[\"\",\"stationA\",\"stationB\"]];");
+    params.put("draws", java.util.List.of("lines", "linesAndMarkers", "markers"));
+    params.put("draw", 2);
+    params.put("varSelectors", varSelectors);
+    params.put("dvNames0", java.util.List.of("", "station", "longitude", "latitude", "temp"));
+    params.put("operators", java.util.List.of("=", "!=", "=~", ">=", "<="));
+    params.put("ppeOperators", java.util.List.of("=", "!=", "=~", "%3E=", "%3C="));
+    params.put("constraintRows", constraintRows);
+    params.put("functionHtml", "");
+    params.put("graphSettings", graphSettings);
+    params.put("makeQueryScript", "function makeQuery(varsToo) { return \"\"; }");
+    params.put("fileTypeOptions", java.util.List.of(".png", ".pdf", ".csv"));
+    params.put("defaultFileTypeOption", ".png");
+    params.put("graphQuery", graphQuery);
+    params.put("zoomLatLon", true);
+    params.put("zoomLatLonButtons", zoomLatLonButtons);
+    params.put("zoomX", true);
+    params.put("zoomXButtons", zoomXButtons);
+    params.put("zoomTime", true);
+    params.put("idealTimeN", 7);
+    params.put("idealTimeUnits", 3);
+    params.put("timeNOnChange", "window.location=\"?\";");
+    params.put("timeUnitsOnChange", "window.location=\"?\";");
+    params.put("zoomTimeButtons", zoomTimeButtons);
+    params.put("imageWidth", 480);
+    params.put("imageHeight", 480);
+    params.put("dasContent", dasContent);
+    params.put("dapBase", tErddapUrl + "/tabledap/");
+    params.put("exampleHref", tErddapUrl + "/tabledap/erdGlobecBottle.htmlTable?time");
+    params.put("exampleText", tErddapUrl + "/tabledap/erdGlobecBottle.htmlTable?time");
+    params.put("longDapDescription", "Tabledap description");
+    return params;
+  }
+
+  @org.junit.jupiter.api.Test
+  void testJteTabledapGraphBasic() throws Throwable {
+    String2.log("\n*** ErddapTests.testJteTabledapGraphBasic()");
+    TemplateEngine engine = TemplateEngine.createPrecompiled(ContentType.Html);
+    java.util.Map<String, Object> params =
+        createTabledapGraphTestParams(
+            0,
+            "erdGlobecBottle",
+            "longitude,latitude,temp&.draw=markers&.marker=5%7C5&.color=0x000000",
+            "Attributes {\n  NC_GLOBAL {\n    String title \"Test & Table <Dataset>\";\n  }\n}");
+
+    java.io.StringWriter sw = new java.io.StringWriter();
+    engine.render("tabledap_graph.jte", params, new WriterOutput(sw));
+    String result = sw.toString();
+
+    Test.ensureTrue(result.contains("</html>"), "Missing closing html tag");
+    Test.ensureTrue(result.contains("Make A Graph"), "Missing Make A Graph breadcrumb");
+    Test.ensureTrue(result.contains("<noscript>"), "Missing noscript component");
+    Test.ensureTrue(result.contains("var distinctOptions="), "Missing distinctOptions script");
+    Test.ensureTrue(result.contains("name=\"draw\""), "Missing draw select");
+    Test.ensureTrue(result.contains("name=\"var0\""), "Missing var0 select");
+    Test.ensureTrue(result.contains("name=\"cVar0\""), "Missing cVar0 select");
+    Test.ensureTrue(result.contains("name=\"cOp0a\""), "Missing cOp0a select");
+    Test.ensureTrue(result.contains("name=\"cVal0a\""), "Missing cVal0a input");
+    Test.ensureTrue(result.contains("id=\"disRow0\""), "Missing disRow0 row");
+    Test.ensureTrue(result.contains("name=\"dis0\""), "Missing dis0 select");
+    Test.ensureTrue(result.contains("function percentEncode"), "Missing percentEncode JS");
+    Test.ensureTrue(result.contains("name=\"zoomXzoomIn\""), "Missing zoomXzoomIn button");
+    Test.ensureTrue(result.contains("name=\"timeN\""), "Missing timeN select");
+    Test.ensureTrue(result.contains("name=\"timeUnits\""), "Missing timeUnits select");
+    Test.ensureTrue(
+        result.contains("Download the Data or an Image"), "Missing Download button text");
+    Test.ensureTrue(
+        result.contains("/tabledap/erdGlobecBottle.png?longitude,latitude,temp"),
+        "Missing graph img src");
+    Test.ensureTrue(result.contains("ismap"), "Missing ismap attribute for zoomLatLon");
+    Test.ensureTrue(
+        result.contains("Test &amp; Table &lt;Dataset&gt;"),
+        "DAS content should be single-escaped");
+    java.util.Set<String> graphDoubleEsc =
+        String2.extractAllCaptureGroupsAsHashSet(result, "(&amp;[a-zA-Z]+?;)", 1);
+    Test.ensureTrue(
+        graphDoubleEsc.isEmpty(),
+        "Double-escaped entity found in tabledap_graph.jte: " + graphDoubleEsc);
+  }
+
+  @org.junit.jupiter.api.Test
+  void testJteTabledapGraphFrench() throws Throwable {
+    String2.log("\n*** ErddapTests.testJteTabledapGraphFrench()");
+    TemplateEngine engine = TemplateEngine.createPrecompiled(ContentType.Html);
+    java.util.Map<String, Object> params =
+        createTabledapGraphTestParams(
+            1, "erdGlobecBottle", "longitude,latitude&.draw=markers", "Attributes {}");
+
+    java.io.StringWriter sw = new java.io.StringWriter();
+    engine.render("tabledap_graph.jte", params, new WriterOutput(sw));
+    String result = sw.toString();
+
+    Test.ensureTrue(result.contains("TranslatedByGoogle.png"), "Missing translation banner");
+    Test.ensureTrue(result.contains("</html>"), "Missing closing html tag");
+  }
+
+  @org.junit.jupiter.api.Test
+  void testJteTabledapGraphXssProtection() throws Throwable {
+    String2.log("\n*** ErddapTests.testJteTabledapGraphXssProtection()");
+    TemplateEngine engine = TemplateEngine.createPrecompiled(ContentType.Html);
+    java.util.Map<String, Object> params =
+        createTabledapGraphTestParams(
+            0,
+            "id\"><script>alert('id')</script>",
+            "longitude,latitude&.draw=markers",
+            "Attributes {\n  String title \"<script>alert('das')</script>\";\n}");
+    params.put(
+        "graphSettings",
+        new gov.noaa.pfel.erddap.jte.GraphSettingsModel(
+            true,
+            0,
+            0,
+            true,
+            0,
+            true,
+            0,
+            0,
+            0,
+            "\"><script>alert('pMin')</script>",
+            "\"><script>alert('pMax')</script>",
+            0,
+            true,
+            "\"><script>alert('vec')</script>",
+            true,
+            0,
+            "\"><script>alert('yMin')</script>",
+            "\"><script>alert('yMax')</script>",
+            true,
+            0));
+    params.put(
+        "constraintRows",
+        java.util.List.of(
+            new gov.noaa.pfel.erddap.jte.TabledapGraphConstraintRow(
+                0,
+                1,
+                "",
+                0,
+                "\"><script>alert('valA')</script>",
+                "tooltip",
+                1,
+                "\"><script>alert('valB')</script>",
+                "tooltip",
+                true,
+                true,
+                java.util.List.of("", "<script>alert('dis')</script>"),
+                1)));
+
+    java.io.StringWriter sw = new java.io.StringWriter();
+    engine.render("tabledap_graph.jte", params, new WriterOutput(sw));
+    String result = sw.toString();
+
+    Test.ensureTrue(!result.contains("<script>alert('id')</script>"), "datasetID unescaped");
+    Test.ensureTrue(!result.contains("<script>alert('pMin')</script>"), "pMin unescaped");
+    Test.ensureTrue(!result.contains("<script>alert('pMax')</script>"), "pMax unescaped");
+    Test.ensureTrue(!result.contains("<script>alert('vec')</script>"), "vec unescaped");
+    Test.ensureTrue(!result.contains("<script>alert('yMin')</script>"), "yRangeMin unescaped");
+    Test.ensureTrue(!result.contains("<script>alert('yMax')</script>"), "yRangeMax unescaped");
+    Test.ensureTrue(!result.contains("<script>alert('valA')</script>"), "valA unescaped");
+    Test.ensureTrue(!result.contains("<script>alert('valB')</script>"), "valB unescaped");
+    Test.ensureTrue(!result.contains("<script>alert('dis')</script>"), "distinct option unescaped");
+    Test.ensureTrue(!result.contains("<script>alert('das')</script>"), "DAS content unescaped");
+    Test.ensureTrue(
+        result.contains("&lt;script&gt;alert('das')&lt;/script&gt;"),
+        "DAS content should be single-escaped");
+    Test.ensureTrue(
+        !result.contains("&amp;lt;script&amp;gt;"), "DAS content must not be double-escaped");
+  }
 }

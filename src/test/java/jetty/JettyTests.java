@@ -6815,9 +6815,7 @@ class JettyTests extends WireMockLifecycle {
     Test.ensureTrue(results.indexOf("Data Access Form") >= 0, "results=\n" + results);
     Test.ensureTrue(results.indexOf("NO3") >= 0, "results=\n" + results);
     Test.ensureTrue(results.indexOf("Filled Square") >= 0, "results=\n" + results);
-    Test.ensureTrue(
-        results.indexOf("Download&#x20;the&#x20;Data&#x20;or&#x20;an&#x20;Image") >= 0,
-        "results=\n" + results);
+    Test.ensureTrue(results.indexOf("Download the Data or an Image") >= 0, "results=\n" + results);
 
     // files
     results = SSR.getUrlResponseStringUnchanged(EDStatic.erddapUrl + "/files/");
