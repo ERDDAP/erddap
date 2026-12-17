@@ -1,0 +1,305 @@
+name: Build & Publish Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g., 2.32.0 or 2.31.1)'
+        required: true
+        type: string
+      next_dev_version:
+        description: 'Next dev version for main PR (for .0 releases, e.g., 2.33.0-alpha)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release ${{ inputs.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Validate release inputs and source branch
+        env:
+          NEW_VERSION: ${{ inputs.version }}
+          NEXT_DEV_VERSION: ${{ inputs.next_dev_version }}
+        run: |
+          if [[ ! "$NEW_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid release version: $NEW_VERSION"
+            exit 1
+          fi
+
+          if [[ -n "$NEXT_DEV_VERSION" && ! "$NEXT_DEV_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-([0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*))?$ ]]; then
+            echo "::error::Invalid next development version: $NEXT_DEV_VERSION"
+            exit 1
+          fi
+
+          MAJOR_MINOR=$(echo "$NEW_VERSION" | cut -d. -f1,2)
+          PATCH=$(echo "$NEW_VERSION" | cut -d. -f3)
+
+          if [[ "$GITHUB_REF" == "refs/heads/main" && "$PATCH" == "0" && -z "$NEXT_DEV_VERSION" ]]; then
+            echo "::error::Next development version is required for initial releases."
+            exit 1
+          fi
+
+          if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
+            if [[ "$PATCH" != "0" ]]; then
+              echo "::error::Initial releases from main must be X.Y.0."
+              exit 1
+            fi
+          elif [[ "$GITHUB_REF" =~ ^refs/heads/([0-9]+\.[0-9]+)-maint$ ]]; then
+            BRANCH_MM="${BASH_REMATCH[1]}"
+            if [[ "$BRANCH_MM" != "$MAJOR_MINOR" ]]; then
+              echo "::error::Version $NEW_VERSION does not match branch $GITHUB_REF."
+              exit 1
+            fi
+          else
+            echo "::error::Releases must originate from main (X.Y.0) or a matching maintenance branch."
+            exit 1
+          fi
+
+          if [[ "$GITHUB_REF" == "refs/heads/main" && -n "$NEXT_DEV_VERSION" ]]; then
+            NEXT_MAJOR_MINOR=$(echo "$NEXT_DEV_VERSION" | cut -d. -f1,2)
+
+            IFS='.' read -r MAJOR MINOR PATCH <<< "$NEW_VERSION"
+            EXPECTED_NEXT_MINOR="${MAJOR}.$((MINOR + 1))"
+
+            if [[ "$NEXT_MAJOR_MINOR" != "$EXPECTED_NEXT_MINOR" ]]; then
+              echo "::error::Next development version must belong to ${EXPECTED_NEXT_MINOR}.x."
+              exit 1
+            fi
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate existing release tag
+        env:
+          NEW_VERSION: ${{ inputs.version }}
+        run: |
+          if ! git ls-remote origin "refs/tags/v${NEW_VERSION}" > /tmp/tag-check.txt; then
+            echo "::error::Unable to check remote tags."
+            exit 1
+          fi
+
+          if [ -s /tmp/tag-check.txt ]; then
+            echo "::error::Tag v${NEW_VERSION} already exists."
+            exit 1
+          fi
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Configure Git user
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Create initial maintenance branch
+        if: github.ref == 'refs/heads/main' && endsWith(inputs.version, '.0')
+        env:
+          NEW_VERSION: ${{ inputs.version }}
+        run: |
+          MAJOR_MINOR=$(echo "$NEW_VERSION" | cut -d. -f1,2)
+          MAINT_BRANCH="${MAJOR_MINOR}-maint"
+
+          if ! git ls-remote origin "refs/heads/${MAINT_BRANCH}" > /tmp/branch-check.txt; then
+            echo "::error::Unable to check remote branches."
+            exit 1
+          fi
+
+          if [ -s /tmp/branch-check.txt ]; then
+            echo "::error::Maintenance branch $MAINT_BRANCH already exists."
+            exit 1
+          fi
+
+          git checkout -b "$MAINT_BRANCH"
+      - name: Update pom.xml and EDStatic.java versions
+        env:
+          NEW_VERSION: ${{ inputs.version }}
+        run: |
+          mvn versions:set -DnewVersion="$NEW_VERSION" -DgenerateBackupPoms=false -B -ntp
+
+          EDSTATIC_PATH=$(find . -name "EDStatic.java" -print -quit)
+          if [ -z "$EDSTATIC_PATH" ]; then
+            echo "::error::EDStatic.java not found"
+            exit 1
+          fi
+
+          sed -i -E "s/(erddapVersion[[:space:]]*=[[:space:]]*new[[:space:]]+Semver\(\")[^\"]+(\"\))/\1${NEW_VERSION}\2/" "$EDSTATIC_PATH"
+
+          if ! grep -Fq "new Semver(\"${NEW_VERSION}\")" "$EDSTATIC_PATH"; then
+            echo "::error::Failed to update EDStatic.java version."
+            exit 1
+          fi
+
+      - name: Package WAR file
+        run: |
+          mvn clean package -DskipTests -B -ntp
+
+          WAR_FILE=$(find target -maxdepth 1 -name "*.war" -print -quit)
+          if [ -z "$WAR_FILE" ]; then
+            echo "::error::No WAR file produced by Maven."
+            exit 1
+          fi
+
+      - name: Commit version bump and create tag
+        env:
+          NEW_VERSION: ${{ inputs.version }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          EDSTATIC_PATH=$(find . -name "EDStatic.java" -print -quit)
+          if [ -z "$EDSTATIC_PATH" ]; then
+            echo "::error::EDStatic.java not found"
+            exit 1
+          fi
+          git add pom.xml "$EDSTATIC_PATH"
+
+          if git diff --cached --quiet; then
+            echo "::error::No version changes detected. Refusing to create release."
+            exit 1
+          fi
+
+          git commit -m "Release v${NEW_VERSION}"
+          git tag -a "v${NEW_VERSION}" -m "Release v${NEW_VERSION}"
+          git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push origin "HEAD:refs/heads/$(git branch --show-current)"
+          git push origin "v${NEW_VERSION}"
+
+      - name: Create GitHub Release and attach WAR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW_VERSION: ${{ inputs.version }}
+        run: |
+          WAR_FILE=$(find target -maxdepth 1 -name "*.war" -print -quit)
+          gh release create "v${NEW_VERSION}" "$WAR_FILE" \
+            --title "v${NEW_VERSION}" \
+            --generate-notes
+
+      - name: Open PR to update main (for .0 releases)
+        if: github.ref == 'refs/heads/main' && endsWith(inputs.version, '.0')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          NEW_VERSION: ${{ inputs.version }}
+          NEXT_DEV_VERSION: ${{ inputs.next_dev_version }}
+        run: |
+          PR_BRANCH="chore/post-release-v${NEW_VERSION}"
+
+          git fetch origin main
+
+          if ! git ls-remote origin "refs/heads/${PR_BRANCH}" > /tmp/pr-branch-check.txt; then
+            echo "::error::Unable to check remote PR branches."
+            exit 1
+          fi
+
+          if [ -s /tmp/pr-branch-check.txt ]; then
+            echo "::error::Post-release PR branch $PR_BRANCH already exists."
+            exit 1
+          fi
+          git checkout -b "$PR_BRANCH" origin/main
+
+          MAJOR_MINOR=$(echo "$NEW_VERSION" | cut -d. -f1,2)
+          MAINT_BRANCH="${MAJOR_MINOR}-maint"
+
+          if [ -f .github/dependabot.yml ]; then
+            # Identify the existing maintenance target branch.
+            mapfile -t EXISTING_MAINT_BRANCHES < <(
+              grep -oE 'target-branch:[[:space:]]*["'\'']?[0-9]+\.[0-9]+-maint' \
+                .github/dependabot.yml |
+              sed -E 's/.*([0-9]+\.[0-9]+-maint)$/\1/' |
+              sort -u
+            )
+
+            if [ "${#EXISTING_MAINT_BRANCHES[@]}" -ne 1 ]; then
+              echo "::error::Expected exactly one existing maintenance target branch, found ${#EXISTING_MAINT_BRANCHES[@]}."
+              exit 1
+            fi
+
+            OLD_MAINT_BRANCH="${EXISTING_MAINT_BRANCHES[0]}"
+            OLD_MAJOR_MINOR="${OLD_MAINT_BRANCH%-maint}"
+            if [[ "$OLD_MAINT_BRANCH" == "$MAINT_BRANCH" ]]; then
+              echo "::error::Old and new maintenance branches are identical: $MAINT_BRANCH"
+              exit 1
+            fi
+
+            if [[ "$OLD_MAJOR_MINOR" == "$MAJOR_MINOR" ]]; then
+              echo "::error::Dependabot already targets the new maintenance branch."
+              exit 1
+            fi
+
+            if [[ "$(printf '%s\n' "$OLD_MAJOR_MINOR" "$MAJOR_MINOR" | sort -V | tail -n1)" != "$MAJOR_MINOR" ]]; then
+              echo "::error::Existing maintenance branch $OLD_MAINT_BRANCH is newer than $MAINT_BRANCH."
+              exit 1
+            fi
+
+            echo "Updating Dependabot from $OLD_MAINT_BRANCH to $MAINT_BRANCH"
+
+            sed -i \
+              "s/${OLD_MAINT_BRANCH}/${MAINT_BRANCH}/g" \
+              .github/dependabot.yml
+
+            # Verify old branch references are gone.
+            if grep -Fq "$OLD_MAINT_BRANCH" .github/dependabot.yml; then
+              echo "::error::Old maintenance branch references remain."
+              exit 1
+            fi
+
+            # Verify new branch references exist.
+            if ! grep -Fq "$MAINT_BRANCH" .github/dependabot.yml; then
+              echo "::error::New maintenance branch references were not found."
+              exit 1
+            fi
+
+            git add .github/dependabot.yml
+          fi
+
+          if [ -n "$NEXT_DEV_VERSION" ]; then
+            mvn versions:set -DnewVersion="$NEXT_DEV_VERSION" -DgenerateBackupPoms=false -B -ntp
+            EDSTATIC_PATH=$(find . -name "EDStatic.java" -print -quit)
+
+            if [ -z "$EDSTATIC_PATH" ]; then
+              echo "::error::EDStatic.java not found"
+              exit 1
+            fi
+
+            sed -i -E "s/(erddapVersion[[:space:]]*=[[:space:]]*new[[:space:]]+Semver\(\")[^\"]+(\"\))/\1${NEXT_DEV_VERSION}\2/" "$EDSTATIC_PATH"
+
+            if ! grep -Fq "new Semver(\"${NEXT_DEV_VERSION}\")" "$EDSTATIC_PATH"; then
+              echo "::error::Failed to update EDStatic.java development version."
+              exit 1
+            fi
+
+            git add pom.xml "$EDSTATIC_PATH"
+          fi
+
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: point dependabot to ${MAINT_BRANCH} and prepare next dev cycle"
+            git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+            git push -u origin "$PR_BRANCH"
+
+
+            gh pr create \
+              --base main \
+              --head "$PR_BRANCH" \
+              --title "chore: post-release updates for v${NEW_VERSION}" \
+              --body "Automated post-release housekeeping after publishing \`v${NEW_VERSION}\` from \`${MAINT_BRANCH}\`"
+          else
+            echo "No post-release changes detected; skipping PR creation."
+          fi
