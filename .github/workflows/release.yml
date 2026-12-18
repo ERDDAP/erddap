@@ -164,16 +164,22 @@ jobs:
             exit 1
           fi
 
-      - name: Package WAR file
+      - name: Package WAR and JAR files
+        env:
+          NEW_VERSION: ${{ inputs.version }}
         run: |
           mvn clean -B -ntp
           mkdir -p target/temp
           mvn package -DskipTests -B -ntp
-          WAR_FILE=$(find target -maxdepth 1 -name "*.war" -print -quit)
-          if [ -z "$WAR_FILE" ]; then
-            echo "::error::No WAR file produced by Maven."
-            exit 1
-          fi
+
+          ARTIFACT_BASE="target/ERDDAP-${NEW_VERSION}"
+          for ARTIFACT in "${ARTIFACT_BASE}.war" "${ARTIFACT_BASE}-sources.jar" "${ARTIFACT_BASE}-classes.jar"; do
+            if [ ! -f "$ARTIFACT" ]; then
+              echo "::error::Maven did not produce $ARTIFACT."
+              exit 1
+            fi
+          done
+          echo "ARTIFACT_BASE=$ARTIFACT_BASE" >> "$GITHUB_ENV"
 
       - name: Commit version bump and create tag
         env:
@@ -198,13 +204,15 @@ jobs:
           git push origin "HEAD:refs/heads/$(git branch --show-current)"
           git push origin "v${NEW_VERSION}"
 
-      - name: Create GitHub Release and attach WAR
+      - name: Create GitHub Release and attach WAR and JAR files
         env:
           GH_TOKEN: ${{ github.token }}
           NEW_VERSION: ${{ inputs.version }}
         run: |
-          WAR_FILE=$(find target -maxdepth 1 -name "*.war" -print -quit)
-          gh release create "v${NEW_VERSION}" "$WAR_FILE" \
+          gh release create "v${NEW_VERSION}" \
+            "${ARTIFACT_BASE}.war" \
+            "${ARTIFACT_BASE}-sources.jar" \
+            "${ARTIFACT_BASE}-classes.jar" \
             --title "v${NEW_VERSION}" \
             --generate-notes
 
