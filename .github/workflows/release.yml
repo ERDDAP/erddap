@@ -164,8 +164,8 @@ jobs:
 
       - name: Package WAR file
         run: |
-          mvn clean package -DskipTests -B -ntp
-
+          mkdir -p target/temp
+          mvn clean package -DskipTests -B -ntp -e
           WAR_FILE=$(find target -maxdepth 1 -name "*.war" -print -quit)
           if [ -z "$WAR_FILE" ]; then
             echo "::error::No WAR file produced by Maven."
