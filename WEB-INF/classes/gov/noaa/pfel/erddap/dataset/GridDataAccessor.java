@@ -166,7 +166,7 @@ public class GridDataAccessor implements AutoCloseable {
     globalAttributes = eddGrid.combinedGlobalAttributes().toAttributes(language); // make a copy
 
     // fix up global attributes  (always to a local COPY of global attributes)
-    if (tAddToHistory) {
+    if (tAddToHistory && EDD.modifiesHistory(tUserDapQuery)) {
       EDD.addToHistory(globalAttributes, eddGrid.publicSourceUrl(language));
       if (tRequestUrl != null) {
         EDD.addToHistory(
