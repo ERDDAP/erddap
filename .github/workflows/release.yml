@@ -16,6 +16,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 concurrency:
   group: release-${{ github.repository }}
@@ -83,6 +84,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Validate existing release tag
         env:
@@ -113,7 +115,7 @@ jobs:
           echo "Disk space after cleanup:"
           df -h
       - name: Set up JDK 25
-        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: '25'
           distribution: 'temurin'
@@ -176,6 +178,7 @@ jobs:
       - name: Commit version bump and create tag
         env:
           NEW_VERSION: ${{ inputs.version }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           EDSTATIC_PATH=$(find . -name "EDStatic.java" -print -quit)
           if [ -z "$EDSTATIC_PATH" ]; then
@@ -191,6 +194,7 @@ jobs:
 
           git commit -m "Release v${NEW_VERSION}"
           git tag -a "v${NEW_VERSION}" -m "Release v${NEW_VERSION}"
+          git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git push origin "HEAD:refs/heads/$(git branch --show-current)"
           git push origin "v${NEW_VERSION}"
 
@@ -204,10 +208,16 @@ jobs:
             --title "v${NEW_VERSION}" \
             --generate-notes
 
+      - name: Trigger Docker build & push workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW_VERSION: ${{ inputs.version }}
+        run: gh workflow run on-push.yml --ref "v${NEW_VERSION}"
       - name: Open PR to update main (for .0 releases)
         if: github.ref == 'refs/heads/main' && endsWith(inputs.version, '.0')
         env:
           GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
           NEW_VERSION: ${{ inputs.version }}
           NEXT_DEV_VERSION: ${{ inputs.next_dev_version }}
         run: |
@@ -302,6 +312,7 @@ jobs:
 
           if ! git diff --cached --quiet; then
             git commit -m "chore: point dependabot to ${MAINT_BRANCH} and prepare next dev cycle"
+            git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
             git push -u origin "$PR_BRANCH"
 
 
