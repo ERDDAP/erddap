@@ -16,6 +16,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 concurrency:
   group: release-${{ github.repository }}
@@ -207,6 +208,11 @@ jobs:
             --title "v${NEW_VERSION}" \
             --generate-notes
 
+      - name: Trigger Docker build & push workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW_VERSION: ${{ inputs.version }}
+        run: gh workflow run on-push.yml --ref "v${NEW_VERSION}"
       - name: Open PR to update main (for .0 releases)
         if: github.ref == 'refs/heads/main' && endsWith(inputs.version, '.0')
         env:
