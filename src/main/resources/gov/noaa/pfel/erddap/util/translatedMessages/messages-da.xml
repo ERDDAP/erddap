@@ -2396,6 +2396,10 @@ Dette datasæts indsendelses tidsstempel er &tTimestamp; .
 <EDDFileType>Filtype:</EDDFileType>
 <EDDFileTypeInformation>Filtypeoplysninger</EDDFileTypeInformation>
 <EDDSelectFileType>Vælg den type fil, du vil downloade.</EDDSelectFileType>
+<EDDDataFileTypes>Datafiletyper
+</EDDDataFileTypes>
+<EDDImageFileTypes>Billedfiltyper
+</EDDImageFileTypes>
 <EDDConstraint>Begrænsning</EDDConstraint>
 <EDDChangedWasnt>Tidligere var dette datasæt (midlertidigt?) ikke tilgængeligt. Måske er ERDDAP lige blevet genstartet.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>Antallet af variabler ændret:

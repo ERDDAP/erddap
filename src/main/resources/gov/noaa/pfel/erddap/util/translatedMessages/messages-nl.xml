@@ -2522,6 +2522,10 @@ De tijdstempel van deze datasetinzending is &tTimestamp; .
 <EDDFileType>Bestandstype:</EDDFileType>
 <EDDFileTypeInformation>Informatie over bestandstype</EDDFileTypeInformation>
 <EDDSelectFileType>Selecteer het type bestand dat u wilt downloaden.</EDDSelectFileType>
+<EDDDataFileTypes>Soort gegevensbestand
+</EDDDataFileTypes>
+<EDDImageFileTypes>Bestandstypen
+</EDDImageFileTypes>
 <EDDConstraint>Beperking</EDDConstraint>
 <EDDChangedWasnt>Voorheen was deze dataset (tijdelijk?) niet beschikbaar.  Misschien is ERDDAP net opnieuw opgestart.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>Het aantal variabelen is gewijzigd:

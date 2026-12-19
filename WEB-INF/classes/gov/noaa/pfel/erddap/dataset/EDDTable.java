@@ -5095,9 +5095,16 @@ public abstract class EDDTable extends EDD {
         request, language, loggedInAs, queryParts, fnSw, widgets, formName, nOrderByComboBox);
     String functionHtml = fnSw.toString();
 
-    List<EDDFileTypeInfo> availableFileTypes = EDD.getFileTypeOptions(false, FileCategory.BOTH);
-    List<String> fileTypeDescriptions =
-        availableFileTypes.stream()
+    List<String> dataFileTypeDescriptions =
+        EDD.getFileTypeOptions(false /* isGrid */, FileCategory.DATA).stream()
+            .map(
+                fileTypeInfo ->
+                    fileTypeInfo.getFileTypeName()
+                        + " - "
+                        + fileTypeInfo.getTableDescription(language))
+            .toList();
+    List<String> imageFileTypeDescriptions =
+        EDD.getFileTypeOptions(false /* isGrid */, FileCategory.IMAGE).stream()
             .map(
                 fileTypeInfo ->
                     fileTypeInfo.getFileTypeName()
@@ -5216,7 +5223,8 @@ public abstract class EDDTable extends EDD {
     params.put("uncheckAllJs", uncheckAll.toString());
     params.put("addVariablesWhereHtml", addVariablesWhereHtml);
     params.put("functionHtml", functionHtml);
-    params.put("fileTypeDescriptions", fileTypeDescriptions);
+    params.put("dataFileTypeDescriptions", dataFileTypeDescriptions);
+    params.put("imageFileTypeDescriptions", imageFileTypeDescriptions);
     params.put("defaultFileTypeOption", defaultFileTypeOption);
     params.put("javaScript", javaScript);
     params.put("sliderScriptHtml", sliderScriptHtml);

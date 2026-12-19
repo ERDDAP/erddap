@@ -2365,6 +2365,10 @@ Marca temporală a acestui set de date este &tTimestamp; .
 <EDDFileType>Tip fișier:</EDDFileType>
 <EDDFileTypeInformation>Informații despre tipul fișierului</EDDFileTypeInformation>
 <EDDSelectFileType>Selectați tipul de fișier pe care doriți să îl descărcați.</EDDSelectFileType>
+<EDDDataFileTypes>Tipuri de fișiere de date
+</EDDDataFileTypes>
+<EDDImageFileTypes>Tipuri de fișiere imagine
+</EDDImageFileTypes>
 <EDDConstraint>Constrângere</EDDConstraint>
 <EDDChangedWasnt>Anterior, acest set de date nu era (temporar?) disponibil. Poate că ERDDAP tocmai a fost repornit.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>S-a modificat numărul de variabile:

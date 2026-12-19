@@ -2219,6 +2219,10 @@ Geophys.
 <EDDFileType>ประเภทไฟล์:</EDDFileType>
 <EDDFileTypeInformation>ข้อมูลประเภทไฟล์</EDDFileTypeInformation>
 <EDDSelectFileType>เลือกประเภทไฟล์ที่คุณต้องการดาวน์โหลด</EDDSelectFileType>
+<EDDDataFileTypes>ชนิดของแฟ้มข้อมูล
+</EDDDataFileTypes>
+<EDDImageFileTypes>ประเภทแฟ้มของภาพ
+</EDDImageFileTypes>
 <EDDConstraint>ข้อจำกัด</EDDConstraint>
 <EDDChangedWasnt>ก่อนหน้านี้ชุดข้อมูลนี้ไม่พร้อมใช้งาน (ชั่วคราว)  บางที ERDDAP เพิ่งรีสตาร์ท</EDDChangedWasnt>
 <EDDChangedDifferentNVar>จำนวนตัวแปรมีการเปลี่ยนแปลง:

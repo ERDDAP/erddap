@@ -21,7 +21,8 @@
 @param String uncheckAllJs = ""
 @param String addVariablesWhereHtml = ""
 @param String functionHtml = ""
-@param List<String> fileTypeDescriptions = List.of()
+@param List<String> dataFileTypeDescriptions = List.of()
+@param List<String> imageFileTypeDescriptions = List.of()
 @param String defaultFileTypeOption = ".htmlTable"
 @param String javaScript = ""
 @param String sliderScriptHtml = ""
@@ -234,7 +235,8 @@
             tErddapUrl=tErddapUrl,
             protocol="tabledap",
             language=language,
-            fileTypeDescriptions=fileTypeDescriptions,
+            dataFileTypeDescriptions=dataFileTypeDescriptions,
+            imageFileTypeDescriptions=imageFileTypeDescriptions,
             defaultFileTypeOption=defaultFileTypeOption
         )
 

@@ -2496,6 +2496,10 @@ Stempel waktu pengiriman kumpulan data ini adalah &tTimestamp; .
 <EDDFileType>Jenis berkas:</EDDFileType>
 <EDDFileTypeInformation>Informasi Jenis File</EDDFileTypeInformation>
 <EDDSelectFileType>Pilih jenis file yang ingin Anda unduh.</EDDSelectFileType>
+<EDDDataFileTypes>Tipe berkas data
+</EDDDataFileTypes>
+<EDDImageFileTypes>Jenis berkas gambar
+</EDDImageFileTypes>
 <EDDConstraint>Paksaan</EDDConstraint>
 <EDDChangedWasnt>Sebelumnya, kumpulan data ini (sementara?) tidak tersedia.  Mungkin ERDDAP baru saja dimulai ulang.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>Jumlah variabel yang diubah:

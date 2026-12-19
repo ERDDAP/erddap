@@ -2375,6 +2375,10 @@ Tidsstämpeln för denna datauppsättning är &tTimestamp; .
 <EDDFileType>Filtyp:</EDDFileType>
 <EDDFileTypeInformation>Filtypsinformation</EDDFileTypeInformation>
 <EDDSelectFileType>Välj den typ av fil du vill ladda ner.</EDDSelectFileType>
+<EDDDataFileTypes>Datafiltyper
+</EDDDataFileTypes>
+<EDDImageFileTypes>Bildfiltyper
+</EDDImageFileTypes>
 <EDDConstraint>Begränsning</EDDConstraint>
 <EDDChangedWasnt>Tidigare var denna datauppsättning (tillfälligt?) inte tillgänglig. Kanske ERDDAP bara startade om.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>Antalet ändrade variabler:

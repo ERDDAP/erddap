@@ -2411,6 +2411,10 @@ Der Zeitstempel dieser Datensatzübergabe lautet &tTimestamp; .
 <EDDFileType>Dateityp:</EDDFileType>
 <EDDFileTypeInformation>Informationen zum Dateityp</EDDFileTypeInformation>
 <EDDSelectFileType>Wählen Sie den Dateityp aus, den Sie herunterladen möchten.</EDDSelectFileType>
+<EDDDataFileTypes>Datendateitypen
+</EDDDataFileTypes>
+<EDDImageFileTypes>Bilddateitypen
+</EDDImageFileTypes>
 <EDDConstraint>Zwang</EDDConstraint>
 <EDDChangedWasnt>Zuvor war dieser Datensatz (vorübergehend?) nicht verfügbar. Vielleicht wurde ERDDAP gerade neu gestartet.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>Die Anzahl der Variablen hat sich geändert:

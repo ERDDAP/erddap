@@ -2046,6 +2046,10 @@ ERDDAP ایڈمنسٹریٹر آپ کو ڈیٹا کی منتقلی کا بہتر
 <EDDFileType>فائل کی قسم:</EDDFileType>
 <EDDFileTypeInformation>فائل کی قسم کی معلومات</EDDFileTypeInformation>
 <EDDSelectFileType>فائل کی قسم منتخب کریں جسے آپ ڈاؤن لوڈ کرنا چاہتے ہیں۔</EDDSelectFileType>
+<EDDDataFileTypes>ڈیٹا فائل قسم
+</EDDDataFileTypes>
+<EDDImageFileTypes>فائل قسم
+</EDDImageFileTypes>
 <EDDConstraint>رکاوٹ</EDDConstraint>
 <EDDChangedWasnt>پہلے، یہ ڈیٹا سیٹ (عارضی طور پر؟) دستیاب نہیں تھا۔  شاید ERDDAP ابھی دوبارہ شروع ہوا تھا۔</EDDChangedWasnt>
 <EDDChangedDifferentNVar>متغیرات کی تعداد بدل گئی:
