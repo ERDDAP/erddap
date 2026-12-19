@@ -2533,6 +2533,10 @@ Tämän tietojoukon lähetyksen aikaleima on &tTimestamp; .
 <EDDFileType>Tiedostotyyppi:</EDDFileType>
 <EDDFileTypeInformation>Tiedostotyypin tiedot</EDDFileTypeInformation>
 <EDDSelectFileType>Valitse ladattavan tiedoston tyyppi.</EDDSelectFileType>
+<EDDDataFileTypes>Tiedostotyypit
+</EDDDataFileTypes>
+<EDDImageFileTypes>Kuvatiedostotyypit
+</EDDImageFileTypes>
 <EDDConstraint>Rajoite</EDDConstraint>
 <EDDChangedWasnt>Aikaisemmin tämä tietojoukko ei ollut (tilapäisesti?) saatavilla.  Ehkä ERDDAP on juuri käynnistetty uudelleen.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>Muuttujien määrä muuttunut:

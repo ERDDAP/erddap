@@ -2478,6 +2478,10 @@ Ang timestamp ng pagsusumite ng dataset na ito ay &tTimestamp; .
 <EDDFileType>Uri ng file:</EDDFileType>
 <EDDFileTypeInformation>Impormasyon sa Uri ng File</EDDFileTypeInformation>
 <EDDSelectFileType>Piliin ang uri ng file na gusto mong i-download.</EDDSelectFileType>
+<EDDDataFileTypes>Mga uri ng talaksang Data
+</EDDDataFileTypes>
+<EDDImageFileTypes>Mga uri ng talaksang larawan
+</EDDImageFileTypes>
 <EDDConstraint>Pagpigil</EDDConstraint>
 <EDDChangedWasnt>Dati, hindi available ang dataset na ito (pansamantala?).  Marahil ay na-restart lang ang ERDDAP.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>Ang bilang ng mga variable ay nagbago:

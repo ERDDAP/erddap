@@ -2668,6 +2668,8 @@ or go back to the <a rel="bookmark" href="&tErddapUrl;/index.html">ERDDAP home p
 <EDDFileType>File type:</EDDFileType>
 <EDDFileTypeInformation>File Type information</EDDFileTypeInformation>
 <EDDSelectFileType>Select the type of file you want to download.</EDDSelectFileType>
+<EDDDataFileTypes>Data file types</EDDDataFileTypes>
+<EDDImageFileTypes>Image file types</EDDImageFileTypes>
 <EDDConstraint>Constraint</EDDConstraint>
 
 <EDDChangedWasnt>Previously, this dataset was (temporarily?) not available.  Perhaps ERDDAP was just restarted.</EDDChangedWasnt>

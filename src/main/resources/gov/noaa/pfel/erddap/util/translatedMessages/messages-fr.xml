@@ -2513,6 +2513,10 @@ L&#39;horodatage de cette soumission d&#39;ensemble de données est &tTimestamp;
 <EDDFileType>Type de fichier:</EDDFileType>
 <EDDFileTypeInformation>Informations sur le type de fichier</EDDFileTypeInformation>
 <EDDSelectFileType>Sélectionnez le type de fichier que vous souhaitez télécharger.</EDDSelectFileType>
+<EDDDataFileTypes>Types de fichiers de données
+</EDDDataFileTypes>
+<EDDImageFileTypes>Types de fichiers image
+</EDDImageFileTypes>
 <EDDConstraint>Contrainte</EDDConstraint>
 <EDDChangedWasnt>Auparavant, cet ensemble de données n&#39;était (temporairement ?) pas disponible.  Peut-être qu&#39;ERDDAP vient d&#39;être redémarré.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>Le nombre de variables a changé :

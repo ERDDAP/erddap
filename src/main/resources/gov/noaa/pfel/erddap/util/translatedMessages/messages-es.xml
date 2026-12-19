@@ -2590,6 +2590,10 @@ La marca de tiempo del envío de este conjunto de datos es &tTimestamp; .
 <EDDFileType>Tipo de archivo:</EDDFileType>
 <EDDFileTypeInformation>Información del tipo de archivo</EDDFileTypeInformation>
 <EDDSelectFileType>Seleccione el tipo de archivo que desea descargar.</EDDSelectFileType>
+<EDDDataFileTypes>Tipos de archivo de datos
+</EDDDataFileTypes>
+<EDDImageFileTypes>Tipos de archivo de imagen
+</EDDImageFileTypes>
 <EDDConstraint>Restricción</EDDConstraint>
 <EDDChangedWasnt>Anteriormente, este conjunto de datos no estaba (¿temporalmente?) disponible.  Quizás ERDDAP acaba de reiniciarse.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>El número de variables cambió:

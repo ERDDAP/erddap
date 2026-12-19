@@ -2388,6 +2388,10 @@ O carimbo de data / hora de envio deste conjunto de dados é &tTimestamp; .
 <EDDFileType>Tipo de arquivo:</EDDFileType>
 <EDDFileTypeInformation>Informações de tipo de arquivo</EDDFileTypeInformation>
 <EDDSelectFileType>Selecione o tipo de arquivo que deseja baixar.</EDDSelectFileType>
+<EDDDataFileTypes>Tipos de ficheiros de dados
+</EDDDataFileTypes>
+<EDDImageFileTypes>Tipos de ficheiros de imagens
+</EDDImageFileTypes>
 <EDDConstraint>Limitação</EDDConstraint>
 <EDDChangedWasnt>Anteriormente, este conjunto de dados não estava (temporariamente?) Disponível. Talvez o ERDDAP tenha acabado de ser reiniciado.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>O número de variáveis mudou:

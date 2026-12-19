@@ -2523,6 +2523,10 @@ Tidsstempelet til denne datasettinnsendingen er &tTimestamp; .
 <EDDFileType>Filtype:</EDDFileType>
 <EDDFileTypeInformation>Filtypeinformasjon</EDDFileTypeInformation>
 <EDDSelectFileType>Velg typen fil du vil laste ned.</EDDSelectFileType>
+<EDDDataFileTypes>Datafiltyper
+</EDDDataFileTypes>
+<EDDImageFileTypes>Bildefiltyper
+</EDDImageFileTypes>
 <EDDConstraint>Begrensning</EDDConstraint>
 <EDDChangedWasnt>Tidligere var dette datasettet (midlertidig?) ikke tilgjengelig.  Kanskje ERDDAP nettopp ble startet på nytt.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>Antall variabler endret:

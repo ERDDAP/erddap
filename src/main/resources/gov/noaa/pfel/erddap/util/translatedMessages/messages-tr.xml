@@ -2551,6 +2551,10 @@ Bu veri kümesi gönderiminin zaman damgası &tTimestamp; .
 <EDDFileType>Dosya tipi:</EDDFileType>
 <EDDFileTypeInformation>Dosya Türü bilgileri</EDDFileTypeInformation>
 <EDDSelectFileType>İndirmek istediğiniz dosya türünü seçin.</EDDSelectFileType>
+<EDDDataFileTypes>Data file türleri
+</EDDDataFileTypes>
+<EDDImageFileTypes>Image file türleri
+</EDDImageFileTypes>
 <EDDConstraint>Kısıtlama</EDDConstraint>
 <EDDChangedWasnt>Daha önce bu veri kümesi (geçici olarak?) mevcut değildi.  Belki ERDDAP yeni başlatılmıştır.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>Değişken sayısı değişti:
