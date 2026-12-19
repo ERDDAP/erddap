@@ -2246,7 +2246,7 @@ class ErddapTests {
     params.put("protocol", "tabledap");
     params.put("language", 0);
     params.put(
-        "fileTypeDescriptions",
+        "dataFileTypeDescriptions",
         java.util.List.of(
             ".htmlTable - View a standard HTML table in your browser.",
             ".csv - Download a comma-separated values text file.",
@@ -2279,10 +2279,10 @@ class ErddapTests {
         resCsv.contains("value=\".csv - Download a comma-separated values text file.\" selected"),
         "Option .csv should be selected");
 
-    // Verify escaping of quotes in fileTypeDescriptions
+    // Verify escaping of quotes in dataFileTypeDescriptions
     java.io.StringWriter swQuotes = new java.io.StringWriter();
     params.put(
-        "fileTypeDescriptions",
+        "dataFileTypeDescriptions",
         java.util.List.of(
             ".das - View the dataset's metadata.",
             ".parquet - Metadata contains column names (\"column_names\")."));
@@ -2297,6 +2297,49 @@ class ErddapTests {
         resQuotes.contains(
             "<option value=\".parquet - Metadata contains column names (&#34;column_names&#34;).\">.parquet - Metadata contains column names (\"column_names\").</option>"),
         "Missing or mismatched .parquet option: " + resQuotes);
+
+    // Data and image file types are in separate, labeled groups
+    java.io.StringWriter swGroups = new java.io.StringWriter();
+    params.put(
+        "dataFileTypeDescriptions",
+        java.util.List.of(
+            ".csv - Download a comma-separated values text file.",
+            ".nc - Download a NetCDF file."));
+    params.put(
+        "imageFileTypeDescriptions",
+        java.util.List.of(
+            ".geotif - View a .tif image file with a map.",
+            ".png - View a .png image file with a graph or map."));
+    params.put("defaultFileTypeOption", ".png");
+    engine.render("components/file_type_selector.jte", params, new WriterOutput(swGroups));
+    String resGroups = swGroups.toString();
+    int dataGroup = resGroups.indexOf("<optgroup label=\"Data file types\">");
+    int imageGroup = resGroups.indexOf("<optgroup label=\"Image file types\">");
+    Test.ensureTrue(dataGroup >= 0, "Missing data file types group: " + resGroups);
+    Test.ensureTrue(
+        imageGroup > dataGroup, "Missing or misplaced image file types group: " + resGroups);
+    Test.ensureTrue(
+        resGroups.indexOf(".nc - Download a NetCDF file.") < imageGroup,
+        ".nc should be in the data group: " + resGroups);
+    Test.ensureTrue(
+        resGroups.indexOf(".geotif - View a .tif image file with a map.") > imageGroup,
+        ".geotif should be in the image group: " + resGroups);
+    Test.ensureTrue(
+        resGroups.contains("value=\".png - View a .png image file with a graph or map.\" selected"),
+        "Default option .png in the image group should be selected: " + resGroups);
+
+    // An empty list leaves out its group
+    java.io.StringWriter swNoImages = new java.io.StringWriter();
+    params.put("imageFileTypeDescriptions", java.util.List.of());
+    params.put("defaultFileTypeOption", ".csv");
+    engine.render("components/file_type_selector.jte", params, new WriterOutput(swNoImages));
+    String resNoImages = swNoImages.toString();
+    Test.ensureTrue(
+        resNoImages.contains("<optgroup label=\"Data file types\">"),
+        "Missing data file types group: " + resNoImages);
+    Test.ensureTrue(
+        !resNoImages.contains("Image file types"),
+        "Image group should be left out when there are no image types: " + resNoImages);
 
     // Test French localization
     int frenchLang = gov.noaa.pfel.erddap.util.TranslateMessages.languageCodeList.indexOf("fr");
@@ -2315,6 +2358,11 @@ class ErddapTests {
               gov.noaa.pfel.erddap.util.EDStatic.messages.get(
                   gov.noaa.pfel.erddap.util.EDMessages.Message.MORE_INFORMATION, frenchLang)),
           "Missing French More Information label");
+      Test.ensureTrue(
+          resFr.contains(
+              gov.noaa.pfel.erddap.util.EDStatic.messages.get(
+                  gov.noaa.pfel.erddap.util.EDMessages.Message.EDD_DATA_FILE_TYPES, frenchLang)),
+          "Missing French data file types label");
     }
   }
 
@@ -2504,7 +2552,7 @@ class ErddapTests {
         "functionHtml",
         "<table class=\"compact W\"><tr><td><strong>Functions</strong></td></tr><tr><td><input"
             + " type=\"checkbox\" name=\"distinct\" value=\"true\"> distinct()</td></tr></table>");
-    params.put("fileTypeDescriptions", fileTypeDescriptions);
+    params.put("dataFileTypeDescriptions", fileTypeDescriptions);
     params.put("defaultFileTypeOption", ".htmlTable");
     params.put("javaScript", "updateUrl();");
     params.put("sliderScriptHtml", "<script>/* sliders */</script>");
@@ -2652,7 +2700,7 @@ class ErddapTests {
     params.put("uncheckAllJs", "form1.varch0.checked=false;");
     params.put("addVariablesWhereHtml", "");
     params.put("functionHtml", "");
-    params.put("fileTypeDescriptions", fileTypeDescriptions);
+    params.put("dataFileTypeDescriptions", fileTypeDescriptions);
     params.put("defaultFileTypeOption", ".htmlTable");
     params.put("javaScript", "updateUrl();");
     params.put("sliderScriptHtml", "");
@@ -2724,7 +2772,7 @@ class ErddapTests {
     params.put("uncheckAllJs", "");
     params.put("addVariablesWhereHtml", "");
     params.put("functionHtml", "");
-    params.put("fileTypeDescriptions", java.util.List.of(".htmlTable - HTML"));
+    params.put("dataFileTypeDescriptions", java.util.List.of(".htmlTable - HTML"));
     params.put("defaultFileTypeOption", ".htmlTable");
     params.put("javaScript", "updateUrl();");
     params.put("sliderScriptHtml", "");
@@ -2823,7 +2871,7 @@ class ErddapTests {
     params.put("dataVariables", dataVariables);
     params.put("checkAllJs", "form1.dvar0.checked=true;");
     params.put("uncheckAllJs", "form1.dvar0.checked=false;");
-    params.put("fileTypeDescriptions", fileTypeDescriptions);
+    params.put("dataFileTypeDescriptions", fileTypeDescriptions);
     params.put("defaultFileTypeOption", ".htmlTable");
     params.put("javaScript", "updateUrl();");
     params.put("sliderScriptHtml", "<script>/* sliders */</script>");
@@ -2955,7 +3003,7 @@ class ErddapTests {
     params.put("dataVariables", dataVariables);
     params.put("checkAllJs", "form1.dvar0.checked=true;");
     params.put("uncheckAllJs", "form1.dvar0.checked=false;");
-    params.put("fileTypeDescriptions", java.util.List.of(".htmlTable - HTML"));
+    params.put("dataFileTypeDescriptions", java.util.List.of(".htmlTable - HTML"));
     params.put("defaultFileTypeOption", ".htmlTable");
     params.put("javaScript", "updateUrl();");
     params.put("sliderScriptHtml", "");
@@ -3026,7 +3074,7 @@ class ErddapTests {
     params.put("dataVariables", dataVariables);
     params.put("checkAllJs", "");
     params.put("uncheckAllJs", "");
-    params.put("fileTypeDescriptions", java.util.List.of(".htmlTable - HTML"));
+    params.put("dataFileTypeDescriptions", java.util.List.of(".htmlTable - HTML"));
     params.put("defaultFileTypeOption", ".htmlTable");
     params.put("javaScript", "updateUrl();");
     params.put("sliderScriptHtml", "");

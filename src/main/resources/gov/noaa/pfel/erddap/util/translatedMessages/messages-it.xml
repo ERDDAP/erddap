@@ -2523,6 +2523,10 @@ Il timestamp dell&#39;invio del set di dati è &tTimestamp; .
 <EDDFileType>Tipo di file:</EDDFileType>
 <EDDFileTypeInformation>Informazioni sul tipo di file</EDDFileTypeInformation>
 <EDDSelectFileType>Seleziona il tipo di file che desideri scaricare.</EDDSelectFileType>
+<EDDDataFileTypes>Tipologie di file dati
+</EDDDataFileTypes>
+<EDDImageFileTypes>Tipi di file immagine
+</EDDImageFileTypes>
 <EDDConstraint>Vincolo</EDDConstraint>
 <EDDChangedWasnt>In precedenza, questo set di dati non era (temporaneamente?) disponibile.  Forse l’ERDDAP è stato appena riavviato.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>Il numero di variabili è cambiato:

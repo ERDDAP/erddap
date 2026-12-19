@@ -446,6 +446,8 @@ public class EDMessages {
     EDD_FILE_TYPE,
     EDD_FILE_TYPE_INFORMATION,
     EDD_SELECT_FILE_TYPE,
+    EDD_DATA_FILE_TYPES,
+    EDD_IMAGE_FILE_TYPES,
     EDD_MINIMUM,
     EDD_MAXIMUM,
     EDD_CONSTRAINT,
@@ -1888,6 +1890,12 @@ public class EDMessages {
     translatedMessages.put(
         Message.EDD_SELECT_FILE_TYPE,
         getNotNothingString(messagesAr, "EDDSelectFileType", errorInMethod));
+    translatedMessages.put(
+        Message.EDD_DATA_FILE_TYPES,
+        getNotNothingString(messagesAr, "EDDDataFileTypes", errorInMethod));
+    translatedMessages.put(
+        Message.EDD_IMAGE_FILE_TYPES,
+        getNotNothingString(messagesAr, "EDDImageFileTypes", errorInMethod));
     translatedMessages.put(
         Message.EDD_MINIMUM, getNotNothingString(messagesAr, "EDDMinimum", errorInMethod));
     translatedMessages.put(

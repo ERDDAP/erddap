@@ -7662,10 +7662,16 @@ public abstract class EDDGrid extends EDD {
           new GriddapDataVariable(dv, edv.destinationName(), displayName, tooltipImgHtml, checked));
     }
 
-    List<EDDFileTypeInfo> availableFileTypes =
-        EDD.getFileTypeOptions(true /* isGrid */, FileCategory.BOTH);
-    List<String> fileTypeDescriptions =
-        availableFileTypes.stream()
+    List<String> dataFileTypeDescriptions =
+        EDD.getFileTypeOptions(true /* isGrid */, FileCategory.DATA).stream()
+            .map(
+                fileTypeInfo ->
+                    fileTypeInfo.getFileTypeName()
+                        + " - "
+                        + fileTypeInfo.getGridDescription(language))
+            .toList();
+    List<String> imageFileTypeDescriptions =
+        EDD.getFileTypeOptions(true /* isGrid */, FileCategory.IMAGE).stream()
             .map(
                 fileTypeInfo ->
                     fileTypeInfo.getFileTypeName()
@@ -7769,7 +7775,8 @@ public abstract class EDDGrid extends EDD {
     params.put("dataVariables", jteDataVariables);
     params.put("checkAllJs", checkAll.toString());
     params.put("uncheckAllJs", uncheckAll.toString());
-    params.put("fileTypeDescriptions", fileTypeDescriptions);
+    params.put("dataFileTypeDescriptions", dataFileTypeDescriptions);
+    params.put("imageFileTypeDescriptions", imageFileTypeDescriptions);
     params.put("defaultFileTypeOption", defaultFileTypeOption);
     params.put("javaScript", javaScript);
     params.put("sliderScriptHtml", sliderScriptHtml);

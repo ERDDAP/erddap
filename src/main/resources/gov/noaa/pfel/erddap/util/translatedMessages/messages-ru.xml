@@ -2460,6 +2460,10 @@ ERDDAP преобразует их в байты, 1 или 0.
 <EDDFileType>Тип файла:</EDDFileType>
 <EDDFileTypeInformation>Информация о типе файла</EDDFileTypeInformation>
 <EDDSelectFileType>Выберите тип файла, который хотите скачать.</EDDSelectFileType>
+<EDDDataFileTypes>Типы файлов данных
+</EDDDataFileTypes>
+<EDDImageFileTypes>Типы файлов изображений
+</EDDImageFileTypes>
 <EDDConstraint>Ограничение</EDDConstraint>
 <EDDChangedWasnt>Ранее этот набор данных был (временно?) Недоступен. Возможно, ERDDAP только что перезапустили.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>Изменено количество переменных:

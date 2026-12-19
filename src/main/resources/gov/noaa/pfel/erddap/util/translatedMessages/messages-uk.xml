@@ -2523,6 +2523,10 @@ ERDDAP перетворить їх на байти, 1 або 0.
 <EDDFileType>Тип файлу:</EDDFileType>
 <EDDFileTypeInformation>Інформація про тип файлу</EDDFileTypeInformation>
 <EDDSelectFileType>Виберіть тип файлу, який ви хочете завантажити.</EDDSelectFileType>
+<EDDDataFileTypes>Типи файлів даних
+</EDDDataFileTypes>
+<EDDImageFileTypes>Типи файлів зображень
+</EDDImageFileTypes>
 <EDDConstraint>обмеження</EDDConstraint>
 <EDDChangedWasnt>Раніше цей набір даних був (тимчасово?) недоступний.  Можливо, ERDDAP щойно перезапустили.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>Змінено кількість змінних:

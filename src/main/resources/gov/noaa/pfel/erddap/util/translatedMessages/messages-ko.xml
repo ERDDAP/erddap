@@ -2644,6 +2644,10 @@ ERDDAP 관리자는 데이터를 전송하는 가장 좋은 방법을 파악하�
 <EDDFileType>파일 유형:</EDDFileType>
 <EDDFileTypeInformation>파일 형식 정보</EDDFileTypeInformation>
 <EDDSelectFileType>다운로드하려는 파일 유형을 선택합니다.</EDDSelectFileType>
+<EDDDataFileTypes>Data 파일 형식
+</EDDDataFileTypes>
+<EDDImageFileTypes>이미지 파일 형식
+</EDDImageFileTypes>
 <EDDConstraint>강제</EDDConstraint>
 <EDDChangedWasnt>이전에는 이 데이터 세트를 (일시적으로?) 사용할 수 없었습니다.  아마도 ERDDAP가 방금 다시 시작되었을 것입니다.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>변경된 변수 수:

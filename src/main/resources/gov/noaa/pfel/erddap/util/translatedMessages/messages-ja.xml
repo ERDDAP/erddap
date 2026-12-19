@@ -2198,6 +2198,10 @@ ERDDAP管理者は、データの転送方法やその他の詳細を検討す�
 <EDDFileType>ファイルの種類：</EDDFileType>
 <EDDFileTypeInformation>ファイルタイプ情報</EDDFileTypeInformation>
 <EDDSelectFileType>ダウンロードするファイルの種類を選択します。</EDDSelectFileType>
+<EDDDataFileTypes>データファイルの種類
+</EDDDataFileTypes>
+<EDDImageFileTypes>画像ファイルの種類
+</EDDImageFileTypes>
 <EDDConstraint>制約</EDDConstraint>
 <EDDChangedWasnt>以前は、このデータセットは（一時的に？）利用できませんでした。おそらく、ERDDAP が再起動されただけでしょう。</EDDChangedWasnt>
 <EDDChangedDifferentNVar>変更された変数の数:

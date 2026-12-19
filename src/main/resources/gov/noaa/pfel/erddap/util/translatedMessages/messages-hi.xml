@@ -2218,6 +2218,10 @@ ERDDAP व्यवस्थापक आपको जल्द ही ईमे
 <EDDFileType>फाइल का प्रकार:</EDDFileType>
 <EDDFileTypeInformation>फ़ाइल प्रकार की जानकारी</EDDFileTypeInformation>
 <EDDSelectFileType>उस फ़ाइल का प्रकार चुनें जिसे आप डाउनलोड करना चाहते हैं.</EDDSelectFileType>
+<EDDDataFileTypes>डेटा फ़ाइल प्रकार
+</EDDDataFileTypes>
+<EDDImageFileTypes>छवि फ़ाइल प्रकार
+</EDDImageFileTypes>
 <EDDConstraint>बाधा</EDDConstraint>
 <EDDChangedWasnt>पहले, यह डेटासेट (अस्थायी रूप से?) उपलब्ध नहीं था। शायद ERDDAP को अभी पुनः आरंभ किया गया था।</EDDChangedWasnt>
 <EDDChangedDifferentNVar>परिवर्तित चरों की संख्या:

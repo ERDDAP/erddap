@@ -19,7 +19,8 @@
 @param List<GriddapDataVariable> dataVariables = List.of()
 @param String checkAllJs = ""
 @param String uncheckAllJs = ""
-@param List<String> fileTypeDescriptions = List.of()
+@param List<String> dataFileTypeDescriptions = List.of()
+@param List<String> imageFileTypeDescriptions = List.of()
 @param String defaultFileTypeOption = ".htmlTable"
 @param String javaScript = ""
 @param String sliderScriptHtml = ""
@@ -182,7 +183,8 @@
             tErddapUrl=tErddapUrl,
             protocol="griddap",
             language=language,
-            fileTypeDescriptions=fileTypeDescriptions,
+            dataFileTypeDescriptions=dataFileTypeDescriptions,
+            imageFileTypeDescriptions=imageFileTypeDescriptions,
             defaultFileTypeOption=defaultFileTypeOption
         )
 
