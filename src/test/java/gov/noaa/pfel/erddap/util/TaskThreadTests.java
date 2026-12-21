@@ -17,6 +17,11 @@ import org.junit.jupiter.api.Test;
 
 class TaskThreadTests {
 
+  @BeforeAll
+  static void init() {
+    Initialization.edStatic();
+  }
+
   @BeforeEach
   void setUp() {
     synchronized (EDStatic.taskList) {
