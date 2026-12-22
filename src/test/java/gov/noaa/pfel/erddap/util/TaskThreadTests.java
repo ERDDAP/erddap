@@ -1,6 +1,7 @@
 package gov.noaa.pfel.erddap.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -12,8 +13,10 @@ import gov.noaa.pfel.erddap.dataset.EDD;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import testDataset.Initialization;
 
 class TaskThreadTests {
 
@@ -116,6 +119,7 @@ class TaskThreadTests {
 
     release.countDown();
     thread.join(5000);
+    assertFalse(thread.isAlive(), "TaskThread did not finish within timeout");
     assertEquals(-1, thread.elapsedTime());
   }
 }
