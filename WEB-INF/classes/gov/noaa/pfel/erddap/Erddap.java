@@ -57,7 +57,10 @@ import gov.noaa.pfel.erddap.dataset.TableWriterJsonl;
 import gov.noaa.pfel.erddap.dataset.TableWriterNccsv;
 import gov.noaa.pfel.erddap.dataset.TableWriterSeparatedValue;
 import gov.noaa.pfel.erddap.dataset.WaitThenTryAgainException;
+import gov.noaa.pfel.erddap.filetypes.MatFiles;
 import gov.noaa.pfel.erddap.filetypes.NcoJsonFiles;
+import gov.noaa.pfel.erddap.filetypes.ParquetFiles;
+import gov.noaa.pfel.erddap.filetypes.SeparatedValue;
 import gov.noaa.pfel.erddap.filetypes.TransparentPngFiles;
 import gov.noaa.pfel.erddap.handlers.SaxParsingContext;
 import gov.noaa.pfel.erddap.search.HybridSearchEngine;
@@ -6722,7 +6725,15 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
       if (sourceVersion.isLowerThan(EDStatic.getSemver("2.19"))
           && queryString.indexOf("orderByDescending(") >= 0) newOrderBy = true;
       EDDFileTypeInfo fileTypeInfo = EDD.EDD_FILE_TYPE_INFO.get(fileTypeName);
+      // These formats omit request history. Keep their normal redirect behavior.
+      boolean preserveHistoryLocally =
+          !EDD.modifiesHistory(queryString)
+              && (fileTypeInfo == null
+                  || (!SeparatedValue.class.isAssignableFrom(fileTypeInfo.fileType())
+                      && fileTypeInfo.fileType() != MatFiles.class
+                      && fileTypeInfo.fileType() != ParquetFiles.class));
       if (newOrderBy
+          || preserveHistoryLocally // the source server may not honor the option
           || !fromErddap.redirect()
           || fileTypeName.equals(".das")
           || fileTypeName.equals(".dds")
