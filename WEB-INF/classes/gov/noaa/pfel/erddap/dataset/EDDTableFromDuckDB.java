@@ -23,6 +23,7 @@ import java.sql.DriverManager;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
 import org.duckdb.DuckDBConnection;
 
 /**
@@ -227,7 +228,17 @@ public class EDDTableFromDuckDB extends EDDTableFromDatabase {
     className = "EDDTableFromDuckDB";
     Test.ensureNotNothing(tSource, "'source' wasn't defined.");
 
-    DuckDBConnection con = (DuckDBConnection) DriverManager.getConnection(IN_MEMORY_URL);
+    // DuckDB writes spill files (for queries that need more than its memory limit) to
+    // temp_directory, which otherwise is .tmp in Tomcat's working directory. Each database gets
+    // its own directory in this dataset's cache directory, so an old and a new database don't
+    // share one while a dataset is reloaded. DuckDB creates the directory only if a query spills,
+    // and deletes it when the database is closed. initSql can still change temp_directory.
+    Properties properties = new Properties();
+    properties.setProperty(
+        "temp_directory",
+        cacheDirectory() + "duckdb_tmp_" + Long.toString(System.nanoTime(), 36) + "/");
+    DuckDBConnection con =
+        (DuckDBConnection) DriverManager.getConnection(IN_MEMORY_URL, properties);
     try (Statement statement = con.createStatement()) {
       if (tInitSql != null) {
         for (String sql : tInitSql) {

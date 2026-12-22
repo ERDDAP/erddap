@@ -106,6 +106,34 @@ class EDDTableFromDuckDBTests {
     Test.ensureEqual(results, "Year\n\n2017\n", "results=\n" + results);
   }
 
+  /** DuckDB's spill files go in the dataset's cache directory unless initSql changes that. */
+  @org.junit.jupiter.api.Test
+  void testTempDirectory() throws Throwable {
+    EDDTableFromDuckDB duck = (EDDTableFromDuckDB) EDDTestDataset.gettestDuckDB();
+    String tempDir = tempDirectory(duck);
+    Test.ensureTrue(
+        tempDir.startsWith(duck.cacheDirectory() + "duckdb_tmp_"), "tempDir=" + tempDir);
+
+    String otherDir = EDStatic.config.fullTestCacheDirectory + "duckDBOtherTmp/";
+    EDDTableFromDuckDB other =
+        (EDDTableFromDuckDB)
+            EDD.oneFromXmlFragment(
+                null,
+                EDDTestDataset.xmlFragment_testDuckDB(
+                    null, "    <initSql>SET temp_directory = '" + otherDir + "'</initSql>\n"));
+    Test.ensureEqual(tempDirectory(other), otherDir, "");
+  }
+
+  private static String tempDirectory(EDDTableFromDuckDB duck) throws Throwable {
+    try (java.sql.Connection con = duck.makeDataConnection();
+        java.sql.Statement statement = con.createStatement();
+        java.sql.ResultSet rs =
+            statement.executeQuery("SELECT current_setting('temp_directory')")) {
+      rs.next();
+      return rs.getString(1);
+    }
+  }
+
   /** Requests on different threads each get their own connection to the same database. */
   @org.junit.jupiter.api.Test
   void testConcurrentRequests() throws Throwable {
