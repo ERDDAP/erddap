@@ -3673,4 +3673,217 @@ class ErddapTests {
     Test.ensureTrue(
         !result.contains("&amp;lt;script&amp;gt;"), "DAS content must not be double-escaped");
   }
+
+  private java.util.Map<String, Object> createWmsDatasetTestParams(
+      int language, String datasetID, boolean wmsClientActive, boolean thisWmsClientActive) {
+    HttpServletRequest request = mock(HttpServletRequest.class);
+    String tErddapUrl = "http://localhost:8080/cwexperimental";
+    gov.noaa.pfel.erddap.jte.YouAreHere youAreHere =
+        new gov.noaa.pfel.erddap.jte.YouAreHere(
+            tErddapUrl,
+            "ERDDAP",
+            java.util.List.of("wms", datasetID),
+            java.util.List.of(tErddapUrl + "/wms/index.html?page=1&itemsPerPage=1000"),
+            null);
+
+    java.util.List<gov.noaa.pfel.erddap.jte.WmsAxisSelector> axisSelectors =
+        java.util.List.of(
+            new gov.noaa.pfel.erddap.jte.WmsAxisSelector(
+                "time",
+                java.util.List.of("2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z"),
+                1,
+                true,
+                true),
+            new gov.noaa.pfel.erddap.jte.WmsAxisSelector(
+                "elevation", java.util.List.of("0.0"), 0, false, false));
+
+    java.util.List<gov.noaa.pfel.erddap.jte.WmsLegendItem> legends =
+        java.util.List.of(
+            new gov.noaa.pfel.erddap.jte.WmsLegendItem(
+                "chlorophyll",
+                tErddapUrl
+                    + "/griddap/"
+                    + datasetID
+                    + ".png?chlorophyll[(2025-01-02T00:00:00Z)][(0.0)][][]&.legend=Only"));
+
+    String wmsUrl = tErddapUrl + "/wms/" + datasetID + "/request?";
+    java.util.Map<String, Object> params = new java.util.HashMap<>();
+    params.put("tErddapUrl", tErddapUrl);
+    params.put("language", language);
+    params.put("youAreHere", youAreHere);
+    params.put("endOfRequest", "wms/" + datasetID + "/index.html");
+    params.put("loggedInAs", null);
+    params.put("request", request);
+    params.put("pageTitle", "ERDDAP - Chlorophyll-a, Aqua MODIS - WMS");
+    params.put("rssHref", tErddapUrl + "/rss/" + datasetID + ".rss");
+    params.put("rssTitle", "ERDDAP: Chlorophyll-a, Aqua MODIS");
+    params.put("datasetID", datasetID);
+    params.put("imageDirUrl", tErddapUrl + "/images/");
+    params.put("datasetInfoHtml", "<h2>Chlorophyll-a, Aqua MODIS</h2><p>Data Access Form</p>");
+    params.put("wmsClientActive", wmsClientActive);
+    params.put("thisWmsClientActive", thisWmsClientActive);
+    params.put("wmsClientDisabledMessage", "Leaflet is not active on this ERDDAP.");
+    params.put("thisWmsClientDisabledMessage", "Leaflet is not available for this dataset.");
+    params.put(
+        "wmsInstructionsHtml",
+        "The map below is generated on-the-fly by ERDDAP's WMS 1.3.0 server.");
+    params.put("hasNonLatLonAxes", true);
+    params.put("axisSelectors", axisSelectors);
+    params.put("legends", legends);
+    params.put("wmsLongDescriptionHtml", "<p>Web Map Service (WMS) long description.</p>");
+    params.put("defaultPIppQuery", "page=1&itemsPerPage=1000");
+    params.put("wmsUrl", wmsUrl);
+    params.put("capUrl", wmsUrl + "service=WMS&request=GetCapabilities&version=1.3.0");
+    params.put(
+        "opaqueExampleUrl",
+        wmsUrl
+            + "service=WMS&version=1.3.0&request=GetMap&bbox=-90,-180,90,180&crs=EPSG:4326&width=360&height=180&bgcolor=0x808080&layers=Land,"
+            + datasetID
+            + ":chlorophyll,Coastlines,Nations&styles=&format=image/png");
+    params.put(
+        "transparentExampleUrl",
+        wmsUrl
+            + "service=WMS&version=1.3.0&request=GetMap&bbox=-90,-180,90,180&crs=EPSG:4326&width=360&height=180&bgcolor=0x808080&layers="
+            + datasetID
+            + ":chlorophyll&styles=&format=image/png&transparent=TRUE");
+    params.put("makeAGraphLabel", "Make A Graph");
+    params.put("externalLinkHtml", "");
+    params.put("leafletScript", "var map = L.map('map', { center: [0.0, 0.0], zoom: 0 });");
+    return params;
+  }
+
+  @org.junit.jupiter.api.Test
+  void testJteWmsDatasetBasic() throws Throwable {
+    String2.log("\n*** ErddapTests.testJteWmsDatasetBasic()");
+    TemplateEngine engine = TemplateEngine.createPrecompiled(ContentType.Html);
+    java.util.Map<String, Object> params =
+        createWmsDatasetTestParams(0, "erdMH1chla1day", true, true);
+
+    java.io.StringWriter sw = new java.io.StringWriter();
+    engine.render("wms_dataset.jte", params, new WriterOutput(sw));
+    String result = sw.toString();
+
+    Test.ensureTrue(result.contains("</html>"), "Missing closing html tag");
+    Test.ensureTrue(
+        result.contains("<title>ERDDAP - Chlorophyll-a, Aqua MODIS - WMS</title>"),
+        "Missing dataset WMS page title");
+    Test.ensureTrue(result.contains("/images/leaflet.css"), "Missing leaflet.css head link");
+    Test.ensureTrue(result.contains("/images/leaflet.js"), "Missing leaflet.js head script");
+    Test.ensureTrue(result.contains("<noscript>"), "Missing noscript component");
+    Test.ensureTrue(result.contains("Data Access Form"), "Missing dataset info HTML");
+    Test.ensureTrue(result.contains("Make A Graph"), "Missing Make A Graph link");
+    Test.ensureTrue(result.contains("on-the-fly by ERDDAP's"), "Missing WMS instructions");
+    Test.ensureTrue(result.contains("name=\"time\""), "Missing time axis select");
+    Test.ensureTrue(result.contains("minus1000.gif"), "Missing 1000-step button");
+    Test.ensureTrue(result.contains("minus100.gif"), "Missing 100-step button");
+    Test.ensureTrue(result.contains("elevation:&nbsp;"), "Missing single-value elevation axis");
+    Test.ensureTrue(result.contains("id=\"map\""), "Missing Leaflet map div");
+    Test.ensureTrue(result.contains("The chlorophyll legend."), "Missing chlorophyll legend image");
+    Test.ensureTrue(
+        result.contains("Three Ways to Make Maps with WMS"), "Missing WMS guide heading");
+    Test.ensureTrue(result.contains("var map = L.map('map'"), "Missing Leaflet init script");
+    Test.ensureTrue(
+        result.contains("service=WMS&amp;request=GetCapabilities&amp;version=1.3.0"),
+        "Capabilities URL should be single-escaped");
+    java.util.Set<String> wmsDoubleEsc =
+        String2.extractAllCaptureGroupsAsHashSet(result, "(&amp;[a-zA-Z]+?;)", 1);
+    Test.ensureTrue(
+        wmsDoubleEsc.isEmpty(), "Double-escaped entity found in wms_dataset.jte: " + wmsDoubleEsc);
+  }
+
+  @org.junit.jupiter.api.Test
+  void testJteWmsDatasetInactiveStates() throws Throwable {
+    String2.log("\n*** ErddapTests.testJteWmsDatasetInactiveStates()");
+    TemplateEngine engine = TemplateEngine.createPrecompiled(ContentType.Html);
+
+    // 1. Global wmsClientActive = false
+    java.util.Map<String, Object> globalOff =
+        createWmsDatasetTestParams(0, "erdMH1chla1day", false, false);
+    java.io.StringWriter sw1 = new java.io.StringWriter();
+    engine.render("wms_dataset.jte", globalOff, new WriterOutput(sw1));
+    String res1 = sw1.toString();
+    Test.ensureTrue(
+        res1.contains("Leaflet is not active on this ERDDAP."), "Missing global disabled warning");
+    Test.ensureTrue(!res1.contains("/images/leaflet.js"), "Leaflet JS should not load when off");
+    Test.ensureTrue(!res1.contains("id=\"map\""), "Map div should not render when off");
+    Test.ensureTrue(
+        res1.contains("Three Ways to Make Maps with WMS"),
+        "Documentation section should still render");
+
+    // 2. Per-dataset thisWmsClientActive = false
+    java.util.Map<String, Object> datasetOff =
+        createWmsDatasetTestParams(0, "erdMH1chla1day", true, false);
+    java.io.StringWriter sw2 = new java.io.StringWriter();
+    engine.render("wms_dataset.jte", datasetOff, new WriterOutput(sw2));
+    String res2 = sw2.toString();
+    Test.ensureTrue(
+        res2.contains("Leaflet is not available for this dataset."),
+        "Missing per-dataset disabled warning");
+    Test.ensureTrue(
+        !res2.contains("id=\"map\""), "Map div should not render when dataset client is off");
+
+    // 3. Active client with no non-lat/lon axes
+    java.util.Map<String, Object> noExtraAxes =
+        createWmsDatasetTestParams(0, "erdMH1chla1day", true, true);
+    noExtraAxes.put("hasNonLatLonAxes", false);
+    noExtraAxes.put("axisSelectors", java.util.List.of());
+    java.io.StringWriter sw3 = new java.io.StringWriter();
+    engine.render("wms_dataset.jte", noExtraAxes, new WriterOutput(sw3));
+    String res3 = sw3.toString();
+    Test.ensureTrue(
+        res3.contains("(none for this dataset)"), "Missing none-for-this-dataset fallback");
+    Test.ensureTrue(res3.contains("id=\"map\""), "Map div should still render with no extra axes");
+  }
+
+  @org.junit.jupiter.api.Test
+  void testJteWmsDatasetFrench() throws Throwable {
+    String2.log("\n*** ErddapTests.testJteWmsDatasetFrench()");
+    TemplateEngine engine = TemplateEngine.createPrecompiled(ContentType.Html);
+    java.util.Map<String, Object> params =
+        createWmsDatasetTestParams(1, "erdMH1chla1day", true, true);
+
+    java.io.StringWriter sw = new java.io.StringWriter();
+    engine.render("wms_dataset.jte", params, new WriterOutput(sw));
+    String result = sw.toString();
+
+    Test.ensureTrue(result.contains("TranslatedByGoogle.png"), "Missing translation banner");
+    Test.ensureTrue(result.contains("</html>"), "Missing closing html tag");
+  }
+
+  @org.junit.jupiter.api.Test
+  void testJteWmsDatasetXssProtection() throws Throwable {
+    String2.log("\n*** ErddapTests.testJteWmsDatasetXssProtection()");
+    TemplateEngine engine = TemplateEngine.createPrecompiled(ContentType.Html);
+    java.util.Map<String, Object> params =
+        createWmsDatasetTestParams(0, "id\"><script>alert('id')</script>", true, true);
+    params.put("pageTitle", "ERDDAP - <script>alert('title')</script> - WMS");
+    params.put(
+        "axisSelectors",
+        java.util.List.of(
+            new gov.noaa.pfel.erddap.jte.WmsAxisSelector(
+                "dim\"><script>alert('axis')</script>",
+                java.util.List.of("<script>alert('opt')</script>"),
+                0,
+                false,
+                false)));
+    params.put(
+        "legends",
+        java.util.List.of(
+            new gov.noaa.pfel.erddap.jte.WmsLegendItem(
+                "var\"><script>alert('var')</script>",
+                "http://localhost:8080/cwexperimental/griddap/test.png?a=1&b=2")));
+
+    java.io.StringWriter sw = new java.io.StringWriter();
+    engine.render("wms_dataset.jte", params, new WriterOutput(sw));
+    String result = sw.toString();
+
+    Test.ensureTrue(!result.contains("<script>alert('id')</script>"), "datasetID unescaped");
+    Test.ensureTrue(!result.contains("<script>alert('title')</script>"), "pageTitle unescaped");
+    Test.ensureTrue(!result.contains("<script>alert('axis')</script>"), "axis name unescaped");
+    Test.ensureTrue(!result.contains("<script>alert('opt')</script>"), "axis option unescaped");
+    Test.ensureTrue(!result.contains("<script>alert('var')</script>"), "legend var unescaped");
+    Test.ensureTrue(
+        result.contains("&lt;script&gt;alert('title')&lt;/script&gt;"),
+        "pageTitle should be single-escaped");
+  }
 }

@@ -67,6 +67,8 @@ import gov.noaa.pfel.erddap.jte.Convert;
 import gov.noaa.pfel.erddap.jte.Index;
 import gov.noaa.pfel.erddap.jte.Status;
 import gov.noaa.pfel.erddap.jte.TableOptions;
+import gov.noaa.pfel.erddap.jte.WmsAxisSelector;
+import gov.noaa.pfel.erddap.jte.WmsLegendItem;
 import gov.noaa.pfel.erddap.jte.YouAreHere;
 import gov.noaa.pfel.erddap.util.CfToFromGcmd;
 import gov.noaa.pfel.erddap.util.EDConfig;
@@ -12077,6 +12079,34 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
     OutputStream out = getHtmlOutputStreamUtf8(request, response);
     Writer writer = File2.getBufferedWriterUtf8(out);
     try {
+      if (useHtmlTemplates(request)) {
+        request.setAttribute("SUPPRESS_END_HTML_WRITER", true);
+        renderWmsDemoJte(
+            language,
+            request,
+            loggedInAs,
+            tVersion,
+            tDatasetID,
+            queryString,
+            tErddapUrl,
+            tWmsSampleBBox,
+            csrs,
+            eddGrid,
+            loni,
+            lati,
+            gaa,
+            options,
+            tgaNames,
+            hasNonLatLonAxes,
+            varNamesWCB,
+            wmsClientActive,
+            thisWmsClientActive,
+            scripts.toString(),
+            writer);
+        endHtmlWriter(request, language, out, writer, tErddapUrl, loggedInAs, false);
+        return;
+      }
+
       writer.write(
           EDStatic.startHeadHtml(language, tErddapUrl, eddGrid.title(language) + " - WMS"));
       writer.write("\n" + eddGrid.rssHeadLink(language));
@@ -12390,6 +12420,196 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
       endHtmlWriter(request, language, out, writer, tErddapUrl, loggedInAs, false);
       throw e;
     }
+  }
+
+  /**
+   * Renders the WMS dataset demo page using the wms_dataset.jte template.
+   *
+   * @param language the index of the selected language
+   * @param request the current HTTP servlet request
+   * @param loggedInAs the logged-in user identifier, or null if not logged in
+   * @param tVersion the WMS version ("1.1.0", "1.1.1", or "1.3.0")
+   * @param tDatasetID the dataset ID
+   * @param queryString the original query string
+   * @param tErddapUrl the base ERDDAP URL for this request and language
+   * @param tWmsSampleBBox the sample bounding box for the selected WMS version
+   * @param csrs the coordinate reference system query parameter name ("srs" or "crs")
+   * @param eddGrid the target grid dataset
+   * @param loni the longitude axis index
+   * @param lati the latitude axis index
+   * @param gaa the dataset grid axis variables
+   * @param options the axis option values indexed by axis position
+   * @param tgaNames the WMS axis parameter names indexed by axis position
+   * @param hasNonLatLonAxes true if the dataset has axes other than longitude and latitude
+   * @param varNamesWCB the data variable names that have colorbar min/max metadata
+   * @param wmsClientActive true if the WMS client is globally enabled
+   * @param thisWmsClientActive true if the WMS client is enabled for this dataset
+   * @param rawScripts the generated Leaflet script block (with surrounding script tags)
+   * @param writer the UTF-8 response writer
+   */
+  private void renderWmsDemoJte(
+      int language,
+      HttpServletRequest request,
+      String loggedInAs,
+      String tVersion,
+      String tDatasetID,
+      String queryString,
+      String tErddapUrl,
+      String tWmsSampleBBox,
+      String csrs,
+      EDDGrid eddGrid,
+      int loni,
+      int lati,
+      EDVGridAxis[] gaa,
+      String[][] options,
+      String[] tgaNames,
+      boolean hasNonLatLonAxes,
+      StringArray varNamesWCB,
+      boolean wmsClientActive,
+      boolean thisWmsClientActive,
+      String rawScripts,
+      Writer writer)
+      throws Throwable {
+
+    StringWriter infoSw = new StringWriter();
+    eddGrid.writeHtmlDatasetInfo(
+        request, language, loggedInAs, infoSw, true, true, true, true, queryString, "");
+
+    String imageDirUrl = EDStatic.imageDirUrl(request, loggedInAs, language);
+    String wmsClientDisabledMessage =
+        MessageFormat.format(
+            EDStatic.messages.get(Message.NO_XXX_BECAUSE, language),
+            "Leaflet",
+            MessageFormat.format(
+                EDStatic.messages.get(Message.NO_XXX_NOT_ACTIVE, language), "Leaflet"));
+    String thisWmsClientDisabledMessage =
+        MessageFormat.format(EDStatic.messages.get(Message.NO_XXX, language), "Leaflet");
+    String wmsInstructionsHtml =
+        String2.replaceAll(
+            String2.replaceAll(
+                EDStatic.messages.get(Message.WMS_INSTRUCTIONS, language),
+                "&wmsVersion;",
+                tVersion),
+            "&erddapUrl;",
+            tErddapUrl);
+
+    List<WmsAxisSelector> axisSelectors = new ArrayList<>();
+    List<WmsLegendItem> legends = new ArrayList<>();
+    if (thisWmsClientActive) {
+      StringBuilder tAxisConstraintsSB = new StringBuilder();
+      if (hasNonLatLonAxes) {
+        for (int gai = 0; gai < gaa.length; gai++) {
+          if (gai == loni || gai == lati) {
+            tAxisConstraintsSB.append("[]");
+            continue;
+          }
+          String[] axisOpts = options[gai];
+          axisSelectors.add(
+              new WmsAxisSelector(
+                  tgaNames[gai],
+                  Arrays.asList(axisOpts),
+                  axisOpts.length - 1,
+                  axisOpts.length >= 110,
+                  axisOpts.length >= 1100));
+          tAxisConstraintsSB.append("[(").append(axisOpts[axisOpts.length - 1]).append(")]");
+        }
+      }
+
+      String tAxisConstraints = SSR.minimalPercentEncode(tAxisConstraintsSB.toString());
+      for (int v = 0; v < varNamesWCB.size(); v++) {
+        String varName = varNamesWCB.get(v);
+        String legendUrl =
+            tErddapUrl
+                + "/griddap/"
+                + tDatasetID
+                + ".png?"
+                + varName
+                + tAxisConstraints
+                + "&.legend=Only";
+        legends.add(new WmsLegendItem(varName, legendUrl));
+      }
+    }
+
+    String e0 =
+        tErddapUrl + "/wms/" + EDStatic.config.wmsSampleDatasetID + "/" + EDD.WMS_SERVER + "?";
+    int[] bbox = String2.toIntArray(String2.split(EDStatic.config.wmsSampleBBox110, ','));
+    int tHeight = ((bbox[3] - bbox[1]) * 360) / Math.max(1, bbox[2] - bbox[0]);
+    tHeight = Math2.minMaxDef(10, 600, 180, tHeight);
+    String e2 =
+        "&request=GetMap&bbox="
+            + tWmsSampleBBox
+            + "&"
+            + csrs
+            + "=EPSG:4326&width=360&height="
+            + tHeight
+            + "&bgcolor=0x808080&layers=";
+    String e3 =
+        EDStatic.config.wmsSampleDatasetID + EDD.WMS_SEPARATOR + EDStatic.config.wmsSampleVariable;
+    String e4 = "&styles=&format=image/png";
+    String opaqueExampleUrl =
+        e0 + "service=WMS&version=" + tVersion + e2 + "Land," + e3 + ",Coastlines,Nations" + e4;
+    String transparentExampleUrl =
+        e0 + "service=WMS&version=" + tVersion + e2 + e3 + e4 + "&transparent=TRUE";
+
+    String wmsUrl = tErddapUrl + "/wms/" + tDatasetID + "/" + EDD.WMS_SERVER + "?";
+    String capUrl = wmsUrl + "service=WMS&request=GetCapabilities&version=" + tVersion;
+
+    String leafletScript = rawScripts == null ? "" : rawScripts.trim();
+    if (leafletScript.startsWith("<script>")) {
+      leafletScript = leafletScript.substring("<script>".length());
+    }
+    if (leafletScript.endsWith("</script>")) {
+      leafletScript = leafletScript.substring(0, leafletScript.length() - "</script>".length());
+    }
+    leafletScript = leafletScript.trim();
+
+    YouAreHere youAreHere =
+        EDStatic.getYouAreHere(
+            request,
+            language,
+            loggedInAs,
+            List.of("wms", tDatasetID),
+            List.of(EDStatic.protocolUrl(tErddapUrl, "wms")),
+            null);
+
+    Map<String, Object> params = new HashMap<>();
+    params.put("tErddapUrl", tErddapUrl);
+    params.put("language", language);
+    params.put("youAreHere", youAreHere);
+    params.put("endOfRequest", "wms/" + tDatasetID + "/index.html");
+    params.put("loggedInAs", loggedInAs);
+    params.put("request", request);
+    params.put("pageTitle", "ERDDAP - " + eddGrid.title(language) + " - WMS");
+    params.put("rssHref", EDStatic.preferredErddapUrl + "/rss/" + tDatasetID + ".rss");
+    params.put("rssTitle", "ERDDAP: " + eddGrid.title(language));
+    params.put("datasetID", tDatasetID);
+    params.put("imageDirUrl", imageDirUrl);
+    params.put("datasetInfoHtml", infoSw.toString());
+    params.put("wmsClientActive", wmsClientActive);
+    params.put("thisWmsClientActive", thisWmsClientActive);
+    params.put("wmsClientDisabledMessage", wmsClientDisabledMessage);
+    params.put("thisWmsClientDisabledMessage", thisWmsClientDisabledMessage);
+    params.put("wmsInstructionsHtml", wmsInstructionsHtml);
+    params.put("hasNonLatLonAxes", hasNonLatLonAxes);
+    params.put("axisSelectors", axisSelectors);
+    params.put("legends", legends);
+    params.put(
+        "wmsLongDescriptionHtml",
+        String2.replaceAll(
+            EDStatic.messages.get(Message.WMS_LONG_DESCRIPTION_HTML, language),
+            "&erddapUrl;",
+            tErddapUrl));
+    params.put("defaultPIppQuery", EDStatic.defaultPIppQuery);
+    params.put("wmsUrl", wmsUrl);
+    params.put("capUrl", capUrl);
+    params.put("opaqueExampleUrl", opaqueExampleUrl);
+    params.put("transparentExampleUrl", transparentExampleUrl);
+    params.put("makeAGraphLabel", EDStatic.messages.get(Message.MAG, language));
+    params.put("externalLinkHtml", EDStatic.messages.externalLinkHtml(language, tErddapUrl));
+    params.put("leafletScript", leafletScript);
+
+    TemplateEngine engine = getTemplateEngine();
+    engine.render("wms_dataset.jte", params, new WriterOutput(writer));
   }
 
   /**
