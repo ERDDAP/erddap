@@ -16,6 +16,9 @@ fi
 NORMAL="-server -Djava.awt.headless=true -XX:+UseCompactObjectHeaders"
 HEAP_DUMP="-XX:+HeapDumpOnOutOfMemoryError"
 
+# Allow native libraries (e.g., DuckDB for EDDTableFromDuckDB) to load without a warning
+NATIVE_ACCESS="--enable-native-access=ALL-UNNAMED"
+
 # Temporary mitigation for CVE-2026-114938 (remove after updating to Temurin 25.0.5.1+2+)
 SECURITY_WORKAROUND="-XX:-UseBASE64Intrinsics"
 
@@ -29,7 +32,7 @@ fi
 
 CONTENT_ROOT="-DerddapContentDirectory=${CATALINA_HOME}/content/erddap/"
 
-JAVA_OPTS="$JAVA_OPTS $NORMAL $JVM_MEMORY_ARGS $HEAP_DUMP $SECURITY_WORKAROUND"
+JAVA_OPTS="$JAVA_OPTS $NORMAL $JVM_MEMORY_ARGS $HEAP_DUMP $NATIVE_ACCESS $SECURITY_WORKAROUND"
 echo "ERDDAP running with JAVA_OPTS: $JAVA_OPTS"
 
 # Show ERDDAP configuration environment variables
