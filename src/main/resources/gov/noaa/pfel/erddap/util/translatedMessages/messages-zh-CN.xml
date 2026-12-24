@@ -2045,6 +2045,10 @@ ERDDAP管理员将很快向您发送电子邮件，以找出传输数据的最�
 <EDDFileType>文件类型：</EDDFileType>
 <EDDFileTypeInformation>文件类型信息</EDDFileTypeInformation>
 <EDDSelectFileType>选择您想要下载的文件类型。</EDDSelectFileType>
+<EDDDataFileTypes>数据文件类型
+</EDDDataFileTypes>
+<EDDImageFileTypes>图像文件类型
+</EDDImageFileTypes>
 <EDDConstraint>约束</EDDConstraint>
 <EDDChangedWasnt>之前，该数据集（暂时？）不可用。也许 ERDDAP 刚刚重新启动。</EDDChangedWasnt>
 <EDDChangedDifferentNVar>已更改的变量数量：

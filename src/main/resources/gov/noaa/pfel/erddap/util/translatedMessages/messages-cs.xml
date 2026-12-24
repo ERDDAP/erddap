@@ -2400,6 +2400,10 @@ Administrátor ERDDAP vám brzy zašle e-mail, abyste zjistili nejlepší způso
 <EDDFileType>Typ souboru:</EDDFileType>
 <EDDFileTypeInformation>Informace o typu souboru</EDDFileTypeInformation>
 <EDDSelectFileType>Vyberte typ souboru, který chcete stáhnout.</EDDSelectFileType>
+<EDDDataFileTypes>Typy datových souborů
+</EDDDataFileTypes>
+<EDDImageFileTypes>Typy obrázků
+</EDDImageFileTypes>
 <EDDConstraint>Omezení</EDDConstraint>
 <EDDChangedWasnt>Dříve tato datová sada nebyla (dočasně?) dostupná. Možná byl ERDDAP právě restartován.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>Počet proměnných se změnil:

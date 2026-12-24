@@ -2490,6 +2490,10 @@ Is é stampa ama na haighneachta tacair sonraí seo ná &tTimestamp; .
 <EDDFileType>Cineál comhaid:</EDDFileType>
 <EDDFileTypeInformation>Faisnéis Cineál Comhaid</EDDFileTypeInformation>
 <EDDSelectFileType>Roghnaigh an cineál comhaid is mian leat a íoslódáil.</EDDSelectFileType>
+<EDDDataFileTypes>Cineálacha comhaid sonraí
+</EDDDataFileTypes>
+<EDDImageFileTypes>Cineálacha comhaid íomhá
+</EDDImageFileTypes>
 <EDDConstraint>Srian</EDDConstraint>
 <EDDChangedWasnt>Roimhe seo, ní raibh an tacar sonraí seo ar fáil (go sealadach?).  B&#39;fhéidir go raibh ERDDAP díreach tar éis a atosú.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>Athraíodh líon na n-athróg:

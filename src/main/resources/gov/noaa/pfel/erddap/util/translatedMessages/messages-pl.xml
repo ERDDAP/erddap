@@ -2524,6 +2524,10 @@ Znacznik czasu przesłania tego zbioru danych to &tTimestamp; .
 <EDDFileType>Typ pliku:</EDDFileType>
 <EDDFileTypeInformation>Informacje o typie pliku</EDDFileTypeInformation>
 <EDDSelectFileType>Wybierz typ pliku, który chcesz pobrać.</EDDSelectFileType>
+<EDDDataFileTypes>Typy plików danych
+</EDDDataFileTypes>
+<EDDImageFileTypes>Typy plików obrazkowych
+</EDDImageFileTypes>
 <EDDConstraint>Ograniczenie</EDDConstraint>
 <EDDChangedWasnt>Wcześniej ten zbiór danych był (tymczasowo?) niedostępny.  Być może ERDDAP został właśnie ponownie uruchomiony.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>Liczba zmienionych zmiennych:

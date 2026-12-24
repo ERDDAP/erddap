@@ -2135,6 +2135,10 @@ ERDDAP অ্যাডমিনিস্ট্রেটর আপনাকে �
 <EDDFileType>ফাইলের ধরন:</EDDFileType>
 <EDDFileTypeInformation>ফাইলের প্রকার তথ্য</EDDFileTypeInformation>
 <EDDSelectFileType>আপনি যে ধরনের ফাইল ডাউনলোড করতে চান তা নির্বাচন করুন।</EDDSelectFileType>
+<EDDDataFileTypes>তথ্যের ধরন
+</EDDDataFileTypes>
+<EDDImageFileTypes>ছবির ফাইলের ধরন
+</EDDImageFileTypes>
 <EDDConstraint>সীমাবদ্ধতা</EDDConstraint>
 <EDDChangedWasnt>পূর্বে, এই ডেটাসেটটি (অস্থায়ীভাবে?) উপলব্ধ ছিল না। সম্ভবত ERDDAP সবেমাত্র পুনরায় চালু করা হয়েছে।</EDDChangedWasnt>
 <EDDChangedDifferentNVar>পরিবর্তনশীল সংখ্যা পরিবর্তন করা হয়েছে:

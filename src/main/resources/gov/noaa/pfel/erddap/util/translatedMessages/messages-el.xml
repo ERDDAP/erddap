@@ -2502,6 +2502,10 @@ ERDDAP θα τα μετατρέψει σε byte, 1 ή 0.
 <EDDFileType>Τύπος αρχείου:</EDDFileType>
 <EDDFileTypeInformation>Πληροφορίες τύπου αρχείου</EDDFileTypeInformation>
 <EDDSelectFileType>Επιλέξτε τον τύπο του αρχείου που θέλετε να κατεβάσετε.</EDDSelectFileType>
+<EDDDataFileTypes>Τύποι αρχείων δεδομένων
+</EDDDataFileTypes>
+<EDDImageFileTypes>Τύποι αρχείων εικόνας
+</EDDImageFileTypes>
 <EDDConstraint>Περιορισμός</EDDConstraint>
 <EDDChangedWasnt>Προηγουμένως, αυτό το σύνολο δεδομένων δεν ήταν (προσωρινά;) διαθέσιμο.  Ίσως το ERDDAP μόλις έκανε επανεκκίνηση.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>Ο αριθμός των μεταβλητών άλλαξε:

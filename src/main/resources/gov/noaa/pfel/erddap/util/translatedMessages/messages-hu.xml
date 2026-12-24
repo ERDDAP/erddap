@@ -2598,6 +2598,10 @@ Ennek az adatkészlet-beküldésnek az időbélyege &tTimestamp; .
 <EDDFileType>Fájltípus:</EDDFileType>
 <EDDFileTypeInformation>Fájltípus információ</EDDFileTypeInformation>
 <EDDSelectFileType>Válassza ki a letölteni kívánt fájl típusát.</EDDSelectFileType>
+<EDDDataFileTypes>Adatfájltípusok
+</EDDDataFileTypes>
+<EDDImageFileTypes>Képfájltípusok
+</EDDImageFileTypes>
 <EDDConstraint>Kényszer</EDDConstraint>
 <EDDChangedWasnt>Korábban ez az adatkészlet (átmenetileg?) nem volt elérhető.  Talán most indult újra az ERDDAP.</EDDChangedWasnt>
 <EDDChangedDifferentNVar>A változók száma megváltozott:
