@@ -54,7 +54,7 @@
         <error-prone.version>2.54.0</error-prone.version>
         <prometheusVersion>1.10.0</prometheusVersion>
         <parquetVersion>1.18.2</parquetVersion>
-        <awssdkVersion>2.61.4</awssdkVersion>
+        <awssdkVersion>2.61.5</awssdkVersion>
         <luceneVersion>10.6.1</luceneVersion>
         <nettyVersion>4.2.22.Final</nettyVersion>
         <mavenTestPluginVersion>3.7.0</mavenTestPluginVersion>
@@ -232,7 +232,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-source-plugin</artifactId>
-                <version>3.4.0</version>
+                <version>3.5.0</version>
                 <executions>
                     <execution>
                         <id>attach-sources</id>
@@ -859,7 +859,7 @@
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
-            <version>2.5.252</version>
+            <version>2.6.260</version>
             <scope>test</scope>
         </dependency>
 
