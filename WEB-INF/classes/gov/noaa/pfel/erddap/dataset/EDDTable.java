@@ -153,13 +153,14 @@ public abstract class EDDTable extends EDD {
           "orderByMin",
           "orderByMinMax",
           "orderByMean",
-          "orderBySum");
+          "orderBySum",
+          "orderByMMLTTB");
 
   public static final String DEFAULT_ORDERBYLIMIT = "100";
 
   /** These are used on web pages when a user changes orderBy. They parallel the orderByOptions. */
   public static final ImmutableList<String> orderByExtraDefaults =
-      ImmutableList.of("", "", "", "", "", DEFAULT_ORDERBYLIMIT, "", "", "", "", "");
+      ImmutableList.of("", "", "", "", "", DEFAULT_ORDERBYLIMIT, "", "", "", "", "", "100");
 
   /**
    * This is the minimum number of orderBy variables that must be specified (not counting the
@@ -168,7 +169,7 @@ public abstract class EDDTable extends EDD {
   public static final ImmutableList<Byte> minOrderByVariables =
       ImmutableList.of(
           (byte) 0, (byte) 1, (byte) 1, (byte) 1, (byte) 0, (byte) 0, (byte) 1, (byte) 1, (byte) 1,
-          (byte) 0, (byte) 0);
+          (byte) 0, (byte) 0, (byte) 2);
 
   /** This is used in many file types as the row identifier. */
   public static final String ROW_NAME = "row"; // see also Table.ROW_NAME
@@ -2163,6 +2164,27 @@ public abstract class EDDTable extends EDD {
         continue;
       }
 
+      if (constraint.endsWith("\")") && constraint.startsWith("orderByMMLTTB(\"")) {
+        if (!repair) {
+          String[] args =
+              constraint
+                  .substring("orderByMMLTTB(\"".length(), constraint.length() - 2)
+                  .split(",", -1);
+          if (args.length != 3)
+            throw new SimpleException(
+                EDStatic.simpleBilingual(language, Message.QUERY_ERROR)
+                    + "orderByMMLTTB requires two variables and a bucket count.");
+          for (int i = 0; i < 2; i++)
+            if (resultsVariables.indexOf(args[i].trim()) < 0)
+              throw new SimpleException(
+                  EDStatic.simpleBilingual(language, Message.QUERY_ERROR)
+                      + "orderByMMLTTB variable="
+                      + args[i].trim()
+                      + " is not in results variables.");
+        }
+        continue;
+      }
+
       // special case: server-side functions: special orderByMean(varCSV)
       if (constraint.endsWith("\")") && constraint.startsWith("orderByMean(\"")) {
         // ensure all orderBy vars are in resultsVariables
@@ -3325,6 +3347,16 @@ public abstract class EDDTable extends EDD {
                     + ".");
           }
         }
+      } else if (p.startsWith("orderByMMLTTB(\"") && p.endsWith("\")")) {
+        tableWriter =
+            new TableWriterOrderByMMLTTB(
+                language,
+                part == firstActiveDistinctOrOrderBy ? this : null,
+                tNewHistory,
+                dir,
+                fileName,
+                tableWriter,
+                p.substring("orderByMMLTTB(\"".length(), p.length() - 2));
       } else if (p.startsWith("orderByMean(\"") && p.endsWith("\")")) {
         tableWriter =
             new TableWriterOrderByMean(
@@ -7197,6 +7229,14 @@ public abstract class EDDTable extends EDD {
             + "        <br>&nbsp;\n"
             + "      </ul>\n"
             + "      \n"
+            + "    <li><a class=\"selfLink\" id=\"orderByMMLTTB\" href=\"#orderByMMLTTB\" rel=\"bookmark\"\n"
+            + "      ><kbd>&amp;orderByMMLTTB(\"x,y,buckets\")</kbd></a>\n"
+            + "      <br>Sort by the numeric x variable and select original rows using MinMaxLTTB.\n"
+            + "      Both variables must be requested. The positive bucket count specifies the maximum\n"
+            + "      number of interior points, in addition to the two endpoints. Rows with missing or\n"
+            + "      non-finite x or y values are omitted. For example,\n"
+            + "      <pre>?time,temperature&amp;orderByMMLTTB(\"time,temperature,100\")</pre>\n"
+            + "      <br>&nbsp;\n"
             + "    <li><a class=\"selfLink\" id=\"orderByLimit\" href=\"#orderByLimit\" rel=\"bookmark\"\n"
             + "      ><kbd>&amp;orderByLimit(\"<i>comma-separated list of variable names</i>\")</kbd></a>\n"
             + "      <br>The comma-separated (CSV) list of 0 or more variable names plus a limit number\n"
