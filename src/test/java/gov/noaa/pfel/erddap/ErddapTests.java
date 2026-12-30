@@ -3838,4 +3838,62 @@ class ErddapTests {
         result.contains("&lt;script&gt;alert('title')&lt;/script&gt;"),
         "pageTitle should be single-escaped");
   }
+
+  @org.junit.jupiter.api.Test
+  void testJteWmsDatasetAxisNameHandlers() throws Throwable {
+    String2.log("\n*** ErddapTests.testJteWmsDatasetAxisNameHandlers()");
+    TemplateEngine engine = TemplateEngine.createPrecompiled(ContentType.Html);
+
+    java.util.Map<String, Object> params =
+        createWmsDatasetTestParams(0, "erdMH1chla1day", true, true);
+    params.put(
+        "axisSelectors",
+        java.util.List.of(
+            new gov.noaa.pfel.erddap.jte.WmsAxisSelector(
+                "dim.1",
+                java.util.List.of("2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z"),
+                0,
+                false,
+                false),
+            new gov.noaa.pfel.erddap.jte.WmsAxisSelector(
+                "axis\" onclick=\"alert(1)", java.util.List.of("v1", "v2"), 0, false, false)));
+
+    java.io.StringWriter sw = new java.io.StringWriter();
+    engine.render("wms_dataset.jte", params, new WriterOutput(sw));
+    String result = sw.toString();
+
+    // No raw quote breakout into HTML event attributes
+    Test.ensureTrue(
+        !result.contains("onmouseup=\"var sel=f1.axis\" onclick=\"alert(1)"),
+        "Attribute breakout in onmouseup handler");
+    Test.ensureTrue(
+        !result.contains(
+            "onchange=\"for (key in basemaps) basemaps[key].setParams({axis\" onclick"),
+        "Attribute breakout in onchange handler");
+
+    // Confirms current template still emits f1.<name> (so you can see if dotted/quoted names break
+    // JS)
+    Test.ensureTrue(result.contains("f1.dim.1"), "Expected current dot-notation axis handler");
+    Test.ensureTrue(
+        result.contains("&#34; onclick=&#34;alert(1)"),
+        "Expected HTML-encoded quotes inside attribute");
+  }
+
+  @org.junit.jupiter.api.Test
+  void testWmsAxisSelectorEmptyAndSingleValue() {
+    String2.log("\n*** ErddapTests.testWmsAxisSelectorEmptyAndSingleValue()");
+
+    gov.noaa.pfel.erddap.jte.WmsAxisSelector empty =
+        new gov.noaa.pfel.erddap.jte.WmsAxisSelector(null, null, 0, false, false);
+    Test.ensureEqual(empty.getName(), "", "Null name should normalize to empty string");
+    Test.ensureTrue(empty.getOptions().isEmpty(), "Null options should normalize to empty list");
+    Test.ensureTrue(empty.isSingleValue(), "Empty options should report single value");
+    Test.ensureEqual(empty.getSingleValue(), "", "Empty options singleValue should be empty");
+
+    gov.noaa.pfel.erddap.jte.WmsAxisSelector single =
+        new gov.noaa.pfel.erddap.jte.WmsAxisSelector(
+            "elevation", java.util.List.of("0.0"), 0, false, false);
+    Test.ensureTrue(single.isSingleValue(), "Single-element list should report single value");
+    Test.ensureEqual(single.getSingleValue(), "0.0", "Unexpected singleValue");
+  }
 }
