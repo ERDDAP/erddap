@@ -153,14 +153,13 @@ public abstract class EDDTable extends EDD {
           "orderByMin",
           "orderByMinMax",
           "orderByMean",
-          "orderBySum",
-          "orderByMMLTTB");
+          "orderBySum");
 
   public static final String DEFAULT_ORDERBYLIMIT = "100";
 
   /** These are used on web pages when a user changes orderBy. They parallel the orderByOptions. */
   public static final ImmutableList<String> orderByExtraDefaults =
-      ImmutableList.of("", "", "", "", "", DEFAULT_ORDERBYLIMIT, "", "", "", "", "", "100");
+      ImmutableList.of("", "", "", "", "", DEFAULT_ORDERBYLIMIT, "", "", "", "", "");
 
   /**
    * This is the minimum number of orderBy variables that must be specified (not counting the
@@ -169,7 +168,7 @@ public abstract class EDDTable extends EDD {
   public static final ImmutableList<Byte> minOrderByVariables =
       ImmutableList.of(
           (byte) 0, (byte) 1, (byte) 1, (byte) 1, (byte) 0, (byte) 0, (byte) 1, (byte) 1, (byte) 1,
-          (byte) 0, (byte) 0, (byte) 2);
+          (byte) 0, (byte) 0);
 
   /** This is used in many file types as the row identifier. */
   public static final String ROW_NAME = "row"; // see also Table.ROW_NAME
@@ -2166,20 +2165,19 @@ public abstract class EDDTable extends EDD {
 
       if (constraint.endsWith("\")") && constraint.startsWith("orderByMMLTTB(\"")) {
         if (!repair) {
-          String[] args =
-              constraint
-                  .substring("orderByMMLTTB(\"".length(), constraint.length() - 2)
-                  .split(",", -1);
-          if (args.length != 3)
+          StringArray args =
+              StringArray.fromCSV(
+                  constraint.substring("orderByMMLTTB(\"".length(), constraint.length() - 2));
+          if (args.size() != 3)
             throw new SimpleException(
                 EDStatic.simpleBilingual(language, Message.QUERY_ERROR)
                     + "orderByMMLTTB requires two variables and a bucket count.");
           for (int i = 0; i < 2; i++)
-            if (resultsVariables.indexOf(args[i].trim()) < 0)
+            if (resultsVariables.indexOf(args.get(i)) < 0)
               throw new SimpleException(
                   EDStatic.simpleBilingual(language, Message.QUERY_ERROR)
                       + "orderByMMLTTB variable="
-                      + args[i].trim()
+                      + args.get(i)
                       + " is not in results variables.");
         }
         continue;
@@ -3348,7 +3346,7 @@ public abstract class EDDTable extends EDD {
           }
         }
       } else if (p.startsWith("orderByMMLTTB(\"") && p.endsWith("\")")) {
-        tableWriter =
+        TableWriterOrderByMMLTTB twob =
             new TableWriterOrderByMMLTTB(
                 language,
                 part == firstActiveDistinctOrOrderBy ? this : null,
@@ -3357,6 +3355,17 @@ public abstract class EDDTable extends EDD {
                 fileName,
                 tableWriter,
                 p.substring("orderByMMLTTB(\"".length(), p.length() - 2));
+        tableWriter = twob;
+        for (String name : new String[] {twob.xName, twob.yName}) {
+          if (String2.indexOf(dataVariableDestinationNames(), name) < 0) {
+            twob.close();
+            throw new SimpleException(
+                EDStatic.simpleBilingual(language, Message.QUERY_ERROR)
+                    + "'orderByMMLTTB' variable="
+                    + name
+                    + " isn't in the dataset.");
+          }
+        }
       } else if (p.startsWith("orderByMean(\"") && p.endsWith("\")")) {
         tableWriter =
             new TableWriterOrderByMean(

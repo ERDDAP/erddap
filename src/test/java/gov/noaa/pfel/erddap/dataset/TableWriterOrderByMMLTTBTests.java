@@ -12,11 +12,17 @@ import gov.noaa.pfel.coastwatch.pointdata.Table;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import testDataset.Initialization;
 
 class TableWriterOrderByMMLTTBTests {
+  @BeforeAll
+  static void initialize() {
+    Initialization.edStatic();
+  }
+
   private static Table table(double[] x, double[] y) {
     Table table = new Table();
     table.addColumn("x", new DoubleArray(x));
@@ -30,7 +36,7 @@ class TableWriterOrderByMMLTTBTests {
         table(new double[] {8, 7, 6, 5, 4, 3, 2, 1, 0}, new double[] {0, 0, 0, 0, 10, 0, 0, 0, 0});
     table.addColumn(
         "id", new StringArray(new String[] {"8", "7", "6", "5", "4", "3", "2", "1", "0"}));
-    TableWriterOrderByMMLTTB.sample(table, "x", "y", 2);
+    TableWriterOrderByMMLTTB.sample(0, table, "x", "y", 2);
     assertArrayEquals(new double[] {0, 3, 4, 8}, ((DoubleArray) table.getColumn("x")).toArray());
     assertArrayEquals(
         new String[] {"0", "3", "4", "8"}, ((StringArray) table.getColumn("id")).toArray());
@@ -47,13 +53,13 @@ class TableWriterOrderByMMLTTBTests {
     x[20] = Double.NaN;
     y[30] = Double.POSITIVE_INFINITY;
     Table table = table(x, y);
-    TableWriterOrderByMMLTTB.sample(table, "x", "y", 10);
+    TableWriterOrderByMMLTTB.sample(0, table, "x", "y", 10);
     assertEquals(12, table.nRows());
     double[] result = ((DoubleArray) table.getColumn("x")).toArray();
     assertEquals(0, result[0]);
     assertEquals(999, result[result.length - 1]);
     for (int i = 1; i < result.length; i++) {
-      org.junit.jupiter.api.Assertions.assertTrue(result[i] > result[i - 1]);
+      assertTrue(result[i] > result[i - 1]);
       org.junit.jupiter.api.Assertions.assertNotEquals(20, result[i]);
       org.junit.jupiter.api.Assertions.assertNotEquals(30, result[i]);
     }
@@ -62,20 +68,48 @@ class TableWriterOrderByMMLTTBTests {
   @Test
   void handlesShortSeriesAndRejectsInvalidArguments() {
     Table table = table(new double[] {2, 1, 0}, new double[] {2, Double.NaN, 0});
-    TableWriterOrderByMMLTTB.sample(table, "x", "y", 5);
+    TableWriterOrderByMMLTTB.sample(0, table, "x", "y", 5);
     assertArrayEquals(new double[] {0, 2}, ((DoubleArray) table.getColumn("x")).toArray());
-    assertThrows(SimpleException.class, () -> TableWriterOrderByMMLTTB.sample(table, "x", "y", 0));
     assertThrows(
-        SimpleException.class, () -> TableWriterOrderByMMLTTB.sample(table, "x", "missing", 1));
-    assertThrows(SimpleException.class, () -> TableWriterOrderByMMLTTB.sample(table, "x", "x", 1));
+        SimpleException.class, () -> TableWriterOrderByMMLTTB.sample(0, table, "x", "y", 0));
+    assertThrows(
+        SimpleException.class, () -> TableWriterOrderByMMLTTB.sample(0, table, "x", "missing", 1));
+    assertThrows(
+        SimpleException.class, () -> TableWriterOrderByMMLTTB.sample(0, table, "x", "x", 1));
     table.addColumn("text", new StringArray(new String[] {"a", "b"}));
     assertThrows(
-        SimpleException.class, () -> TableWriterOrderByMMLTTB.sample(table, "x", "text", 1));
+        SimpleException.class, () -> TableWriterOrderByMMLTTB.sample(0, table, "x", "text", 1));
+  }
+
+  @Test
+  void handlesNonFiniteAndLargeCoordinates() {
+    Table missing = table(new double[] {Double.NaN, 1}, new double[] {0, Double.POSITIVE_INFINITY});
+    TableWriterOrderByMMLTTB.sample(0, missing, "x", "y", 2);
+    assertEquals(0, missing.nRows());
+
+    Table large = table(new double[] {0, 1, 2, 3, 4, 5}, new double[] {0, 0, 1e308, 0, 0, 0});
+    TableWriterOrderByMMLTTB.sample(0, large, "x", "y", 2);
+    assertArrayEquals(new double[] {0, 2, 3, 5}, ((DoubleArray) large.getColumn("x")).toArray());
+  }
+
+  @Test
+  void validatesCsvArguments(@TempDir Path directory) throws Exception {
+    for (String csv : new String[] {"x,y,-1", "x,y,abc", "x,y,0", "x,,2", "x,y,2,extra"}) {
+      assertThrows(
+          SimpleException.class,
+          () ->
+              new TableWriterOrderByMMLTTB(0, null, "", directory.toString(), "sample", null, csv));
+    }
+    try (TableWriterOrderByMMLTTB writer =
+        new TableWriterOrderByMMLTTB(
+            0, null, "", directory.toString(), "sample", null, " \"x\", \"y\", 2 ")) {
+      assertEquals("x", writer.xName);
+      assertEquals("y", writer.yName);
+    }
   }
 
   @Test
   void samplesAcrossChunks(@TempDir Path directory) throws Throwable {
-    Initialization.edStatic();
     Table[] result = new Table[1];
     TableWriter sink =
         new TableWriter(0, null, null, null) {
@@ -105,7 +139,6 @@ class TableWriterOrderByMMLTTBTests {
 
   @Test
   void queriesLocalDataset(@TempDir Path directory) throws Throwable {
-    Initialization.edStatic();
     Files.writeString(
         directory.resolve("data.csv"), "x,y,id\n0,0,a\n1,0,b\n2,9,c\n3,0,d\n4,0,e\n5,0,f\n");
     String xml =
@@ -126,7 +159,8 @@ class TableWriterOrderByMMLTTBTests {
           <dataVariable><sourceName>id</sourceName><dataType>String</dataType>
             <addAttributes><att name="ioos_category">Identifier</att></addAttributes></dataVariable>
         </dataset>
-        """.formatted(
+        """
+            .formatted(
                 UUID.randomUUID().toString().replace("-", ""),
                 directory.toString().replace('\\', '/').replace("&", "&amp;"));
     EDDTable dataset = (EDDTable) EDD.oneFromXmlFragment(null, xml);
@@ -134,16 +168,31 @@ class TableWriterOrderByMMLTTBTests {
         dataset.getTwawmForDapQuery(0, null, "", "x,y,id&orderByMMLTTB(\"x,y,2\")")) {
       Table result = writer.cumulativeTable();
       assertEquals(4, result.nRows());
-      assertEquals(0, result.getColumn("x").getDouble(0));
-      assertEquals(5, result.getColumn("x").getDouble(3));
-      assertTrue(result.getColumn("id").toString().contains("c"));
-      for (int i = 1; i < result.nRows(); i++) {
-        assertTrue(
-            result.getColumn("x").getDouble(i - 1) <= result.getColumn("x").getDouble(i));
-      }
+      assertArrayEquals(new double[] {0, 2, 3, 5}, ((DoubleArray) result.getColumn("x")).toArray());
+      assertArrayEquals(new double[] {0, 9, 0, 0}, ((DoubleArray) result.getColumn("y")).toArray());
+      assertArrayEquals(
+          new String[] {"a", "c", "d", "f"}, ((StringArray) result.getColumn("id")).toArray());
     }
     assertThrows(
         SimpleException.class,
         () -> dataset.getTwawmForDapQuery(0, null, "", "x,y&orderByMMLTTB(\"x,y,0\")"));
+    for (String args : new String[] {"missing,y,2", "x,missing,2"}) {
+      String query = "x,y&orderByMMLTTB(\"" + args + "\")";
+      dataset.parseUserDapQuery(
+          0,
+          query,
+          new StringArray(),
+          new StringArray(),
+          new StringArray(),
+          new StringArray(),
+          true);
+      SimpleException error =
+          assertThrows(
+              SimpleException.class,
+              () ->
+                  dataset.encloseTableWriter(
+                      0, true, directory.toString(), "invalid", null, "", query));
+      assertTrue(error.getMessage().contains("missing"));
+    }
   }
 }
