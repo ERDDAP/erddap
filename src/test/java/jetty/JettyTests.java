@@ -7775,24 +7775,13 @@ class JettyTests extends WireMockLifecycle {
     Test.ensureEqual(datasetJson.optString("identifier"), "erdMH1chla1day", "dataset identifier");
     Test.ensureEqual(datasetJson.optString("headline"), "erdMH1chla1day", "dataset headline");
 
-    if (generateCroissantSchema) {
-      Test.ensureEqual(datasetJson.optString("@type"), "sc:Dataset", "Croissant @type");
-      Test.ensureEqual(
-          datasetJson.optString("conformsTo"),
-          "http://mlcommons.org/croissant/1.0",
-          "Croissant conformsTo");
-      Test.ensureTrue(datasetJson.has("distribution"), "Croissant distribution missing");
-      Test.ensureTrue(datasetJson.has("recordSet"), "Croissant recordSet missing");
-    } else {
-      Test.ensureEqual(
-          datasetJson.optString("@type"),
-          "schema.org".equals(datasetJson.optString("@context")) ? "Dataset" : "Dataset",
-          "Schema.org @type");
-      Test.ensureTrue(
-          !datasetJson.has("conformsTo"), "unexpected conformsTo when Croissant disabled");
-      Test.ensureTrue(
-          !datasetJson.has("recordSet"), "unexpected recordSet when Croissant disabled");
-    }
+    Test.ensureEqual(datasetJson.optString("@type"), "sc:Dataset", "Croissant @type");
+    Test.ensureEqual(
+        datasetJson.optString("conformsTo"),
+        "http://mlcommons.org/croissant/1.0",
+        "Croissant conformsTo");
+    Test.ensureTrue(datasetJson.has("distribution"), "Croissant distribution missing");
+    Test.ensureTrue(datasetJson.has("recordSet"), "Croissant recordSet missing");
   }
 
   private static String infoUrl(String datasetId) {
