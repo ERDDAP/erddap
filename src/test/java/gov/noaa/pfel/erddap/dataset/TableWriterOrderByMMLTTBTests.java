@@ -3,12 +3,15 @@ package gov.noaa.pfel.erddap.dataset;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.cohort.array.DoubleArray;
 import com.cohort.array.StringArray;
 import com.cohort.util.SimpleException;
 import gov.noaa.pfel.coastwatch.pointdata.Table;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import testDataset.Initialization;
@@ -98,5 +101,49 @@ class TableWriterOrderByMMLTTBTests {
     assertEquals(0, result[0].getColumn(0).getDouble(0));
     assertEquals(5, result[0].getColumn(0).getDouble(3));
     assertEquals(10, result[0].getColumn(1).getDouble(2));
+  }
+
+  @Test
+  void queriesLocalDataset(@TempDir Path directory) throws Throwable {
+    Initialization.edStatic();
+    Files.writeString(
+        directory.resolve("data.csv"), "x,y,id\n0,0,a\n1,0,b\n2,9,c\n3,0,d\n4,0,e\n5,0,f\n");
+    String xml =
+        """
+        <dataset type="EDDTableFromAsciiFiles" datasetID="testMMLTTB%s">
+          <fileDir>%s</fileDir><fileNameRegex>data.csv</fileNameRegex>
+          <columnNamesRow>1</columnNamesRow><firstDataRow>2</firstDataRow>
+          <addAttributes><att name="title">Sampling test</att>
+            <att name="summary">Sampling test</att><att name="institution">Test</att>
+            <att name="infoUrl">https://example.com/</att>
+            <att name="sourceUrl">(local files)</att>
+            <att name="cdm_data_type">Other</att>
+          </addAttributes>
+          <dataVariable><sourceName>x</sourceName><dataType>double</dataType>
+            <addAttributes><att name="ioos_category">Unknown</att></addAttributes></dataVariable>
+          <dataVariable><sourceName>y</sourceName><dataType>double</dataType>
+            <addAttributes><att name="ioos_category">Unknown</att></addAttributes></dataVariable>
+          <dataVariable><sourceName>id</sourceName><dataType>String</dataType>
+            <addAttributes><att name="ioos_category">Identifier</att></addAttributes></dataVariable>
+        </dataset>
+        """.formatted(
+                UUID.randomUUID().toString().replace("-", ""),
+                directory.toString().replace('\\', '/').replace("&", "&amp;"));
+    EDDTable dataset = (EDDTable) EDD.oneFromXmlFragment(null, xml);
+    try (TableWriterAllWithMetadata writer =
+        dataset.getTwawmForDapQuery(0, null, "", "x,y,id&orderByMMLTTB(\"x,y,2\")")) {
+      Table result = writer.cumulativeTable();
+      assertEquals(4, result.nRows());
+      assertEquals(0, result.getColumn("x").getDouble(0));
+      assertEquals(5, result.getColumn("x").getDouble(3));
+      assertTrue(result.getColumn("id").toString().contains("c"));
+      for (int i = 1; i < result.nRows(); i++) {
+        assertTrue(
+            result.getColumn("x").getDouble(i - 1) <= result.getColumn("x").getDouble(i));
+      }
+    }
+    assertThrows(
+        SimpleException.class,
+        () -> dataset.getTwawmForDapQuery(0, null, "", "x,y&orderByMMLTTB(\"x,y,0\")"));
   }
 }
