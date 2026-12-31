@@ -81,6 +81,7 @@ import java.util.BitSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -11742,9 +11743,10 @@ public abstract class EDD {
   public static boolean modifiesHistory(String userDapQuery) {
     try {
       String[] parts = Table.getDapQueryParts(userDapQuery);
-      for (int i = 1; i < parts.length; i++) { // part 0 is the projection
-        if (parts[i].startsWith(".modifyhistory=")) {
-          return !parts[i].equals(".modifyhistory=false");
+      for (int i = parts.length - 1; i > 0; i--) { // part 0 is the projection
+        String partLower = parts[i].toLowerCase(Locale.ROOT);
+        if (partLower.startsWith(".modifyhistory=")) {
+          return !partLower.equals(".modifyhistory=false");
         }
       }
     } catch (Exception e) {

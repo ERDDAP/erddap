@@ -6727,11 +6727,11 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
       EDDFileTypeInfo fileTypeInfo = EDD.EDD_FILE_TYPE_INFO.get(fileTypeName);
       // These formats omit request history. Keep their normal redirect behavior.
       boolean preserveHistoryLocally =
-          !EDD.modifiesHistory(queryString)
-              && (fileTypeInfo == null
-                  || (!SeparatedValue.class.isAssignableFrom(fileTypeInfo.fileType())
-                      && fileTypeInfo.fileType() != MatFiles.class
-                      && fileTypeInfo.fileType() != ParquetFiles.class));
+          fileTypeInfo != null
+              && !SeparatedValue.class.isAssignableFrom(fileTypeInfo.fileType())
+              && fileTypeInfo.fileType() != MatFiles.class
+              && fileTypeInfo.fileType() != ParquetFiles.class
+              && !EDD.modifiesHistory(queryString);
       if (newOrderBy
           || preserveHistoryLocally // the source server may not honor the option
           || !fromErddap.redirect()

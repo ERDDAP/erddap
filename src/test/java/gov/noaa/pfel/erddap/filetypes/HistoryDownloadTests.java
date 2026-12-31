@@ -221,7 +221,7 @@ class HistoryDownloadTests extends WireMockLifecycle {
         """
             .formatted(
                 "historyTestTable_" + tempDir.getFileName(),
-                source,
+                source.toString().replace('\\', '/'), // Make this path cross-platform
                 globalAttributes("Point", withHistory),
                 coordinate("longitude", "degrees_east", "Location"),
                 coordinate("latitude", "degrees_north", "Location"),
@@ -289,5 +289,31 @@ class HistoryDownloadTests extends WireMockLifecycle {
     </addAttributes>
     """
         .formatted(type, withHistory ? "<att name=\"history\">" + SOURCE_HISTORY + "</att>" : "");
+  }
+
+  @Test
+  void conflictingAndUppercaseModifyHistoryOptionsFavorDefaultTrue() throws Throwable {
+    EDD dataset = makeTable(true);
+    String fileType = ".ncoJson";
+
+    // Later option overrides an earlier one.
+    Path falseThenTrue =
+        download(dataset, "value&.modifyhistory=false&.modifyhistory=true", fileType);
+    assertTrue(readHistory(falseThenTrue, fileType).startsWith(SOURCE_HISTORY + "\n"));
+
+    Path trueThenFalse =
+        download(dataset, "value&.modifyhistory=true&.modifyhistory=false", fileType);
+    assertEquals(SOURCE_HISTORY, readHistory(trueThenFalse, fileType));
+
+    // Uppercase / mixed-case option names and values.
+    Path upperFalse = download(dataset, "value&.MODIFYHISTORY=FALSE", fileType);
+    assertEquals(SOURCE_HISTORY, readHistory(upperFalse, fileType));
+
+    Path mixedTrue = download(dataset, "value&.ModifyHistory=True", fileType);
+    assertTrue(readHistory(mixedTrue, fileType).startsWith(SOURCE_HISTORY + "\n"));
+
+    // Lenient fallback to true for unrecognized values.
+    Path unknownValue = download(dataset, "value&.modifyhistory=maybe", fileType);
+    assertTrue(readHistory(unknownValue, fileType).startsWith(SOURCE_HISTORY + "\n"));
   }
 }
