@@ -46,6 +46,8 @@ import gov.noaa.pfel.erddap.filetypes.DapRequestInfo;
 import gov.noaa.pfel.erddap.filetypes.FileTypeInterface;
 import gov.noaa.pfel.erddap.jte.GraphSettingsModel;
 import gov.noaa.pfel.erddap.jte.GraphZoomButton;
+import gov.noaa.pfel.erddap.jte.SubsetVariableRow;
+import gov.noaa.pfel.erddap.jte.SubsetViewOption;
 import gov.noaa.pfel.erddap.jte.TabledapGraphConstraintRow;
 import gov.noaa.pfel.erddap.jte.TabledapGraphVarSelector;
 import gov.noaa.pfel.erddap.jte.TabledapVariable;
@@ -66,10 +68,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.xml.bind.JAXBException;
 import java.awt.Color;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.StringWriter;
 import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.text.MessageFormat;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -82,6 +86,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.zip.ZipOutputStream;
 import javax.xml.transform.stream.StreamResult;
@@ -12635,6 +12640,34 @@ public abstract class EDDTable extends EDD {
     OutputStream out = outputStreamSource.outputStream(File2.UTF_8);
     Writer writer = File2.getBufferedWriterUtf8(out);
     try {
+      if (Erddap.useHtmlTemplates(request)) {
+        renderSubsetJte(
+            request,
+            language,
+            loggedInAs,
+            tErddapUrl,
+            dapProtocol,
+            endOfRequest,
+            requestUrl,
+            subsetUrl,
+            userQuery,
+            queryParts,
+            tNewHistory,
+            subsetTable,
+            nRows,
+            param,
+            lastP,
+            lastPPA,
+            distinctMapIsPossible,
+            relatedMapIsPossible,
+            firstNumericSubsetVar,
+            firstNumericVar,
+            lonLatConstraints,
+            lonAndLatSpecified,
+            subsetVariablesCSV,
+            writer);
+        return;
+      }
       writer.write(
           EDStatic.startHeadHtml(
               language,
@@ -13846,6 +13879,820 @@ public abstract class EDDTable extends EDD {
         }
       }
     }
+  }
+
+  /**
+   * Renders the tabledap Subset page using the tabledap_subset.jte template.
+   *
+   * @param request the HTTP servlet request
+   * @param language the index of the selected language
+   * @param loggedInAs the logged-in user name (or null)
+   * @param tErddapUrl the ERDDAP base URL
+   * @param dapProtocol the DAP protocol name
+   * @param endOfRequest the end of request path
+   * @param requestUrl the request URL
+   * @param subsetUrl the subset page URL
+   * @param userQuery the raw user query
+   * @param queryParts the parsed query parts
+   * @param tNewHistory the history string
+   * @param subsetTable the subset variables table
+   * @param nRows the row count in subsetTable before reset check
+   * @param param the selected parameter values
+   * @param lastP the index of the last changed parameter (-1 if none)
+   * @param lastPPA the PrimitiveArray for the last changed parameter
+   * @param distinctMapIsPossible whether distinct map view is available
+   * @param relatedMapIsPossible whether related map view is available
+   * @param firstNumericSubsetVar first numeric subset variable name (or null)
+   * @param firstNumericVar first numeric variable name (or null)
+   * @param lonLatConstraints longitude/latitude map extent constraints
+   * @param lonAndLatSpecified whether both lon and lat are specified
+   * @param subsetVariablesCSV comma-separated subset variable names
+   * @param writer the output writer
+   * @throws Throwable if an error occurs during rendering or data retrieval
+   */
+  public void renderSubsetJte(
+      HttpServletRequest request,
+      int language,
+      String loggedInAs,
+      String tErddapUrl,
+      String dapProtocol,
+      String endOfRequest,
+      String requestUrl,
+      String subsetUrl,
+      String userQuery,
+      String[] queryParts,
+      String tNewHistory,
+      Table subsetTable,
+      int nRows,
+      String[] param,
+      int lastP,
+      PrimitiveArray lastPPA,
+      boolean distinctMapIsPossible,
+      boolean relatedMapIsPossible,
+      String firstNumericSubsetVar,
+      String firstNumericVar,
+      String lonLatConstraints,
+      boolean lonAndLatSpecified,
+      String subsetVariablesCSV,
+      Writer writer)
+      throws Throwable {
+    String imageDirUrl = EDStatic.imageDirUrl(request, loggedInAs, language);
+    String ANY = "(ANY)";
+    String htmlHelp =
+        "<div class=\"narrow_max_width\">"
+            + EDStatic.messages.get(Message.SUBSET_TOOLTIP, language)
+            + "</div>";
+    String tooltipImg = EDStatic.htmlTooltipImage(request, language, loggedInAs, htmlHelp);
+    YouAreHere youAreHere =
+        EDStatic.getYouAreHere(
+            request,
+            language,
+            loggedInAs,
+            List.of(dapProtocol, EDStatic.messages.get(Message.SUBSET, language)),
+            List.of(EDStatic.protocolUrl(tErddapUrl, dapProtocol)),
+            tooltipImg);
+
+    StringBuilder diQuery = new StringBuilder();
+    for (int qpi = 1; qpi < queryParts.length; qpi++) {
+      String qp = queryParts[qpi];
+      if (!qp.startsWith(".") && !qp.equals("distinct()")) {
+        int epo = qp.indexOf('=');
+        if (epo >= 0)
+          qp = qp.substring(0, epo + 1) + SSR.minimalPercentEncode(qp.substring(epo + 1));
+        else qp = SSR.minimalPercentEncode(qp);
+        diQuery.append("&" + qp);
+      }
+    }
+    StringWriter diWriter = new StringWriter();
+    writeHtmlDatasetInfo(
+        request, language, loggedInAs, diWriter, false, true, true, true, diQuery.toString(), "");
+    String datasetInfoHtml = diWriter.toString();
+
+    boolean noDataReset = nRows == 0;
+    if (noDataReset) {
+      String2.log(
+          "WARNING: EDDTable.respondToSubsetQuery found no matching data for\n"
+              + requestUrl
+              + "?"
+              + userQuery);
+      Arrays.fill(param, ANY);
+      subsetTable = subsetVariablesDataTable(language, loggedInAs);
+      lastP = -1;
+      lastPPA = null;
+    }
+    String lastPName = lastP < 0 ? "" : subsetVariables[lastP];
+
+    String matchingRowsText =
+        MessageFormat.format(
+            EDStatic.messages.get(Message.SUBSET_N_MATCHING, language), "" + subsetTable.nRows());
+
+    StringBuilder countsVariables = new StringBuilder();
+    StringBuilder newConstraintsNoLL = new StringBuilder();
+    StringBuilder newConstraints = new StringBuilder();
+    StringBuilder newConstraintsNLP = new StringBuilder();
+    StringBuilder newConstraintsNLPHuman = new StringBuilder();
+    boolean allData = true;
+    List<SubsetVariableRow> variableRows = new ArrayList<>();
+
+    for (int p = 0; p < subsetVariables.length; p++) {
+      String pName = subsetVariables[p];
+      EDV edv = findDataVariableByDestinationName(pName);
+      EDVTimeStamp edvTimeStamp = edv instanceof EDVTimeStamp ts ? ts : null;
+      DateTimeFormatter tTimePrecision =
+          edvTimeStamp == null ? null : edvTimeStamp.time_precision();
+
+      PrimitiveArray pa =
+          p == lastP
+              ? (PrimitiveArray) lastPPA.clone()
+              : (PrimitiveArray) subsetTable.findColumn(pName).clone();
+      if (edvTimeStamp != null) {
+        int paSize = pa.size();
+        StringArray ta = new StringArray(paSize, false);
+        for (int row = 0; row < paSize; row++)
+          ta.add(
+              Calendar2.epochSecondsToLimitedIsoStringT(tTimePrecision, pa.getDouble(row), "NaN"));
+        pa = ta;
+      }
+      pa.sortIgnoreCase();
+      pa.removeDuplicates();
+      pa.atInsertString(0, "");
+      String[] pasa = pa.toStringArray();
+      pasa[0] = ANY;
+      if (pa instanceof StringArray && pasa[pasa.length - 1].length() == 0) {
+        pasa[pasa.length - 1] = "NaN";
+      }
+      int which = param[p] == null ? 0 : String2.indexOf(pasa, param[p]);
+      if (which < 0) which = 0;
+      if (which > 0) {
+        allData = false;
+        if (countsVariables.length() > 0) countsVariables.append(',');
+        countsVariables.append(SSR.minimalPercentEncode(pName));
+        if (pa instanceof StringArray || edvTimeStamp != null) {
+          String tq =
+              "&"
+                  + SSR.minimalPercentEncode(pName)
+                  + "="
+                  + SSR.minimalPercentEncode("\"" + param[p] + "\"");
+          newConstraints.append(tq);
+          newConstraintsNoLL.append(tq);
+          if (p != lastP) {
+            newConstraintsNLP.append(tq);
+            newConstraintsNLPHuman.append(
+                (newConstraintsNLPHuman.length() > 0 ? " and " : "")
+                    + pName
+                    + "=\""
+                    + param[p]
+                    + "\"");
+          }
+        } else {
+          String tq = "&" + SSR.minimalPercentEncode(pName) + "=" + param[p];
+          newConstraints.append(tq);
+          if (!pName.equals("longitude") && !pName.equals("latitude"))
+            newConstraintsNoLL.append(tq);
+          if (p != lastP) {
+            newConstraintsNLP.append(tq);
+            newConstraintsNLPHuman.append(
+                (newConstraintsNLPHuman.length() > 0 ? " and " : "") + pName + "=" + param[p]);
+          }
+        }
+      }
+
+      String tUnits =
+          edv instanceof EDVTimeStamp ? "" : Objects.requireNonNullElse(edv.units(), "");
+      String edvTooltip = EDStatic.htmlTooltipImageEDV(request, language, loggedInAs, edv);
+      String singleOpt = pa.size() == 2 ? XML.minimalEncodeSpaces(pa.getString(1)) : "";
+      List<String> encodedOptions = new ArrayList<>(pasa.length);
+      for (String opt : pasa) {
+        encodedOptions.add(XML.minimalEncodeSpaces(opt));
+      }
+      variableRows.add(
+          new SubsetVariableRow(
+              pName,
+              edvTooltip,
+              encodedOptions,
+              which,
+              p == lastP,
+              tUnits,
+              pa.size() - 1,
+              singleOpt));
+    }
+
+    String[] viewParam = {
+      "viewDistinctMap",
+      "viewRelatedMap",
+      "viewDistinctDataCounts",
+      "viewDistinctData",
+      "viewRelatedDataCounts",
+      "viewRelatedData"
+    };
+    String[] viewTitle = {
+      EDStatic.messages.get(Message.SUBSET_VIEW_DISTINCT_MAP, language),
+      EDStatic.messages.get(Message.SUBSET_VIEW_RELATED_MAP, language),
+      EDStatic.messages.get(Message.SUBSET_VIEW_DISTINCT_DATA_COUNTS, language),
+      EDStatic.messages.get(Message.SUBSET_VIEW_DISTINCT_DATA, language),
+      EDStatic.messages.get(Message.SUBSET_VIEW_RELATED_DATA_COUNTS, language),
+      EDStatic.messages.get(Message.SUBSET_VIEW_RELATED_DATA, language)
+    };
+    String[] viewTooltip = {
+      EDStatic.messages.get(Message.SUBSET_VIEW_DISTINCT_MAP_TOOLTIP, language),
+      EDStatic.messages.get(Message.SUBSET_VIEW_RELATED_MAP_TOOLTIP, language)
+          + EDStatic.messages.get(Message.SUBSET_WARN, language),
+      EDStatic.messages.get(Message.SUBSET_VIEW_DISTINCT_DATA_COUNTS_TOOLTIP, language),
+      EDStatic.messages.get(Message.SUBSET_VIEW_DISTINCT_DATA_TOOLTIP, language)
+          + EDStatic.messages.get(Message.SUBSET_WARN_10000, language),
+      EDStatic.messages.get(Message.SUBSET_VIEW_RELATED_DATA_COUNTS_TOOLTIP, language)
+          + EDStatic.messages.get(Message.SUBSET_WARN, language),
+      EDStatic.messages.get(Message.SUBSET_VIEW_RELATED_DATA_TOOLTIP, language)
+          + EDStatic.messages.get(Message.SUBSET_WARN_10000, language)
+    };
+
+    boolean[] useCheckbox = {true, true, true, false, true, false};
+    int[] viewDefault = {1, 0, 0, 1000, 0, 0};
+    int[] viewValue = new int[viewParam.length];
+    StringBuilder viewQuery = new StringBuilder();
+    String[] intOptions = new String[] {"0", "10", "100", "1000", "10000", "100000"};
+    List<SubsetViewOption> viewOptions = new ArrayList<>();
+    String[] viewTooltipHtml = new String[viewParam.length];
+
+    for (int v = 0; v < viewParam.length; v++) {
+      viewTooltip[v] = "<div class=\"narrow_max_width\">" + viewTooltip[v] + "</div>";
+      viewTooltipHtml[v] = EDStatic.htmlTooltipImage(request, language, loggedInAs, viewTooltip[v]);
+      String start = "." + viewParam[v] + "=";
+      if (useCheckbox[v]) {
+        if ((v == 0 && !distinctMapIsPossible) || (v == 1 && !relatedMapIsPossible)) {
+          viewValue[v] = 0;
+          viewOptions.add(
+              new SubsetViewOption(
+                  viewParam[v], viewTitle[v], viewTooltipHtml[v], true, false, 0, false));
+          continue;
+        }
+        String part =
+            (userQuery == null || userQuery.length() == 0)
+                ? start + (viewDefault[v] == 1)
+                : String2.stringStartsWith(queryParts, start);
+        String val = part == null ? "false" : part.substring(start.length());
+        viewValue[v] = "true".equals(val) ? 1 : 0;
+        if (viewValue[v] == 1) viewQuery.append("&." + viewParam[v] + "=true");
+        viewOptions.add(
+            new SubsetViewOption(
+                viewParam[v],
+                viewTitle[v],
+                viewTooltipHtml[v],
+                true,
+                viewValue[v] == 1,
+                viewValue[v],
+                true));
+      } else {
+        String part =
+            (userQuery == null || userQuery.length() == 0)
+                ? null
+                : String2.stringStartsWith(queryParts, start);
+        String val = part == null ? null : part.substring(start.length());
+        if ("true".equals(val)) viewValue[v] = 1000;
+        else if ("false".equals(val)) viewValue[v] = 0;
+        else viewValue[v] = String2.parseInt(val);
+        if (String2.indexOf(intOptions, "" + viewValue[v]) < 0) viewValue[v] = viewDefault[v];
+        viewQuery.append("&." + viewParam[v] + "=" + viewValue[v]);
+        viewOptions.add(
+            new SubsetViewOption(
+                viewParam[v], viewTitle[v], viewTooltipHtml[v], false, false, viewValue[v], true));
+      }
+    }
+
+    StringBuilder mySubmitJs = new StringBuilder();
+    mySubmitJs
+        .append("function mySubmit(tLast) { \n")
+        .append("  try { \n")
+        .append("    var d = document; \n")
+        .append("    var q = \"")
+        .append(subsetVariablesCSV)
+        .append("\"; \n")
+        .append("    var w; \n");
+    for (int p = 0; p < subsetVariables.length; p++) {
+      String pName = subsetVariables[p];
+      String quotes = (subsetTable.getColumn(p) instanceof StringArray) ? "\\\"" : "";
+      mySubmitJs
+          .append("    w = d.f1.")
+          .append(pName)
+          .append(".selectedIndex; \n")
+          .append("    if (w > 0) q += \"\\x26")
+          .append(pName)
+          .append("=\" + percentEncode(\"")
+          .append(quotes)
+          .append("\" + d.f1.")
+          .append(pName)
+          .append(".options[w].text + \"")
+          .append(quotes)
+          .append("\"); \n");
+    }
+    for (int v = 0; v < viewParam.length; v++) {
+      String pName = viewParam[v];
+      if (useCheckbox[v]) {
+        if (v == 0 && !distinctMapIsPossible) continue;
+        if (v == 1 && !relatedMapIsPossible) continue;
+        mySubmitJs
+            .append("    if (d.f1.")
+            .append(pName)
+            .append(".checked) q += \"\\x26.")
+            .append(pName)
+            .append("=true\"; \n");
+      } else {
+        mySubmitJs
+            .append("    q += \"\\x26.")
+            .append(pName)
+            .append("=\" + d.f1.")
+            .append(pName)
+            .append(".options[d.f1.")
+            .append(pName)
+            .append(".selectedIndex].text; \n");
+      }
+    }
+    mySubmitJs
+        .append("    q += \"\\x26distinct()\"; \n")
+        .append(
+            "    if ((tLast == null || tLast == undefined) && d.f1.last != undefined) tLast = d.f1.last.value; \n")
+        .append("    if (tLast != null && tLast != undefined) q += \"\\x26.last=\" + tLast; \n")
+        .append("    if (q.length == 0) q += \"")
+        .append(viewParam[0])
+        .append("=false\"; \n")
+        .append("    window.location=\"")
+        .append(subsetUrl)
+        .append("?\" + q;\n")
+        .append("  } catch (e) { \n")
+        .append("    alert(e); \n")
+        .append("    return \"\"; \n")
+        .append("  } \n")
+        .append("}");
+
+    Map<String, Object> params = new HashMap<>();
+    params.put("tErddapUrl", tErddapUrl);
+    params.put("language", language);
+    params.put("youAreHere", youAreHere);
+    params.put("endOfRequest", "tabledap/" + datasetID + ".subset");
+    params.put("loggedInAs", loggedInAs);
+    params.put("request", request);
+    params.put(
+        "pageTitle", title(language) + " - " + EDStatic.messages.get(Message.SUBSET, language));
+    params.put("rssHref", EDStatic.preferredErddapUrl + "/rss/" + datasetID + ".rss");
+    params.put("rssTitle", "ERDDAP: " + title(language));
+    params.put("datasetID", datasetID);
+    params.put("imageDirUrl", imageDirUrl);
+    params.put("datasetInfoHtml", datasetInfoHtml);
+    params.put("noDataReset", noDataReset);
+    params.put("noDataMessage", MustBe.THERE_IS_NO_DATA);
+    params.put("resetFormMessage", EDStatic.messages.get(Message.RESET_THE_FORM_WAS, language));
+    params.put("subsetUrl", subsetUrl);
+    params.put("matchingRowsText", matchingRowsText);
+    params.put("variableRows", variableRows);
+    params.put("viewOptions", viewOptions);
+    params.put("intOptions", Arrays.asList(intOptions));
+    params.put("percentEncodeJs", HtmlWidgets.PERCENT_ENCODE_JS);
+    params.put("mySubmitScript", mySubmitJs.toString());
+    params.put("lastPName", lastPName);
+    params.put("imageWidth", EDStatic.messages.imageWidths[1]);
+    params.put("imageHeight", EDStatic.messages.imageHeights[1]);
+    params.put("allData", allData);
+    params.put(
+        "subsetWarnText",
+        String2.replaceAll(EDStatic.messages.get(Message.SUBSET_WARN, language), "<br>", " "));
+
+    // Section 0: viewDistinctMap
+    params.put("distinctMapIsPossible", distinctMapIsPossible);
+    params.put("distinctMapChecked", viewValue[0] == 1);
+    params.put("distinctMapTitle", viewTitle[0]);
+    params.put("distinctMapTooltipHtml", viewTooltipHtml[0]);
+    params.put(
+        "distinctMapUncheckedText",
+        MessageFormat.format(
+            EDStatic.messages.get(Message.SUBSET_VIEW_CHECK, language),
+            "<kbd>"
+                + EDStatic.messages.get(Message.SUBSET_VIEW, language)
+                + " : "
+                + viewTitle[0]
+                + "</kbd>"));
+    if (distinctMapIsPossible) {
+      String graphDapQuery =
+          "longitude,latitude"
+              + (firstNumericSubsetVar == null ? "" : "," + firstNumericSubsetVar)
+              + newConstraints.toString()
+              + lonLatConstraints
+              + "&distinct()"
+              + "&.draw=markers&.marker=1%7C5&.color=0xFF9900&.colorBar=%7CD%7C%7C%7C%7C";
+      params.put(
+          "distinctMapRefineHref",
+          tErddapUrl + "/tabledap/" + datasetID + ".graph?" + graphDapQuery);
+      params.put("lonAndLatSpecified", lonAndLatSpecified);
+      params.put(
+          "distinctMapResetHref",
+          tErddapUrl
+              + "/tabledap/"
+              + datasetID
+              + ".subset?"
+              + subsetVariablesCSV
+              + newConstraintsNoLL.toString()
+              + viewQuery.toString()
+              + "&distinct()");
+      params.put(
+          "distinctMapResetText",
+          MessageFormat.format(
+              EDStatic.messages.get(Message.SUBSET_CLICK_RESET_LL, language), ANY));
+      params.put(
+          "distinctMapClickHref",
+          subsetUrl + "?" + graphDapQuery + viewQuery.toString() + "&.click=");
+      params.put(
+          "distinctMapImgSrc", tErddapUrl + "/tabledap/" + datasetID + ".png?" + graphDapQuery);
+    }
+
+    // Section 1: viewRelatedMap
+    params.put("relatedMapIsPossible", relatedMapIsPossible);
+    params.put("relatedMapChecked", viewValue[1] == 1);
+    params.put("relatedMapTitle", viewTitle[1]);
+    params.put("relatedMapTooltipHtml", viewTooltipHtml[1]);
+    params.put(
+        "relatedMapAllDataText",
+        MessageFormat.format(
+            EDStatic.messages.get(Message.SUBSET_VIEW_CHECK_1, language), viewTitle[1], ANY));
+    params.put(
+        "relatedMapUncheckedText",
+        MessageFormat.format(
+            EDStatic.messages.get(Message.SUBSET_VIEW_CHECK, language),
+            "<kbd>"
+                + EDStatic.messages.get(Message.SUBSET_VIEW, language)
+                + " : "
+                + viewTitle[1]
+                + "</kbd>"));
+    if (relatedMapIsPossible) {
+      String relatedGraphDapQuery =
+          "longitude,latitude"
+              + (firstNumericVar == null ? "" : "," + firstNumericVar)
+              + newConstraints.toString()
+              + "&.draw=markers&.colorBar=%7CD%7C%7C%7C%7C";
+      params.put(
+          "relatedMapRefineHref",
+          tErddapUrl + "/tabledap/" + datasetID + ".graph?" + relatedGraphDapQuery);
+      params.put(
+          "relatedMapImgSrc",
+          tErddapUrl + "/tabledap/" + datasetID + ".png?" + relatedGraphDapQuery);
+    }
+
+    // Section 2: viewDistinctDataCounts
+    params.put("distinctDataCountsTitle", viewTitle[2]);
+    params.put("distinctDataCountsTooltipHtml", viewTooltipHtml[2]);
+    boolean ddcActive = viewValue[2] == 1 && lastP >= 0 && lastPPA != null;
+    params.put("distinctDataCountsActive", ddcActive);
+    params.put(
+        "distinctDataCountsInactiveText",
+        MessageFormat.format(
+            EDStatic.messages.get(Message.SUBSET_VIEW_SELECT, language),
+            EDStatic.messages.get(Message.SUBSET_VIEW_SELECT_DISTINCT_COMBOS, language),
+            EDStatic.messages.get(Message.SUBSET_VIEW, language),
+            viewTitle[2]));
+    if (ddcActive) {
+      params.put(
+          "distinctDataCountsRefineHref",
+          tErddapUrl
+              + "/tabledap/"
+              + datasetID
+              + ".html?"
+              + countsVariables.toString()
+              + newConstraintsNLP.toString()
+              + "&distinct()");
+      try {
+        int n = lastPPA.size();
+        EDV edv = findDataVariableByDestinationName(subsetVariables[lastP]);
+        PrimitiveArray varPA = (PrimitiveArray) lastPPA.clone();
+        Table countTable = new Table();
+        countTable.addColumn(0, lastPName, varPA, edv.combinedAttributes().toAttributes(language));
+        varPA.sortIgnoreCase();
+        IntArray countPA = new IntArray(n, false);
+        countTable.addColumn(EDStatic.messages.get(Message.SUBSET_COUNT, language), countPA);
+        int lastCount = 1;
+        countPA.add(lastCount);
+        BitSet keep = new BitSet(n);
+        keep.set(0, n);
+        for (int i = 1; i < n; i++) {
+          if (varPA.compare(i - 1, i) == 0) {
+            keep.clear(i - 1);
+            lastCount++;
+          } else {
+            lastCount = 1;
+          }
+          countPA.add(lastCount);
+        }
+        countTable.justKeep(keep);
+
+        double[] stats = countPA.calculateStats();
+        double total = stats[PrimitiveArray.STATS_SUM];
+        n = countPA.size();
+        DoubleArray percentPA = new DoubleArray(n, false);
+        countTable.addColumn(EDStatic.messages.get(Message.SUBSET_PERCENT, language), percentPA);
+        for (int i = 0; i < n; i++) percentPA.add(Math2.roundTo(countPA.get(i) * 100 / total, 2));
+
+        String countsCon = newConstraintsNLPHuman.toString();
+        params.put(
+            "distinctDataCountsWhenText",
+            (countsCon.length() == 0
+                    ? EDStatic.messages.get(Message.SUBSET_WHEN_NO_CONSTRAINTS, language)
+                    : MessageFormat.format(
+                        EDStatic.messages.get(Message.SUBSET_WHEN, language),
+                        XML.encodeAsHTML(countsCon)))
+                + (countsCon.length() < 40 ? " " : "\n<br>")
+                + MessageFormat.format(
+                    EDStatic.messages.get(Message.SUBSET_WHEN_COUNTS, language),
+                    EDStatic.messages.get(Message.SUBSET_VIEW_SELECT_DISTINCT_COMBOS, language),
+                    "" + countTable.nRows(),
+                    XML.encodeAsHTML(lastPName)));
+
+        ByteArrayOutputStream tableBaos = new ByteArrayOutputStream();
+        TableWriterHtmlTable.writeAllAndFinish(
+            request,
+            language,
+            this,
+            tNewHistory,
+            loggedInAs,
+            countTable,
+            endOfRequest,
+            userQuery,
+            new OutputStreamSourceSimple(tableBaos),
+            false,
+            "",
+            false,
+            "",
+            "",
+            true,
+            false,
+            -1);
+        params.put("distinctDataCountsTableHtml", tableBaos.toString(StandardCharsets.UTF_8));
+        params.put(
+            "distinctDataCountsTotalText",
+            MessageFormat.format(
+                EDStatic.messages.get(Message.SUBSET_TOTAL_COUNT, language),
+                "" + Math2.roundToLong(total)));
+      } catch (Throwable t) {
+        EDStatic.rethrowClientAbortException(t);
+        String message = MustBe.getShortErrorMessage(t);
+        String2.log(String2.ERROR + ":\n" + MustBe.throwableToString(t));
+        params.put("distinctDataCountsError", message);
+      }
+    }
+
+    // Section 3: viewDistinctData
+    params.put("distinctDataTitle", viewTitle[3]);
+    params.put("distinctDataTooltipHtml", viewTooltipHtml[3]);
+    params.put("distinctDataDasHref", tErddapUrl + "/tabledap/" + datasetID + ".das");
+    params.put(
+        "distinctDataRefineHref",
+        tErddapUrl
+            + "/tabledap/"
+            + datasetID
+            + ".html?"
+            + subsetVariablesCSV
+            + newConstraints.toString()
+            + "&distinct()");
+    int onRows = subsetTable.nRows();
+    if (viewValue[3] > 0) {
+      if (onRows > viewValue[3]) subsetTable.removeRows(viewValue[3], onRows);
+      ByteArrayOutputStream tableBaos = new ByteArrayOutputStream();
+      TableWriterHtmlTable.writeAllAndFinish(
+          request,
+          language,
+          this,
+          tNewHistory,
+          loggedInAs,
+          subsetTable,
+          endOfRequest,
+          userQuery,
+          new OutputStreamSourceSimple(tableBaos),
+          false,
+          "",
+          false,
+          "",
+          "",
+          true,
+          true,
+          -1);
+      params.put("distinctDataTableHtml", tableBaos.toString(StandardCharsets.UTF_8));
+    }
+    params.put(
+        "distinctDataRowCountText",
+        MessageFormat.format(
+            EDStatic.messages.get(Message.SUBSET_N_VARIABLE_COMBOS, language), "" + onRows));
+    params.put("distinctDataAllShown", onRows <= viewValue[3]);
+    if (onRows > viewValue[3]) {
+      params.put(
+          "distinctDataWarningText",
+          MessageFormat.format(
+              EDStatic.messages.get(Message.SUBSET_SHOWING_N_ROWS, language),
+              "" + Math.min(onRows, viewValue[3]),
+              "" + (onRows - viewValue[3])));
+    }
+    params.put(
+        "distinctDataChangeShowingText",
+        MessageFormat.format(
+            EDStatic.messages.get(Message.SUBSET_CHANGE_SHOWING, language),
+            "<kbd>"
+                + EDStatic.messages.get(Message.SUBSET_VIEW, language)
+                + " : "
+                + viewTitle[3]
+                + "</kbd>"));
+
+    // Section 4: viewRelatedDataCounts
+    params.put("relatedDataCountsTitle", viewTitle[4]);
+    params.put("relatedDataCountsTooltipHtml", viewTooltipHtml[4]);
+    boolean rdcActive = viewValue[4] == 1 && lastP >= 0;
+    params.put("relatedDataCountsActive", rdcActive);
+    params.put(
+        "relatedDataCountsInactiveText",
+        MessageFormat.format(
+            EDStatic.messages.get(Message.SUBSET_VIEW_SELECT, language),
+            EDStatic.messages.get(Message.SUBSET_VIEW_SELECT_RELATED_COUNTS, language),
+            EDStatic.messages.get(Message.SUBSET_VIEW, language),
+            viewTitle[4]));
+    if (rdcActive) {
+      params.put(
+          "relatedDataCountsRefineHref",
+          tErddapUrl + "/tabledap/" + datasetID + ".html?" + newConstraintsNLP.toString());
+      TableWriterAll twa = null;
+      try {
+        String fullCountsQuery = lastPName + newConstraintsNLP.toString();
+        twa =
+            new TableWriterAll(
+                language,
+                this,
+                tNewHistory,
+                cacheDirectory(),
+                suggestFileName(loggedInAs, fullCountsQuery, ".twa"));
+        getDataForDapQuery(language, loggedInAs, "", fullCountsQuery, twa);
+        PrimitiveArray varPA = twa.column(0);
+        Table countTable = new Table();
+        EDV edv = findDataVariableByDestinationName(subsetVariables[lastP]);
+        countTable.addColumn(0, lastPName, varPA, edv.combinedAttributes().toAttributes(language));
+        varPA.sortIgnoreCase();
+        int n = varPA.size();
+        IntArray countPA = new IntArray(n, false);
+        countTable.addColumn(EDStatic.messages.get(Message.SUBSET_COUNT, language), countPA);
+        int lastCount = 1;
+        countPA.add(lastCount);
+        BitSet keep = new BitSet(n);
+        keep.set(0, n);
+        for (int i = 1; i < n; i++) {
+          if (varPA.compare(i - 1, i) == 0) {
+            keep.clear(i - 1);
+            lastCount++;
+          } else {
+            lastCount = 1;
+          }
+          countPA.add(lastCount);
+        }
+        countTable.justKeep(keep);
+
+        double[] stats = countPA.calculateStats();
+        double total = stats[PrimitiveArray.STATS_SUM];
+        n = countPA.size();
+        DoubleArray percentPA = new DoubleArray(n, false);
+        countTable.addColumn(EDStatic.messages.get(Message.SUBSET_PERCENT, language), percentPA);
+        for (int i = 0; i < n; i++) percentPA.add(Math2.roundTo(countPA.get(i) * 100 / total, 2));
+
+        String countsConNLP = newConstraintsNLPHuman.toString();
+        params.put(
+            "relatedDataCountsWhenText",
+            (countsConNLP.length() == 0
+                    ? EDStatic.messages.get(Message.SUBSET_WHEN_NO_CONSTRAINTS, language)
+                    : MessageFormat.format(
+                        EDStatic.messages.get(Message.SUBSET_WHEN, language),
+                        XML.encodeAsHTML(countsConNLP)))
+                + (countsConNLP.length() < 40 ? " " : "\n<br>")
+                + MessageFormat.format(
+                    EDStatic.messages.get(Message.SUBSET_WHEN_COUNTS, language),
+                    EDStatic.messages.get(Message.SUBSET_VIEW_SELECT_RELATED_COUNTS, language),
+                    "" + countTable.nRows(),
+                    XML.encodeAsHTML(lastPName)));
+
+        ByteArrayOutputStream tableBaos = new ByteArrayOutputStream();
+        TableWriterHtmlTable.writeAllAndFinish(
+            request,
+            language,
+            this,
+            tNewHistory,
+            loggedInAs,
+            countTable,
+            endOfRequest,
+            userQuery,
+            new OutputStreamSourceSimple(tableBaos),
+            false,
+            "",
+            false,
+            "",
+            "",
+            true,
+            false,
+            -1);
+        params.put("relatedDataCountsTableHtml", tableBaos.toString(StandardCharsets.UTF_8));
+        params.put(
+            "relatedDataCountsTotalText",
+            MessageFormat.format(
+                EDStatic.messages.get(Message.SUBSET_TOTAL_COUNT, language),
+                "" + Math2.roundToLong(total)));
+      } catch (Throwable t) {
+        EDStatic.rethrowClientAbortException(t);
+        String message = MustBe.getShortErrorMessage(t);
+        String2.log(String2.ERROR + ":\n" + MustBe.throwableToString(t));
+        params.put("relatedDataCountsError", message);
+      } finally {
+        if (twa != null) {
+          twa.releaseResources();
+        }
+      }
+    }
+
+    // Section 5: viewRelatedData
+    params.put("relatedDataTitle", viewTitle[5]);
+    params.put("relatedDataTooltipHtml", viewTooltipHtml[5]);
+    params.put("relatedDataDasHref", tErddapUrl + "/tabledap/" + datasetID + ".das");
+    params.put(
+        "relatedDataRefineHref",
+        tErddapUrl
+            + "/tabledap/"
+            + datasetID
+            + ".html"
+            + (newConstraints.length() == 0 ? "" : "?" + newConstraints.toString()));
+    boolean rdActive = viewValue[5] > 0;
+    params.put("relatedDataActive", rdActive);
+    params.put(
+        "relatedDataAllDataText",
+        MessageFormat.format(
+            EDStatic.messages.get(Message.SUBSET_VIEW_CHECK_1, language), viewTitle[5], ANY));
+    params.put(
+        "relatedDataInactiveText",
+        MessageFormat.format(
+            EDStatic.messages.get(Message.SUBSET_VIEW_RELATED_CHANGE, language),
+            "<kbd>"
+                + EDStatic.messages.get(Message.SUBSET_VIEW, language)
+                + " : "
+                + viewTitle[5]
+                + "</kbd>"));
+    if (rdActive && !allData) {
+      try {
+        ByteArrayOutputStream tableBaos = new ByteArrayOutputStream();
+        TableWriterHtmlTable twht =
+            new TableWriterHtmlTable(
+                request,
+                language,
+                this,
+                tNewHistory,
+                loggedInAs,
+                endOfRequest,
+                userQuery,
+                new OutputStreamSourceSimple(tableBaos),
+                false,
+                "",
+                false,
+                "",
+                "",
+                true,
+                true,
+                viewValue[5],
+                imageDirUrl + EDStatic.messages.questionMarkImageFile);
+        if (handleViaFixedOrSubsetVariables(
+            language, loggedInAs, requestUrl, newConstraints.toString(), twht)) {
+        } else {
+          getDataForDapQuery(language, loggedInAs, "", newConstraints.toString(), twht);
+        }
+        params.put("relatedDataTableHtml", tableBaos.toString(StandardCharsets.UTF_8));
+        params.put(
+            "relatedDataRowCountText",
+            MessageFormat.format(
+                EDStatic.messages.get(Message.SUBSET_N_ROWS_RELATED_DATA, language),
+                "" + twht.totalRows()));
+        params.put("relatedDataAllShown", twht.totalRows() <= viewValue[5]);
+        if (twht.totalRows() > viewValue[5]) {
+          params.put(
+              "relatedDataWarningText",
+              MessageFormat.format(
+                  EDStatic.messages.get(Message.SUBSET_SHOWING_N_ROWS, language),
+                  "" + Math.min(twht.totalRows(), viewValue[5]),
+                  "" + (twht.totalRows() - viewValue[5])));
+        }
+        params.put(
+            "relatedDataChangeShowingText",
+            MessageFormat.format(
+                EDStatic.messages.get(Message.SUBSET_CHANGE_SHOWING, language),
+                "<kbd>"
+                    + EDStatic.messages.get(Message.SUBSET_VIEW, language)
+                    + " : "
+                    + viewTitle[5]
+                    + "</kbd>"));
+      } catch (Throwable t) {
+        EDStatic.rethrowClientAbortException(t);
+        String message = MustBe.getShortErrorMessage(t);
+        String2.log(String2.ERROR + ":\n" + MustBe.throwableToString(t));
+        params.put("relatedDataError", message);
+      }
+    }
+
+    TemplateEngine engine = TemplateHelper.getTemplateEngine();
+    engine.render("tabledap_subset.jte", params, new WriterOutput(writer));
+    writer.flush();
   }
 
   /**
