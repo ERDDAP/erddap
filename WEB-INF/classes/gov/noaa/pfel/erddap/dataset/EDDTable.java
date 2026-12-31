@@ -2163,6 +2163,26 @@ public abstract class EDDTable extends EDD {
         continue;
       }
 
+      if (constraint.endsWith("\")") && constraint.startsWith("orderByMMLTTB(\"")) {
+        if (!repair) {
+          StringArray args =
+              StringArray.fromCSV(
+                  constraint.substring("orderByMMLTTB(\"".length(), constraint.length() - 2));
+          if (args.size() != 3)
+            throw new SimpleException(
+                EDStatic.simpleBilingual(language, Message.QUERY_ERROR)
+                    + "orderByMMLTTB requires two variables and a bucket count.");
+          for (int i = 0; i < 2; i++)
+            if (resultsVariables.indexOf(args.get(i)) < 0)
+              throw new SimpleException(
+                  EDStatic.simpleBilingual(language, Message.QUERY_ERROR)
+                      + "orderByMMLTTB variable="
+                      + args.get(i)
+                      + " is not in results variables.");
+        }
+        continue;
+      }
+
       // special case: server-side functions: special orderByMean(varCSV)
       if (constraint.endsWith("\")") && constraint.startsWith("orderByMean(\"")) {
         // ensure all orderBy vars are in resultsVariables
@@ -3323,6 +3343,27 @@ public abstract class EDDTable extends EDD {
                     + "\nunknown column name="
                     + twobl.orderBy[ob]
                     + ".");
+          }
+        }
+      } else if (p.startsWith("orderByMMLTTB(\"") && p.endsWith("\")")) {
+        TableWriterOrderByMMLTTB twob =
+            new TableWriterOrderByMMLTTB(
+                language,
+                part == firstActiveDistinctOrOrderBy ? this : null,
+                tNewHistory,
+                dir,
+                fileName,
+                tableWriter,
+                p.substring("orderByMMLTTB(\"".length(), p.length() - 2));
+        tableWriter = twob;
+        for (String name : new String[] {twob.xName, twob.yName}) {
+          if (String2.indexOf(dataVariableDestinationNames(), name) < 0) {
+            twob.close();
+            throw new SimpleException(
+                EDStatic.simpleBilingual(language, Message.QUERY_ERROR)
+                    + "'orderByMMLTTB' variable="
+                    + name
+                    + " isn't in the dataset.");
           }
         }
       } else if (p.startsWith("orderByMean(\"") && p.endsWith("\")")) {
@@ -7197,6 +7238,14 @@ public abstract class EDDTable extends EDD {
             + "        <br>&nbsp;\n"
             + "      </ul>\n"
             + "      \n"
+            + "    <li><a class=\"selfLink\" id=\"orderByMMLTTB\" href=\"#orderByMMLTTB\" rel=\"bookmark\"\n"
+            + "      ><kbd>&amp;orderByMMLTTB(\"x,y,buckets\")</kbd></a>\n"
+            + "      <br>Sort by the numeric x variable and select original rows using MinMaxLTTB.\n"
+            + "      Both variables must be requested. The positive bucket count specifies the maximum\n"
+            + "      number of interior points, in addition to the two endpoints. Rows with missing or\n"
+            + "      non-finite x or y values are omitted. For example,\n"
+            + "      <pre>?time,temperature&amp;orderByMMLTTB(\"time,temperature,100\")</pre>\n"
+            + "      <br>&nbsp;\n"
             + "    <li><a class=\"selfLink\" id=\"orderByLimit\" href=\"#orderByLimit\" rel=\"bookmark\"\n"
             + "      ><kbd>&amp;orderByLimit(\"<i>comma-separated list of variable names</i>\")</kbd></a>\n"
             + "      <br>The comma-separated (CSV) list of 0 or more variable names plus a limit number\n"

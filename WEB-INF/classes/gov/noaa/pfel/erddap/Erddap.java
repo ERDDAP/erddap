@@ -6721,6 +6721,8 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
           && queryString.indexOf("orderBySum(") >= 0) newOrderBy = true;
       if (sourceVersion.isLowerThan(EDStatic.getSemver("2.19"))
           && queryString.indexOf("orderByDescending(") >= 0) newOrderBy = true;
+      if (sourceVersion.isLowerThan(EDStatic.getSemver("2.32"))
+          && queryString.indexOf("orderByMMLTTB(") >= 0) newOrderBy = true;
       EDDFileTypeInfo fileTypeInfo = EDD.EDD_FILE_TYPE_INFO.get(fileTypeName);
       if (newOrderBy
           || !fromErddap.redirect()
