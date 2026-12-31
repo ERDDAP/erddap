@@ -40,7 +40,7 @@ public class TableWriterOrderByMMLTTB extends TableWriterAll {
         || yName.isEmpty()
         || xName.equals(yName)
         || buckets < 1
-        || buckets > Integer.MAX_VALUE - 2) {
+        || buckets > (Integer.MAX_VALUE - 2) / 4) {
       throw new SimpleException(error);
     }
     otherTableWriter = other;
@@ -83,8 +83,11 @@ public class TableWriterOrderByMMLTTB extends TableWriterAll {
     String error =
         EDStatic.simpleBilingual(language, Message.QUERY_ERROR)
             + "orderByMMLTTB requires two numeric result variables and a positive bucket count.";
-    if (xCol < 0 || yCol < 0 || xCol == yCol || buckets < 1 || buckets > Integer.MAX_VALUE - 2)
-      throw new SimpleException(error);
+    if (xCol < 0
+        || yCol < 0
+        || xCol == yCol
+        || buckets < 1
+        || buckets > (Integer.MAX_VALUE - 2) / 4) throw new SimpleException(error);
     PrimitiveArray x = table.getColumn(xCol);
     PrimitiveArray y = table.getColumn(yCol);
     if (!(x.isIntegerType() || x.isFloatingPointType())
@@ -93,7 +96,7 @@ public class TableWriterOrderByMMLTTB extends TableWriterAll {
     int[] cols = {xCol, yCol};
     boolean converted = table.temporarilyConvertToStandardMissingValues(cols);
     try {
-      table.sort(new int[] {xCol});
+      table.sort(new int[] {xCol, yCol});
       BitSet valid = new BitSet(table.nRows());
       for (int i = 0; i < table.nRows(); i++) {
         if (!x.isMissingValue(i)
