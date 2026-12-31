@@ -11,14 +11,17 @@
 @param String endOfRequest
 @param String loggedInAs
 @param HttpServletRequest request
+@param String pageTitle = ""
+@param Content extraHead = null
 <!DOCTYPE html>
 <html lang="&langCode;">
 <head>
 <meta charset="UTF-8">
-<title>ERDDAP™</title>
+<title>${pageTitle != null && !pageTitle.isEmpty() ? pageTitle : "ERDDAP™"}</title>
 <link rel="shortcut icon" href="${tErddapUrl}/images/favicon.ico">
 <link href="${tErddapUrl}/images/erddap2.css" rel="stylesheet" type="text/css">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+@if(extraHead != null)${extraHead}@endif
 </head>
 <body>
   <script src="${tErddapUrl}/images/wz_tooltip.js"></script>
