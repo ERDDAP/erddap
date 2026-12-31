@@ -3944,4 +3944,276 @@ class ErddapTests {
     Test.ensureTrue(single.isSingleValue(), "Single-element list should report single value");
     Test.ensureEqual(single.getSingleValue(), "0.0", "Unexpected singleValue");
   }
+
+  private java.util.Map<String, Object> createTabledapSubsetTestParams(
+      int language, String datasetID, boolean lastP) {
+    java.util.Map<String, Object> params = new java.util.HashMap<>();
+    String tErddapUrl = "http://localhost:8080/erddap";
+    params.put("tErddapUrl", tErddapUrl);
+    params.put("language", language);
+    params.put(
+        "youAreHere",
+        new YouAreHere(
+            tErddapUrl,
+            "ERDDAP",
+            java.util.List.of("tabledap", "Subset"),
+            java.util.List.of(tErddapUrl + "/tabledap/index.html")));
+    params.put("endOfRequest", "tabledap/" + datasetID + ".subset");
+    params.put("loggedInAs", null);
+    params.put("request", null);
+    params.put("pageTitle", "Test Dataset - Subset");
+    params.put("rssHref", tErddapUrl + "/rss/" + datasetID + ".rss");
+    params.put("rssTitle", "ERDDAP: Test Dataset");
+    params.put("datasetID", datasetID);
+    params.put("imageDirUrl", tErddapUrl + "/images/");
+    params.put("datasetInfoHtml", "<div>Dataset Info</div>");
+    params.put("noDataReset", false);
+    params.put("noDataMessage", "");
+    params.put("resetFormMessage", "");
+    params.put("subsetUrl", tErddapUrl + "/tabledap/" + datasetID + ".subset");
+    params.put("matchingRowsText", "10 matching rows");
+    params.put(
+        "variableRows",
+        java.util.List.of(
+            new gov.noaa.pfel.erddap.jte.SubsetVariableRow(
+                "station",
+                "",
+                java.util.List.of("(Any)", "StationA", "StationB"),
+                lastP ? 1 : 0,
+                lastP,
+                "",
+                2,
+                ""),
+            new gov.noaa.pfel.erddap.jte.SubsetVariableRow(
+                "temp", "", java.util.List.of("(Any)", "20.5"), 0, false, "degree_C", 1, "20.5")));
+    params.put(
+        "viewOptions",
+        java.util.List.of(
+            new gov.noaa.pfel.erddap.jte.SubsetViewOption(
+                "viewDistinctMap", "Distinct Map", "", true, true, 1, true),
+            new gov.noaa.pfel.erddap.jte.SubsetViewOption(
+                "viewRelatedMap", "Related Map", "", true, false, 0, true),
+            new gov.noaa.pfel.erddap.jte.SubsetViewOption(
+                "viewDistinctDataCounts", "Distinct Data Counts", "", true, false, 0, true),
+            new gov.noaa.pfel.erddap.jte.SubsetViewOption(
+                "viewDistinctData", "Distinct Data", "", false, false, 1000, true),
+            new gov.noaa.pfel.erddap.jte.SubsetViewOption(
+                "viewRelatedDataCounts", "Related Data Counts", "", true, false, 0, true),
+            new gov.noaa.pfel.erddap.jte.SubsetViewOption(
+                "viewRelatedData", "Related Data", "", false, false, 0, true)));
+    params.put("percentEncodeJs", "");
+    params.put("mySubmitScript", "function mySubmit(tLast) { return true; }");
+    params.put("lastPName", lastP ? "station" : "");
+    params.put("distinctMapIsPossible", true);
+    params.put("distinctMapChecked", true);
+    params.put("distinctMapTitle", "Distinct Map");
+    params.put("distinctMapTooltipHtml", "");
+    params.put("distinctMapRefineHref", tErddapUrl + "/tabledap/" + datasetID + ".graph");
+    params.put("lonAndLatSpecified", false);
+    params.put("distinctMapResetHref", "");
+    params.put("distinctMapResetText", "");
+    params.put("distinctMapClickHref", tErddapUrl + "/tabledap/" + datasetID + ".subset?.click=");
+    params.put("distinctMapImgSrc", tErddapUrl + "/tabledap/" + datasetID + ".png");
+    params.put("relatedMapIsPossible", true);
+    params.put("relatedMapChecked", false);
+    params.put("relatedMapTitle", "Related Map");
+    params.put("relatedMapTooltipHtml", "");
+    params.put("relatedMapRefineHref", tErddapUrl + "/tabledap/" + datasetID + ".graph");
+    params.put("allData", !lastP);
+    params.put("relatedMapAllDataText", "Select a constraint");
+    params.put("relatedMapImgSrc", tErddapUrl + "/tabledap/" + datasetID + ".png");
+    params.put("relatedMapUncheckedText", "Check <kbd>View : Related Map</kbd>");
+    params.put("distinctDataCountsTitle", "Distinct Data Counts");
+    params.put("distinctDataCountsTooltipHtml", "");
+    params.put("distinctDataCountsActive", false);
+    params.put("distinctDataCountsInactiveText", "Select a variable");
+    params.put("distinctDataTitle", "Distinct Data");
+    params.put("distinctDataTooltipHtml", "");
+    params.put("distinctDataDasHref", tErddapUrl + "/tabledap/" + datasetID + ".das");
+    params.put("distinctDataRefineHref", tErddapUrl + "/tabledap/" + datasetID + ".html");
+    params.put("distinctDataTableHtml", "<table><tr><td>StationA</td></tr></table>");
+    params.put("distinctDataRowCountText", "2 rows");
+    params.put("distinctDataAllShown", true);
+    params.put("distinctDataChangeShowingText", "Change <kbd>View : Distinct Data</kbd>");
+    params.put("relatedDataCountsTitle", "Related Data Counts");
+    params.put("relatedDataCountsTooltipHtml", "");
+    params.put("relatedDataCountsActive", false);
+    params.put("relatedDataCountsInactiveText", "Select a variable");
+    params.put("relatedDataTitle", "Related Data");
+    params.put("relatedDataTooltipHtml", "");
+    params.put("relatedDataDasHref", tErddapUrl + "/tabledap/" + datasetID + ".das");
+    params.put("relatedDataRefineHref", tErddapUrl + "/tabledap/" + datasetID + ".html");
+    params.put("relatedDataActive", false);
+    params.put("relatedDataInactiveText", "Change <kbd>View : Related Data</kbd>");
+    params.put("subsetWarnText", "Warning: may be slow.");
+    return params;
+  }
+
+  @org.junit.jupiter.api.Test
+  void testJteTabledapSubsetBasic() throws Throwable {
+    String2.log("\n*** ErddapTests.testJteTabledapSubsetBasic()");
+    TemplateEngine engine = TemplateEngine.createPrecompiled(ContentType.Html);
+
+    java.util.Map<String, Object> params = createTabledapSubsetTestParams(0, "testJsonlCSV", false);
+    java.io.StringWriter sw = new java.io.StringWriter();
+    engine.render("tabledap_subset.jte", params, new WriterOutput(sw));
+    String result = sw.toString();
+
+    Test.ensureTrue(result.contains("<title>Test Dataset - Subset</title>"), "Missing page title");
+    Test.ensureTrue(result.contains("type=\"application/rss+xml\""), "Missing RSS alternate link");
+    Test.ensureTrue(result.contains("name=\"f1\""), "Missing form f1");
+    Test.ensureTrue(result.contains("name=\"station\""), "Missing station select");
+    Test.ensureTrue(result.contains("name=\"temp\""), "Missing temp select");
+    Test.ensureTrue(result.contains("degree_C"), "Missing units");
+    Test.ensureTrue(result.contains("20.5"), "Missing single option display");
+    Test.ensureTrue(result.contains("id=\"DistinctMap\""), "Missing DistinctMap section");
+    Test.ensureTrue(result.contains("id=\"DistinctData\""), "Missing DistinctData section");
+    Test.ensureTrue(result.contains("id=\"RelatedData\""), "Missing RelatedData section");
+    Test.ensureTrue(
+        !java.util.regex.Pattern.compile("(&amp;[a-zA-Z]+?;)").matcher(result).find(),
+        "Double-escaped HTML entity found in tabledap_subset.jte output");
+    Test.ensureTrue(!result.contains("&erddapUrl;"), "Unreplaced &erddapUrl; placeholder");
+  }
+
+  @org.junit.jupiter.api.Test
+  void testJteTabledapSubsetViewOptions() throws Throwable {
+    String2.log("\n*** ErddapTests.testJteTabledapSubsetViewOptions()");
+    TemplateEngine engine = TemplateEngine.createPrecompiled(ContentType.Html);
+
+    java.util.Map<String, Object> params = createTabledapSubsetTestParams(0, "testJsonlCSV", true);
+    params.put("noDataReset", true);
+    params.put("noDataMessage", "There was no matching data.");
+    params.put("resetFormMessage", "The form was reset.");
+    params.put("lonAndLatSpecified", true);
+    params.put("distinctMapResetHref", "http://localhost:8080/erddap/tabledap/testJsonlCSV.subset");
+    params.put("distinctMapResetText", "Reset longitude/latitude");
+    params.put("distinctDataCountsActive", true);
+    params.put(
+        "distinctDataCountsRefineHref", "http://localhost:8080/erddap/tabledap/testJsonlCSV.html");
+    params.put("distinctDataCountsWhenText", "Counts for station");
+    params.put(
+        "distinctDataCountsTableHtml", "<table><tr><td>StationA</td><td>5</td></tr></table>");
+    params.put("distinctDataCountsTotalText", "Total count: 5");
+    params.put("relatedDataActive", true);
+    params.put("relatedDataTableHtml", "<table><tr><td>Row1</td></tr></table>");
+    params.put("relatedDataRowCountText", "1 row");
+    params.put("relatedDataAllShown", false);
+    params.put("relatedDataWarningText", "Showing first 1 row");
+    params.put("relatedDataChangeShowingText", "Change View");
+
+    java.io.StringWriter sw = new java.io.StringWriter();
+    engine.render("tabledap_subset.jte", params, new WriterOutput(sw));
+    String result = sw.toString();
+
+    Test.ensureTrue(result.contains("There was no matching data."), "Missing noDataReset message");
+    Test.ensureTrue(result.contains("minus.gif"), "Missing minus.gif button for lastP");
+    Test.ensureTrue(result.contains("plus.gif"), "Missing plus.gif button for lastP");
+    Test.ensureTrue(
+        result.contains("<input type=\"hidden\" name=\"last\" value=\"station\">"),
+        "Missing hidden last input");
+    Test.ensureTrue(
+        result.contains("document.f1.station.focus();"), "Missing focus script for lastP");
+    Test.ensureTrue(result.contains("Reset longitude/latitude"), "Missing lon/lat reset link");
+    Test.ensureTrue(result.contains("Total count: 5"), "Missing distinct data counts total");
+    Test.ensureTrue(result.contains("Showing first 1 row"), "Missing related data warning");
+  }
+
+  @org.junit.jupiter.api.Test
+  void testJteTabledapSubsetFrench() throws Throwable {
+    String2.log("\n*** ErddapTests.testJteTabledapSubsetFrench()");
+    TemplateEngine engine = TemplateEngine.createPrecompiled(ContentType.Html);
+
+    java.util.Map<String, Object> params = createTabledapSubsetTestParams(1, "testJsonlCSV", false);
+    java.io.StringWriter sw = new java.io.StringWriter();
+    engine.render("tabledap_subset.jte", params, new WriterOutput(sw));
+    String result = sw.toString();
+
+    Test.ensureTrue(result.contains("TranslatedByGoogle.png"), "Missing Google Translate notice");
+  }
+
+  @org.junit.jupiter.api.Test
+  void testJteTabledapSubsetXssProtection() throws Throwable {
+    String2.log("\n*** ErddapTests.testJteTabledapSubsetXssProtection()");
+    TemplateEngine engine = TemplateEngine.createPrecompiled(ContentType.Html);
+
+    java.util.Map<String, Object> params =
+        createTabledapSubsetTestParams(0, "ds\"><script>alert(1)</script>", false);
+    params.put("pageTitle", "Title<script>alert(2)</script>");
+    params.put(
+        "variableRows",
+        java.util.List.of(
+            new gov.noaa.pfel.erddap.jte.SubsetVariableRow(
+                "var\" onclick=\"alert(3)",
+                "",
+                java.util.List.of("(Any)", "<script>alert(4)</script>"),
+                0,
+                false,
+                "<img src=x onerror=alert(5)>",
+                1,
+                "<script>alert(4)</script>")));
+
+    java.io.StringWriter sw = new java.io.StringWriter();
+    engine.render("tabledap_subset.jte", params, new WriterOutput(sw));
+    String result = sw.toString();
+
+    Test.ensureTrue(
+        !result.contains("ds\"><script>alert(1)</script>"), "Unescaped XSS breakout in datasetID");
+    Test.ensureTrue(
+        result.contains("&#34;") || result.contains("\\\""), "Expected escaped quote in datasetID");
+    Test.ensureTrue(!result.contains("<script>alert(2)</script>"), "Unescaped XSS in pageTitle");
+    Test.ensureTrue(
+        !result.contains("name=\"var\" onclick=\"alert(3)\""), "Unescaped attribute breakout");
+    Test.ensureTrue(!result.contains("<script>alert(4)</script>"), "Unescaped XSS in option");
+    Test.ensureTrue(!result.contains("<img src=x onerror=alert(5)>"), "Unescaped XSS in units");
+    Test.ensureTrue(
+        result.contains("&lt;script&gt;alert(4)&lt;/script&gt;"), "Missing escaped XSS");
+  }
+
+  @org.junit.jupiter.api.Test
+  void testJteTabledapSubsetSpaceEncodingAndModels() throws Throwable {
+    String2.log("\n*** ErddapTests.testJteTabledapSubsetSpaceEncodingAndModels()");
+
+    gov.noaa.pfel.erddap.jte.SubsetVariableRow emptyRow =
+        new gov.noaa.pfel.erddap.jte.SubsetVariableRow(null, null, null, 0, false, null, 0, null);
+    Test.ensureEqual(emptyRow.getName(), "", "Null name should normalize to empty");
+    Test.ensureTrue(emptyRow.getOptions().isEmpty(), "Null options should normalize to empty");
+    Test.ensureEqual(emptyRow.getUnits(), "", "Null units should normalize to empty");
+    Test.ensureEqual(emptyRow.getSingleOption(), "", "Null singleOption should normalize to empty");
+
+    gov.noaa.pfel.erddap.jte.SubsetViewOption emptyView =
+        new gov.noaa.pfel.erddap.jte.SubsetViewOption(null, null, null, true, false, 0, false);
+    Test.ensureEqual(emptyView.getParam(), "", "Null param should normalize to empty");
+    Test.ensureEqual(emptyView.getTitle(), "", "Null title should normalize to empty");
+
+    String encodedSpaces = com.cohort.util.XML.minimalEncodeSpaces("  Station  A  ");
+    TemplateEngine engine = TemplateEngine.createPrecompiled(ContentType.Html);
+    java.util.Map<String, Object> params = createTabledapSubsetTestParams(0, "testJsonlCSV", false);
+    params.put("subsetWarnText", "<p>WARNING: May be slow.</p>");
+    params.put(
+        "variableRows",
+        java.util.List.of(
+            new gov.noaa.pfel.erddap.jte.SubsetVariableRow(
+                "station",
+                "",
+                java.util.List.of("(ANY)", encodedSpaces),
+                0,
+                false,
+                "",
+                1,
+                encodedSpaces)));
+
+    java.io.StringWriter sw = new java.io.StringWriter();
+    engine.render("tabledap_subset.jte", params, new WriterOutput(sw));
+    String result = sw.toString();
+
+    Test.ensureTrue(
+        result.contains("title=\"ERDDAP: Test Dataset\""),
+        "RSS title should include ERDDAP prefix");
+    Test.ensureTrue(
+        result.contains(encodedSpaces), "Encoded NBSP spaces should be preserved in option text");
+    Test.ensureTrue(!result.contains("&amp;nbsp;"), "Must not double-escape nbsp entities");
+    Test.ensureTrue(
+        !result.contains("<p>WARNING: May be slow.</p></p>"),
+        "Must not produce stray closing </p> after subsetWarnText");
+  }
 }
