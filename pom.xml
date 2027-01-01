@@ -54,7 +54,7 @@
         <error-prone.version>2.54.0</error-prone.version>
         <prometheusVersion>1.10.0</prometheusVersion>
         <parquetVersion>1.18.2</parquetVersion>
-        <awssdkVersion>2.61.8</awssdkVersion>
+        <awssdkVersion>2.61.9</awssdkVersion>
         <luceneVersion>10.6.1</luceneVersion>
         <nettyVersion>4.2.22.Final</nettyVersion>
         <mavenTestPluginVersion>3.7.0</mavenTestPluginVersion>
@@ -1227,7 +1227,7 @@
         <dependency>
             <groupId>software.amazon.awssdk.crt</groupId>
             <artifactId>aws-crt</artifactId>
-            <version>0.50.3</version>
+            <version>0.50.4</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/com.google.auth/google-auth-library-oauth2-http -->
