@@ -24,13 +24,12 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import testDataset.Initialization;
-import testSupport.WireMockLifecycle;
 import ucar.ma2.Array;
 import ucar.ma2.DataType;
 import ucar.nc2.NetcdfFiles;
 import ucar.nc2.write.NetcdfFormatWriter;
 
-class HistoryDownloadTests extends WireMockLifecycle {
+class HistoryDownloadTests {
   private static final String SOURCE_HISTORY = "Public synthetic source history";
   private static final String OPTION = "&.modifyhistory=false";
 
