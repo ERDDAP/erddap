@@ -17816,6 +17816,43 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
   }
 
   /**
+   * This sorts the datasetIDs by the columns in EDStatic.config.datasetSortColumns. If no columns
+   * are specified, this sorts by title. Ties are also sorted by title.
+   *
+   * @param language the index of the selected language
+   * @param loggedInAs the name of the logged in user (or null if not logged in)
+   * @param tDatasetIDs The datasets to be considered (usually allDatasetIDs())
+   * @param graphOrMetadataRequest use true if this is for a graph or metadata request
+   * @return a StringArray with the matching datasetIDs, sorted.
+   */
+  public StringArray sortByConfiguredColumns(
+      int language, String loggedInAs, StringArray tDatasetIDs, boolean graphOrMetadataRequest) {
+
+    StringArray sortedIDs = sortByTitle(language, loggedInAs, tDatasetIDs, graphOrMetadataRequest);
+    String[] sortColumns = EDStatic.config.datasetSortColumns;
+    if (sortColumns.length == 0) return sortedIDs;
+
+    Table table = new Table();
+    StringArray titlePa = new StringArray();
+    StringArray institutionPa = new StringArray();
+    StringArray idPa = new StringArray();
+    table.addColumn("title", titlePa);
+    table.addColumn("institution", institutionPa);
+    table.addColumn("datasetID", idPa);
+    for (int ds = 0; ds < sortedIDs.size(); ds++) {
+      String tID = sortedIDs.get(ds);
+      EDD edd = gridDatasetHashMap.get(tID);
+      if (edd == null) edd = tableDatasetHashMap.get(tID);
+      if (edd == null) continue; // just deleted?
+      titlePa.add(edd.title(language));
+      institutionPa.add(edd.institution(language));
+      idPa.add(tID);
+    }
+    table.ascendingSortIgnoreCase(sortColumns);
+    return idPa;
+  }
+
+  /**
    * Process a categorize request: erddap/categorize/{attribute}/{categoryName}/index.html e.g.,
    * erddap/categorize/ioos_category/temperature/index.html
    *
@@ -18576,9 +18613,9 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
       }
 
       // get the datasetIDs
-      // (sortByTitle ensures user has right to know dataset exists)
+      // (sortByConfiguredColumns ensures user has right to know dataset exists)
       StringArray tIDs =
-          sortByTitle(
+          sortByConfiguredColumns(
               language, loggedInAs, allDatasetIDs(), true); // info: this is a metadata request
       int nDatasets = tIDs.size();
       EDStatic.tally.add("Info (since startup)", "View All Datasets");
@@ -18649,7 +18686,9 @@ widgets.select("frequencyOption", "", 1, frequencyOptions, frequencyOption, "") 
                           nDatasets,
                           page,
                           lastPage,
-                          false, // =alphabetical
+                          EDStatic.config.datasetSortColumns.length == 0
+                              ? Message.N_MATCHING_ALPHABETICAL
+                              : Message.N_MATCHING,
                           EDStatic.baseUrl(request, loggedInAs)
                               + requestUrl
                               + EDStatic.questionQuery(request.getQueryString()))
