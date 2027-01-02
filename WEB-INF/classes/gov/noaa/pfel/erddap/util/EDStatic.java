@@ -3667,17 +3667,24 @@ public class EDStatic {
    */
   public static String nMatchingDatasetsHtml(
       int language, int nMatches, int page, int lastPage, boolean relevant, String urlWithQuery) {
+    return nMatchingDatasetsHtml(
+        language,
+        nMatches,
+        page,
+        lastPage,
+        relevant ? Message.N_MATCHING_MOST_RELEVANT : Message.N_MATCHING_ALPHABETICAL,
+        urlWithQuery);
+  }
+
+  /** This variant lets the caller choose the message, e.g., Message.N_MATCHING. */
+  public static String nMatchingDatasetsHtml(
+      int language, int nMatches, int page, int lastPage, Message message, String urlWithQuery) {
 
     if (nMatches == 1) return messages.get(Message.N_MATCHING_1, language);
 
     StringBuilder results =
         new StringBuilder(
-            MessageFormat.format(
-                    relevant
-                        ? messages.get(Message.N_MATCHING_MOST_RELEVANT, language)
-                        : messages.get(Message.N_MATCHING_ALPHABETICAL, language),
-                    "" + nMatches)
-                + "\n");
+            MessageFormat.format(messages.get(message, language), "" + nMatches) + "\n");
 
     if (lastPage > 1) {
 

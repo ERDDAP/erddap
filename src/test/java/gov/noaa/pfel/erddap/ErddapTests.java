@@ -8,6 +8,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.cohort.array.StringArray;
 import com.cohort.util.String2;
 import com.cohort.util.Test;
 import gg.jte.ContentType;
@@ -18,6 +19,8 @@ import gov.noaa.pfel.erddap.dataset.EDDGrid;
 import gov.noaa.pfel.erddap.dataset.EDDTable;
 import gov.noaa.pfel.erddap.jte.TabledapVariable;
 import gov.noaa.pfel.erddap.jte.YouAreHere;
+import gov.noaa.pfel.erddap.util.EDConfig;
+import gov.noaa.pfel.erddap.util.EDStatic;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -3943,5 +3946,58 @@ class ErddapTests {
             "elevation", java.util.List.of("0.0"), 0, false, false);
     Test.ensureTrue(single.isSingleValue(), "Single-element list should report single value");
     Test.ensureEqual(single.getSingleValue(), "0.0", "Unexpected singleValue");
+  }
+
+  private static EDDTable mockSortDataset(String title, String institution, boolean accessible) {
+    EDDTable edd = mock(EDDTable.class);
+    when(edd.title(0)).thenReturn(title);
+    when(edd.institution(0)).thenReturn(institution);
+    when(edd.isAccessibleTo(any())).thenReturn(accessible);
+    return edd;
+  }
+
+  /** This sorts the test datasets with the specified datasetSortColumns. */
+  private static String sortDatasets(String... sortColumns) throws Throwable {
+    Erddap erddap = new Erddap();
+    erddap.tableDatasetHashMap.put("idA", mockSortDataset("Cherry Lake", "Brown", true));
+    erddap.tableDatasetHashMap.put("idB", mockSortDataset("Banana River", "Yale", true));
+    // lowercase, to test that the sort ignores case
+    erddap.tableDatasetHashMap.put("idC", mockSortDataset("apple Orchard", "Yale", true));
+    erddap.tableDatasetHashMap.put("idPrivate", mockSortDataset("Aardvark", "Aardvark", false));
+
+    String[] oldSortColumns = EDStatic.config.datasetSortColumns;
+    try {
+      EDStatic.config.datasetSortColumns = sortColumns;
+      return erddap
+          .sortByConfiguredColumns(
+              0, null, new StringArray(new String[] {"idB", "idPrivate", "idA", "idC"}), true)
+          .toString();
+    } finally {
+      EDStatic.config.datasetSortColumns = oldSortColumns;
+    }
+  }
+
+  @org.junit.jupiter.api.Test
+  void testSortByConfiguredColumns() throws Throwable {
+    // no columns specified: sorted by title
+    Test.ensureEqual(sortDatasets(), "idC, idB, idA", "default");
+
+    Test.ensureEqual(sortDatasets("title"), "idC, idB, idA", "title");
+    Test.ensureEqual(sortDatasets("datasetID"), "idA, idB, idC", "datasetID");
+    // ties are sorted by title
+    Test.ensureEqual(sortDatasets("institution"), "idA, idC, idB", "institution");
+
+    // primary and secondary sort
+    Test.ensureEqual(
+        sortDatasets("institution", "title"), "idA, idC, idB", "institution then title");
+    Test.ensureEqual(
+        sortDatasets("institution", "datasetID"), "idA, idB, idC", "institution then datasetID");
+  }
+
+  @org.junit.jupiter.api.Test
+  void testSortByConfiguredColumnsSupportsAllOptions() throws Throwable {
+    for (String column : EDConfig.DATASET_SORT_COLUMN_OPTIONS) {
+      Test.ensureEqual(sortDatasets(column).split(", ").length, 3, "column=" + column);
+    }
   }
 }

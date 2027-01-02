@@ -593,4 +593,21 @@ public class EDStaticTests {
     Mockito.verify(response).setStatus(status.capture());
     return status.getValue();
   }
+
+  @org.junit.jupiter.api.Test
+  void testNMatchingDatasetsHtml() {
+    String url = "https://example.com/erddap/info/index.html?page=1&itemsPerPage=1000";
+    Test.ensureEqual(
+        EDStatic.nMatchingDatasetsHtml(0, 4, 1, 1, false, url).trim(),
+        "4 matching datasets, listed in alphabetical order.",
+        "");
+    Test.ensureEqual(
+        EDStatic.nMatchingDatasetsHtml(0, 4, 1, 1, true, url).trim(),
+        "4 matching datasets, with the most relevant ones listed first.",
+        "");
+    Test.ensureEqual(
+        EDStatic.nMatchingDatasetsHtml(0, 4, 1, 1, Message.N_MATCHING, url).trim(),
+        "4 matching datasets.",
+        "");
+  }
 }

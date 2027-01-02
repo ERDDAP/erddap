@@ -18,6 +18,7 @@ import gov.noaa.pfel.erddap.util.Metrics.FeatureFlag;
 import java.awt.Color;
 import java.awt.Image;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
@@ -280,6 +281,16 @@ public class EDConfig {
   @FeatureFlag public boolean enableCors;
   @FeatureFlag public boolean useSisISO19115 = false;
   @FeatureFlag public boolean useSisISO19139 = false;
+
+  /** The columns that can be used in datasetSortColumns. */
+  public static final List<String> DATASET_SORT_COLUMN_OPTIONS =
+      List.of("title", "institution", "datasetID");
+
+  /**
+   * The columns used to sort the List of All Datasets, most important first. Currently supported:
+   * title, institution, datasetID. If empty, the datasets are sorted by title.
+   */
+  public String[] datasetSortColumns = new String[0];
 
   /**
    * When true, a request that names a real dataset but matches no data answers 422 Unprocessable
@@ -734,6 +745,14 @@ public class EDConfig {
     useHtmlTemplates = getSetupEVBoolean(setup, ev, "useHtmlTemplates", true);
     useSisISO19115 = getSetupEVBoolean(setup, ev, "useSisISO19115", false);
     useSisISO19139 = getSetupEVBoolean(setup, ev, "useSisISO19139", false);
+    String tDatasetSortColumns = getSetupEVString(setup, ev, "datasetSortColumns", "");
+    if (String2.isSomething(tDatasetSortColumns)) {
+      datasetSortColumns = String2.split(tDatasetSortColumns, ',');
+      for (String column : datasetSortColumns)
+        if (!DATASET_SORT_COLUMN_OPTIONS.contains(column))
+          throw new RuntimeException(
+              "setup.xml error: invalid column=" + column + " in <datasetSortColumns>.");
+    }
     deploymentInfo = getSetupEVString(setup, ev, "deploymentInfo", "");
     // Mqtt flags initialization
     mqttServerHost = getSetupEVString(setup, ev, "mqttServerHost", DEFAULT_MQTT_HOST);

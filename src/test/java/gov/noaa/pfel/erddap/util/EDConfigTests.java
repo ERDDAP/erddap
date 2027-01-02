@@ -1,11 +1,17 @@
 package gov.noaa.pfel.erddap.util;
 
 import com.cohort.util.ResourceBundle2;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import testDataset.Initialization;
 
 public class EDConfigTests {
@@ -128,5 +134,48 @@ public class EDConfigTests {
       EDStatic.config.s3TargetThroughputInGbps = oldThroughput;
       EDStatic.config.s3MaxConcurrency = oldConcurrency;
     }
+  }
+
+  /** This reads the test setup.xml with the specified datasetSortColumns (null = no tag). */
+  private static String[] readDatasetSortColumns(Path dir, String value) throws Exception {
+    String setup =
+        Files.readString(
+            Path.of(EDStatic.config.contentDirectory, "setup.xml"), StandardCharsets.ISO_8859_1);
+    setup =
+        setup.replaceFirst(
+            "<bigParentDirectory>.*</bigParentDirectory>",
+            Matcher.quoteReplacement("<bigParentDirectory>" + dir + "</bigParentDirectory>"));
+    if (value != null)
+      setup =
+          setup.replace(
+              "</erddapSetup>",
+              "<datasetSortColumns>" + value + "</datasetSortColumns>\n</erddapSetup>");
+    Files.writeString(dir.resolve("setup.xml"), setup, StandardCharsets.ISO_8859_1);
+
+    String oldContentDirectory = System.getProperty("erddapContentDirectory");
+    try {
+      System.setProperty("erddapContentDirectory", dir.toString());
+      return new EDConfig(System.getProperty("user.dir") + "/").datasetSortColumns;
+    } finally {
+      System.setProperty("erddapContentDirectory", oldContentDirectory);
+    }
+  }
+
+  @Test
+  void testDatasetSortColumns(@TempDir Path dir) throws Exception {
+    Assertions.assertArrayEquals(new String[0], readDatasetSortColumns(dir, null));
+    Assertions.assertArrayEquals(new String[0], readDatasetSortColumns(dir, ""));
+    Assertions.assertArrayEquals(
+        new String[] {"institution", "title", "datasetID"},
+        readDatasetSortColumns(dir, "institution, title,datasetID"));
+  }
+
+  @Test
+  void testDatasetSortColumnsInvalid(@TempDir Path dir) {
+    RuntimeException e =
+        Assertions.assertThrows(
+            RuntimeException.class, () -> readDatasetSortColumns(dir, "title,institutoin"));
+    Assertions.assertEquals(
+        "setup.xml error: invalid column=institutoin in <datasetSortColumns>.", e.getMessage());
   }
 }
